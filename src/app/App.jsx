@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { DeferredSection } from "../components/ui/DeferredSection.jsx";
 import { COMPETITION_SEASONS } from "../config/competition.js";
 import { LiveHero as Hero } from "../features/hero/LiveHero.jsx";
@@ -159,37 +160,40 @@ export default function AltairFC() {
   if (route.name === "partnerships") page = <PartnershipsPage {...pageProps}/>;
 
   return (
-    <AppShell
-      activeLang={activeLang}
-      activeSection={isHomepage ? activeSection : route.sectionId}
-      copy={copy}
-      competitionUrl={COMPETITION_SEASONS.summer.url}
-      competitionLabel={COMPETITION_SEASONS.summer.label[activeLang]}
-      locale={route.locale}
-      onLanguageChange={switchLocale}
-      page={route.name}
-      scrolled={scrolled}
-      showBackToTop={showBackToTop}
-    >
-      {showNotFound ? (
-        <NotFoundPage copy={copy} locale={route.locale}/>
-      ) : isHomepage ? (
-        <>
-          <Hero copy={copy} lang={activeLang} locale={route.locale} matchCenter={matchCenter}/>
-          <QuickTeamStatus lang={activeLang} copy={copy} matchCenter={matchCenter}/>
-          <MatchCenter lang={activeLang} copy={copy} locale={route.locale} matchCenter={matchCenter} refetch={refetchMatchCenter} retryWaitSeconds={retryWaitSeconds} isRetryCoolingDown={isRetryCoolingDown}/>
-          <DeferredSection active={scrollTargetId === "squad"} Component={Squad} componentProps={{ lang:activeLang, copy, locale:route.locale, compact:true }} id="squad" minHeight={{ desktop:"870px", mobile:"980px" }} onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "identity"} Component={ClubIdentity} componentProps={{ copy, locale:route.locale }} id="identity" minHeight={{ desktop:"850px", mobile:"1240px" }} onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "jersey"} Component={JerseyShowcase} componentProps={{ copy }} id="jersey" minHeight={{ desktop:"610px", mobile:"900px" }} onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "honours"} Component={Honours} componentProps={{ copy, locale:route.locale }} id="honours" minHeight={{ desktop:"875px", mobile:"850px" }} onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "sponsors"} Component={PartnershipSection} componentProps={{ copy, locale:route.locale }} id="sponsors" minHeight={{ desktop:"575px", mobile:"980px" }} onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "broadcast"} Component={SocialHub} componentProps={{ copy, locale:route.locale }} id="broadcast" minHeight={{ desktop:"705px", mobile:"975px" }} onReveal={handleDeferredReveal}/>
-        </>
-      ) : (
-        <Suspense fallback={<PageLoading copy={copy}/>}>
-          {page || <NotFoundPage copy={copy} locale={route.locale}/>}
-        </Suspense>
-      )}
-    </AppShell>
+    <>
+      <AppShell
+        activeLang={activeLang}
+        activeSection={isHomepage ? activeSection : route.sectionId}
+        copy={copy}
+        competitionUrl={COMPETITION_SEASONS.summer.url}
+        competitionLabel={COMPETITION_SEASONS.summer.label[activeLang]}
+        locale={route.locale}
+        onLanguageChange={switchLocale}
+        page={route.name}
+        scrolled={scrolled}
+        showBackToTop={showBackToTop}
+      >
+        {showNotFound ? (
+          <NotFoundPage copy={copy} locale={route.locale}/>
+        ) : isHomepage ? (
+          <>
+            <Hero copy={copy} lang={activeLang} locale={route.locale} matchCenter={matchCenter}/>
+            <QuickTeamStatus lang={activeLang} copy={copy} matchCenter={matchCenter}/>
+            <MatchCenter lang={activeLang} copy={copy} locale={route.locale} matchCenter={matchCenter} refetch={refetchMatchCenter} retryWaitSeconds={retryWaitSeconds} isRetryCoolingDown={isRetryCoolingDown}/>
+            <DeferredSection active={scrollTargetId === "squad"} Component={Squad} componentProps={{ lang:activeLang, copy, locale:route.locale, compact:true }} id="squad" minHeight={{ desktop:"870px", mobile:"980px" }} onReveal={handleDeferredReveal}/>
+            <DeferredSection active={scrollTargetId === "identity"} Component={ClubIdentity} componentProps={{ copy, locale:route.locale }} id="identity" minHeight={{ desktop:"850px", mobile:"1240px" }} onReveal={handleDeferredReveal}/>
+            <DeferredSection active={scrollTargetId === "jersey"} Component={JerseyShowcase} componentProps={{ copy }} id="jersey" minHeight={{ desktop:"610px", mobile:"900px" }} onReveal={handleDeferredReveal}/>
+            <DeferredSection active={scrollTargetId === "honours"} Component={Honours} componentProps={{ copy, locale:route.locale }} id="honours" minHeight={{ desktop:"875px", mobile:"850px" }} onReveal={handleDeferredReveal}/>
+            <DeferredSection active={scrollTargetId === "sponsors"} Component={PartnershipSection} componentProps={{ copy, locale:route.locale }} id="sponsors" minHeight={{ desktop:"575px", mobile:"980px" }} onReveal={handleDeferredReveal}/>
+            <DeferredSection active={scrollTargetId === "broadcast"} Component={SocialHub} componentProps={{ copy, locale:route.locale }} id="broadcast" minHeight={{ desktop:"705px", mobile:"975px" }} onReveal={handleDeferredReveal}/>
+          </>
+        ) : (
+          <Suspense fallback={<PageLoading copy={copy}/>}>
+            {page || <NotFoundPage copy={copy} locale={route.locale}/>}
+          </Suspense>
+        )}
+      </AppShell>
+      <Analytics />
+    </>
   );
 }
