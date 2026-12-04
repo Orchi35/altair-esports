@@ -135,7 +135,8 @@
 
 
 /* ---------- Loading and empty ---------- */
-.site .brand-hero .hero-fixture-loading{display:grid;gap:12px}
+/* The loading lines hold the height of a loaded fixture, so the actions below do not jump when it arrives. */
+.site .brand-hero .hero-fixture-loading{display:grid;align-content:start;gap:12px;min-height:152px}
 .site .brand-hero .hero-skeleton{display:block;height:40px;width:min(100%,360px);border-radius:var(--a-r1);background:var(--a-panel-2)}
 .site .brand-hero .hero-skeleton--line{height:22px;width:min(70%,240px);background:var(--a-panel)}
 .site .brand-hero .hero-match-message{margin:0;font:500 14px/1.5 var(--a-font);color:var(--a-muted)}
@@ -202,6 +203,9 @@
 .site #team-status .ts-unavailable{font:400 14px/1.4 var(--a-font);color:var(--a-text-2)}
 .site #team-status .ts-unavailable{margin:0;padding:22px 0;border-bottom:1px solid var(--a-rule)}
 .site #team-status .ts-skeleton{display:block;width:min(100%,180px);height:34px;border-radius:var(--a-r1);background:var(--a-panel-2)}
+/* While VPG data loads, each cell and the source note keep the room the loaded readout takes. */
+.site #team-status .ts-readout[aria-busy="true"] .ts-cell dd{min-height:118px;align-content:flex-start}
+.site #team-status .ts-readout[aria-busy="true"]::after{content:"";display:block;height:46px}
 .site #team-status .quick-status-note{
   margin:0;padding:10px 0 0;text-align:right;
   font:400 13px/1.4 var(--a-font);letter-spacing:0;text-transform:none;color:var(--a-muted);
@@ -416,6 +420,8 @@
   .site #team-status .ts-form{gap:12px}
   .site #team-status .ts-form-chip{padding-bottom:6px;font-size:24px}
   .site #team-status .quick-status-note{margin-top:10px;font-size:11px}
+  .site #team-status .ts-readout[aria-busy="true"] .ts-cell--form dd{min-height:56px}
+  .site #team-status .ts-readout[aria-busy="true"]::after{height:36px}
 }
 /* The backlight is wider than the crest on purpose; keep it inside the page on narrow phones. */
 .site .brand-hero{overflow-x:clip}

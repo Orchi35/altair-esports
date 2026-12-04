@@ -1,14 +1,18 @@
 import { useState } from "react";
-import { getLeaguePlayerImage } from "./leaguePlayerImages.js";
+import { getLeaguePlayerImage, portraitSrcSet } from "./leaguePlayerImages.js";
 
-function Portrait({ image, name, fallback }) {
+// Wall cards are a third of the page (up to about 400px); see .league-squad-grid.
+const PORTRAIT_SIZES = "(max-width: 680px) 50vw, (max-width: 1240px) 30vw, 400px";
+
+function Portrait({ image, name, fallback, sizes }) {
   const [failed, setFailed] = useState(false);
   if (failed) return fallback;
-  return <div className="league-player-image"><img src={image.src} alt={name} width="720" height="900" loading="lazy" decoding="async" style={{ objectPosition:image.objectPosition || "50% 50%" }} onError={() => setFailed(true)}/></div>;
+  const srcSet = portraitSrcSet(image.src);
+  return <div className="league-player-image"><img src={image.src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={name} width="720" height="900" loading="lazy" decoding="async" style={{ objectPosition:image.objectPosition || "50% 50%" }} onError={() => setFailed(true)}/></div>;
 }
 
 /** Verified portrait by league and stable provider ID. `fallback` renders when no portrait exists or it fails to load. */
-export function LeaguePlayerImage({ league, player, fallback = null }) {
+export function LeaguePlayerImage({ league, player, fallback = null, sizes = PORTRAIT_SIZES }) {
   const image = getLeaguePlayerImage(league, player.id, player.profileId);
-  return image?.src ? <Portrait key={image.src} image={image} name={player.name} fallback={fallback}/> : fallback;
+  return image?.src ? <Portrait key={image.src} image={image} name={player.name} fallback={fallback} sizes={sizes}/> : fallback;
 }
