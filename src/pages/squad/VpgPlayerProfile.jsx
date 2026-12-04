@@ -85,7 +85,7 @@ export default function VpgPlayerProfile({id,locale,copy}){
     {player && <>
       {data.status==="stale" && <p role="status">{tr?"Son doğrulanmış profil bilgileri gösteriliyor.":"Showing last verified profile details."}</p>}
       <section className="vpg-profile-identity">
-        <div className="vpg-profile-art">{getLeaguePlayerImage("vpg",player.id) ? <LeaguePlayerImage league="vpg" player={player}/> : <div className="vpg-profile-monogram" aria-hidden="true">{player.name.slice(0,2).toUpperCase()}<span>ALTAIR eSports</span></div>}</div>
+        <div className="vpg-profile-art">{getLeaguePlayerImage("vpg",player.id) ? <LeaguePlayerImage league="vpg" player={player} sizes="(max-width: 680px) 90vw, 420px"/> : <div className="vpg-profile-monogram" aria-hidden="true">{player.name.slice(0,2).toUpperCase()}<span>ALTAIR eSports</span></div>}</div>
         <div className="vpg-profile-info">
           {player.position && <p className="vpg-profile-role"><abbr title={positionName || undefined}>{player.position}</abbr>{positionName && <span>{positionName}</span>}</p>}
           {player.fullName && player.fullName!==player.name && <h2>{player.fullName}</h2>}
@@ -119,7 +119,14 @@ export default function VpgPlayerProfile({id,locale,copy}){
                     {match && <time dateTime={match.startsAt}>{dateLabel(match.startsAt)}</time>}
                   </th>
                   <td data-label={columns[1]} className="vpg-log-outcome">{outcome ? <abbr className={`mc-outcome mc-outcome--${outcome}`} title={OUTCOME_LABELS[key][outcome]}>{OUTCOME_SHORT[key][outcome]}</abbr> : "—"}</td>
-                  {["match_rating","goals","assists","shots","passes_made","saves"].map((field,index)=><td key={field} data-label={columns[index+2]} className={field==="match_rating" ? "vpg-log-rating" : undefined}>{row[field] ?? "—"}</td>)}
+                  {/* VPG reports a rating of 0 when none was given: show it as missing, not as a score.
+                      Zero counts stay readable but step back, so the few real numbers stand out. */}
+                  {["match_rating","goals","assists","shots","passes_made","saves"].map((field,index)=>{
+                    const rating=field==="match_rating";
+                    const value=rating && Number(row[field])===0 ? null : row[field];
+                    const zero=!rating && Number(value)===0;
+                    return <td key={field} data-label={columns[index+2]} className={[rating?"vpg-log-rating":"",zero?"is-zero":""].filter(Boolean).join(" ") || undefined}>{value ?? "—"}</td>;
+                  })}
                   <td data-label={columns[8]}>{row.position || "—"}</td>
                 </tr>;
               })}</tbody>

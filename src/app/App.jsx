@@ -178,12 +178,12 @@ export default function AltairFC() {
           <Hero copy={copy} lang={activeLang} locale={route.locale} matchCenter={matchCenter}/>
           <QuickTeamStatus lang={activeLang} copy={copy} matchCenter={matchCenter}/>
           <MatchCenter lang={activeLang} copy={copy} locale={route.locale} matchCenter={matchCenter} refetch={refetchMatchCenter} retryWaitSeconds={retryWaitSeconds} isRetryCoolingDown={isRetryCoolingDown}/>
-          <DeferredSection active={scrollTargetId === "squad"} Component={Squad} componentProps={{ lang:activeLang, copy, locale:route.locale, compact:true }} id="squad" minHeight="890px" onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "identity"} Component={ClubIdentity} componentProps={{ copy, locale:route.locale }} id="identity" minHeight="890px" onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "jersey"} Component={JerseyShowcase} componentProps={{ copy }} id="jersey" minHeight="720px" onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "honours"} Component={Honours} componentProps={{ copy, locale:route.locale }} id="honours" minHeight="930px" onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "sponsors"} Component={PartnershipSection} componentProps={{ copy, locale:route.locale }} id="sponsors" minHeight="630px" onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "broadcast"} Component={SocialHub} componentProps={{ copy, locale:route.locale }} id="broadcast" minHeight="760px" onReveal={handleDeferredReveal}/>
+          <DeferredSection active={scrollTargetId === "squad"} Component={Squad} componentProps={{ lang:activeLang, copy, locale:route.locale, compact:true }} id="squad" minHeight={{ desktop:"870px", mobile:"980px" }} onReveal={handleDeferredReveal}/>
+          <DeferredSection active={scrollTargetId === "identity"} Component={ClubIdentity} componentProps={{ copy, locale:route.locale }} id="identity" minHeight={{ desktop:"850px", mobile:"1240px" }} onReveal={handleDeferredReveal}/>
+          <DeferredSection active={scrollTargetId === "jersey"} Component={JerseyShowcase} componentProps={{ copy }} id="jersey" minHeight={{ desktop:"610px", mobile:"900px" }} onReveal={handleDeferredReveal}/>
+          <DeferredSection active={scrollTargetId === "honours"} Component={Honours} componentProps={{ copy, locale:route.locale }} id="honours" minHeight={{ desktop:"875px", mobile:"850px" }} onReveal={handleDeferredReveal}/>
+          <DeferredSection active={scrollTargetId === "sponsors"} Component={PartnershipSection} componentProps={{ copy, locale:route.locale }} id="sponsors" minHeight={{ desktop:"575px", mobile:"980px" }} onReveal={handleDeferredReveal}/>
+          <DeferredSection active={scrollTargetId === "broadcast"} Component={SocialHub} componentProps={{ copy, locale:route.locale }} id="broadcast" minHeight={{ desktop:"705px", mobile:"975px" }} onReveal={handleDeferredReveal}/>
         </>
       ) : (
         <Suspense fallback={<PageLoading copy={copy}/>}>

@@ -5,9 +5,13 @@
 }
 .deferred-section-placeholder{
   width:100%;
+  min-height:var(--placeholder-h,720px);
   contain:layout style paint;
   content-visibility:auto;
   contain-intrinsic-size:auto 720px;
+}
+@media (max-width:760px){
+  .deferred-section-placeholder{min-height:var(--placeholder-h-mobile,var(--placeholder-h,720px))}
 }
 .skip-link{
   position:fixed;

@@ -475,7 +475,9 @@
 .site .vpg-match-log{border:0;border-radius:0;background:none}
 .site .vpg-match-log .vpg-table thead{background:none}
 .site .vpg-match-log .vpg-table thead th:first-child{text-align:left;padding-left:16px}
-.site .vpg-match-log .vpg-table thead th{background:none;box-shadow:inset 0 -1px 0 var(--a-rule-2)}
+/* A plain bottom border: an inset shadow on collapsed table cells drew faint vertical seams in Chrome. */
+.site .vpg-match-log .vpg-table thead th{background:none;box-shadow:none;border-bottom:1px solid var(--a-rule-2)}
+.site .vpg-match-log .vpg-table td.is-zero{color:var(--a-muted);font-weight:400}
 .site .vpg-match-log .vpg-table th[scope="row"]{display:grid;gap:3px;text-align:left}
 .site .vpg-match-log .vpg-table th[scope="row"] b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums;padding-inline:4px}
 .site .vpg-match-log .vpg-table th[scope="row"] time{color:var(--a-muted);font:400 12px/1.3 var(--a-font)}

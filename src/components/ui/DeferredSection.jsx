@@ -1,7 +1,16 @@
 import { createElement, Suspense, useEffect, useRef, useState } from "react";
 
+// `minHeight` is the loaded section's height: one CSS length, or { desktop, mobile } when the
+// phone layout is much taller. Holding that room keeps anchors and the scrollbar from jumping.
+function placeholderStyle(minHeight) {
+  if (minHeight && typeof minHeight === "object") {
+    return { "--placeholder-h":minHeight.desktop, "--placeholder-h-mobile":minHeight.mobile ?? minHeight.desktop };
+  }
+  return { "--placeholder-h":minHeight, "--placeholder-h-mobile":minHeight };
+}
+
 function SectionPlaceholder({ id, minHeight }) {
-  return <div id={id} className="deferred-section-placeholder" style={{ minHeight }} aria-hidden="true"/>;
+  return <div id={id} className="deferred-section-placeholder" style={placeholderStyle(minHeight)} aria-hidden="true"/>;
 }
 
 function ResolvedSection({ component, componentProps, id, onReveal }) {

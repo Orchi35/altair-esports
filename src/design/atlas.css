@@ -19,6 +19,23 @@
  * rules (Builder, Penalty Arena) keep precedence over bare element styles.
  */
 
+/* ---------- Fallback face ----------
+ * Archivo comes from Google Fonts in two files (Latin, then Latin Extended for İ, ı, ğ, ş).
+ * Until each arrives, its letters are drawn in a local font. That local font is given
+ * Archivo's measurements here, so lines keep their height and width while the real files
+ * load and the page does not jump (it measured CLS 0.16 on the home page before this).
+ */
+@font-face{
+  font-family:"Archivo Fallback";font-weight:100 550;
+  src:local("Arial"),local("ArialMT"),local("Helvetica Neue"),local("Helvetica"),local("Roboto");
+  size-adjust:98%;ascent-override:89.6%;descent-override:21.4%;line-gap-override:0%;
+}
+@font-face{
+  font-family:"Archivo Fallback";font-weight:551 900;
+  src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Neue Bold"),local("Helvetica Bold"),local("Roboto Bold");
+  size-adjust:98%;ascent-override:89.6%;descent-override:21.4%;line-gap-override:0%;
+}
+
 /* ---------- Tokens ---------- */
 :root{
   --a-night:#050c1b;
@@ -40,7 +57,7 @@
   --a-loss:#f08a8a;
   --a-draw:#a9b6c6;
 
-  --a-font:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --a-font:"Archivo","Archivo Fallback",system-ui,-apple-system,"Segoe UI",sans-serif;
   --a-wide:118%;
   --a-r1:4px;
   --a-r2:10px;
