@@ -17,6 +17,7 @@ export const EN_MESSAGES = {
         { emphasis:"TOGETHER", continuation:"we play," },
         { emphasis:"TOGETHER", continuation:"we win." },
       ],
+      intro:"We’re an EA SPORTS FC Pro Clubs team founded in 2025, competing in VPG and Nex Leagues.",
       nextMatch:"Next Match",
       lastMatch:"Latest Result",
       countdownLabel:"Kick-off countdown",

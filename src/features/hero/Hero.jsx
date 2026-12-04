@@ -13,7 +13,17 @@ import { getMatchOpponent, localizeMatchCompetition } from "../match-center/matc
 import { resolveHeroState, selectHeroMatch } from "./heroState.js";
 import { useHeroCountdown } from "./useHeroCountdown.js";
 
-// The countdown scale shows the final week before kick-off.
+// Seconds only carry information once kick-off is close; before that they just tick.
+const SECONDS_WINDOW_MS = 60 * 60 * 1000;
+
+// Same arrow as the navigation: the link leaves the site and opens in a new tab.
+function ExternalMark() {
+  return (
+    <svg className="hero-external-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M3 1.5h5.5V7M8.5 1.5 1.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
 
 function HeroAction({ action, copy, locale, lang, primary = false }) {
   const externalProps = action.external
@@ -28,6 +38,7 @@ function HeroAction({ action, copy, locale, lang, primary = false }) {
       {...externalProps}
     >
       {copy.hero.actions[action.action]}
+      {action.external && <ExternalMark/>}
       {action.external && <span className="sr-only">{lang === "TR" ? " (yeni sekmede açılır)" : " (opens in a new tab)"}</span>}
     </a>
   );
@@ -211,6 +222,8 @@ export function Hero({ copy, lang, locale, matchCenter, sourceUrl, clock = syste
             </span>
           ))}
         </h1>
+        {/* The motto says how we play; this line tells a first-time visitor who "we" are. */}
+        <p className="brand-hero-intro">{copy.hero.intro}</p>
 
         <div className={`hero-match-card hero-match-card--${kind}`} aria-busy={isLoading || undefined}>
           <p className="hero-fixture-head">
@@ -243,7 +256,7 @@ export function Hero({ copy, lang, locale, matchCenter, sourceUrl, clock = syste
                     copy={copy}
                     parts={countdown.parts}
                     announcementKey={countdown.announcementKey}
-                    showSeconds={!countdown.reducedMotion}
+                    showSeconds={!countdown.reducedMotion && countdown.remainingMs < SECONDS_WINDOW_MS}
                   />
                 )}
               </div>

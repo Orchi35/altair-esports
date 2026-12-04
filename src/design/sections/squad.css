@@ -339,3 +339,175 @@
 /* Legend for the "squad best" dot, so the marker explains itself. */
 .site .league-squad-legend{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 0;color:var(--a-muted);font:500 13px/1.3 var(--a-font);white-space:nowrap}
 .site .league-squad-legend-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--a-text);box-shadow:0 0 0 3px rgba(233,239,247,.14)}
+
+/* ======================================================================
+   Portrait wall (section 5). After Apple's leadership page and FC Barcelona's squad page:
+   the portrait leads, at a size where a face is recognisable; name, position and the three
+   numbers sit under it on the ground. No card frame: the portrait's own dark backdrop fades
+   into the night, the same way the kit photos do on the home page.
+   Four across on desktop so the groups (2 · 4 · 8 · 3) fill whole rows where they can;
+   two across on phones so names and numbers stay readable.
+   ====================================================================== */
+
+/* League choice: tabs, the same as in the Match Center. */
+.site .league-squad-tabs{display:flex;gap:4px;padding:0;border:0;border-radius:0;background:linear-gradient(90deg,var(--a-rule-2),transparent 92%) left bottom/100% 1px no-repeat}
+.site .league-squad-tabs button{
+  min-width:0;min-height:46px;padding:8px 14px;border:0;border-radius:var(--a-r1) var(--a-r1) 0 0;background:none;box-shadow:none;
+  color:var(--a-text-2);font:600 17px/1.2 var(--a-font);font-stretch:var(--a-wide);cursor:pointer;
+}
+.site .league-squad-tabs button:hover{color:#fff;background:var(--a-ice-soft)}
+.site .league-squad-tabs button[aria-pressed="true"]{background:linear-gradient(180deg,transparent,var(--a-ice-soft));color:#fff;box-shadow:inset 0 -2px 0 var(--a-ice)}
+.site .league-squad-tabs button:focus-visible{outline:2px solid var(--a-ice);outline-offset:1px}
+.site .league-squad-heading{border-bottom:0;background:linear-gradient(90deg,var(--a-rule),transparent 92%) left bottom/100% 1px no-repeat}
+
+/* Position jump and view switch: chips, not boxes. */
+.site .league-position-jump a{border-color:var(--a-rule);border-radius:999px;min-height:40px}
+.site .league-view-toggle{padding:2px;border-color:var(--a-rule);border-radius:999px}
+.site .league-view-toggle button{border-radius:999px;min-height:36px}
+.site .league-view-toggle button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(143,196,255,.35)}
+
+/* The wall */
+.site .league-squad-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.4vw,36px) clamp(14px,1.8vw,28px)}
+.site .league-squad-grid .league-player{
+  display:flex;flex-direction:column;gap:0;min-height:0;padding:0;overflow:visible;
+  border:0;border-radius:var(--a-r2);background:none;box-shadow:none;
+}
+.site .league-squad-grid .league-player:hover{background:none;border-color:transparent}
+.site .league-squad-grid .league-player:focus-within{border-color:transparent;box-shadow:none;outline:2px solid var(--a-ice);outline-offset:6px}
+.site .league-squad-grid .league-player .league-player-image{
+  position:relative;width:100%;height:auto;aspect-ratio:4/5;border-radius:var(--a-r2);overflow:hidden;
+  background:var(--sq-portrait);
+  -webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);
+          mask-image:linear-gradient(180deg,#000 72%,transparent 100%);
+}
+.site .league-squad-grid .league-player .league-player-image img{
+  object-position:50% 12% !important;transform:scale(1.18);transform-origin:50% 10%;
+  transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .3s ease;
+}
+.site .league-squad-grid .league-player:hover .league-player-image img{transform:scale(1.24);filter:brightness(1.08)}
+.site .league-squad-grid .league-player-image--empty{font-size:clamp(28px,3vw,40px)}
+.site .league-squad-grid .league-player-body{gap:6px;margin-top:-18px;padding:0 2px;position:relative}
+.site .league-squad-grid .league-player h5{font-size:clamp(17px,1.4vw,20px)}
+.site .league-squad-grid .league-player-pos abbr{border:0;padding:0;color:var(--a-ice);font-weight:700}
+.site .league-squad-grid .league-player-stats{margin-top:6px;padding-top:10px;border-top:0;background:linear-gradient(90deg,var(--a-rule),transparent) left top/100% 1px no-repeat}
+.site .league-squad-grid .league-player-stats dd{font-size:18px}
+
+@media (max-width:1100px){
+  .site .league-squad-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .site .league-squad-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+}
+@media (max-width:640px){
+  .site .league-squad-grid .league-player{grid-template-columns:none;min-height:0}
+  .site .league-squad-grid .league-player-body{padding:0 2px;margin-top:-14px}
+  .site .league-squad-grid .league-player h5{font-size:16px;font-stretch:100%}
+  .site .league-squad-grid .league-player-pos span{display:none}
+  .site .league-squad-grid .league-player-stats{gap:2px}
+  .site .league-squad-grid .league-player-stats dd{font-size:16px;font-stretch:100%}
+  .site .league-squad-grid .league-player-stats dt{font-size:11px}
+}
+@media (max-width:360px){
+  .site .league-squad-grid .league-player{grid-template-columns:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .site .league-squad-grid .league-player .league-player-image img{transition:none}
+}
+
+/* Home leaders band on the ground as well: the three leaders are divided by fading vertical
+ * hairlines instead of sitting in a panel. */
+.site .league-leaders{border:0;border-radius:0;background:none;overflow:visible}
+.site .league-squad--compact .league-leaders>.league-player.league-leader{
+  border-left:0;background:linear-gradient(180deg,transparent,var(--a-rule-2) 30%,var(--a-rule-2) 70%,transparent) left center/1px 100% no-repeat;
+}
+.site .league-squad--compact .league-leaders>.league-leader:first-child{background:none;padding-left:0}
+.site .league-squad--compact .league-leaders>.league-leader:hover{background:linear-gradient(180deg,transparent,var(--a-rule-2) 30%,var(--a-rule-2) 70%,transparent) left center/1px 100% no-repeat}
+.site .league-squad--compact .league-leaders>.league-leader:first-child:hover{background:none}
+.site .league-squad--compact .league-leaders>.league-leader:focus-within{box-shadow:none;outline:2px solid var(--a-ice);outline-offset:4px;border-radius:var(--a-r2)}
+@media (max-width:760px){
+  .site .league-squad--compact .league-leaders>.league-player.league-leader,
+  .site .league-squad--compact .league-leaders>.league-leader:hover{border-top:0;padding-left:0;background:linear-gradient(90deg,var(--a-rule-2),transparent) left top/100% 1px no-repeat}
+  .site .league-squad--compact .league-leaders>.league-leader:first-child{background:none}
+}
+/* Without the panel to clip it, the leader portrait also fades at its foot. */
+.site .league-squad--compact .league-leader .league-player-image{
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%),linear-gradient(180deg,transparent 0,#000 32%,#000 74%,transparent 100%);
+          mask-image:linear-gradient(90deg,transparent 0,#000 40%),linear-gradient(180deg,transparent 0,#000 32%,#000 74%,transparent 100%);
+}
+
+/* ======================================================================
+   Player profile (section 6): identity, then the four headline numbers, then the match log.
+   After GitHub (a short fact list under the name) and Spotify's artist page (one headline figure,
+   then a frameless list that shows the newest few and expands).
+   ====================================================================== */
+/* Portrait without a frame, fading into the night like the squad wall. */
+.site .vpg-profile-art .league-player-image,
+.site .vpg-profile-monogram{
+  border:0;
+  -webkit-mask-image:linear-gradient(180deg,#000 74%,transparent 100%);
+          mask-image:linear-gradient(180deg,#000 74%,transparent 100%);
+}
+.site .vpg-profile-role abbr{border:0;padding:0;color:var(--a-ice);font-size:17px}
+.site .vpg-profile-facts{border-top:0;background:linear-gradient(90deg,var(--a-rule-2),transparent) left top/100% 1px no-repeat}
+.site .vpg-profile-facts>div{border-bottom:0;background:linear-gradient(90deg,var(--a-rule),transparent) left bottom/100% 1px no-repeat}
+
+/* League tabs: an underline, no filled panel. */
+.site .player-league-switch{border-bottom:0;background:linear-gradient(90deg,var(--a-rule-2),transparent 92%) left bottom/100% 1px no-repeat}
+.site .player-league-switch button[aria-pressed="true"]{background:linear-gradient(180deg,transparent,var(--a-ice-soft))}
+/* The tab already names the league; the tag stays for screen readers only. */
+.site .player-league-tag{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;border:0}
+
+/* Season numbers: four headline figures on the ground, the rest a quiet ledger. */
+/* Flex rather than the 12-column grid: the ledger has 7 VPG figures and 3 Nex ones, and each set
+ * should fill one row whatever its count. */
+.site .vpg-profile-metrics{display:flex;flex-wrap:wrap;border:0;border-radius:0;background:none;overflow:visible;row-gap:0}
+.site .vpg-profile-metrics>div{box-shadow:none;padding:14px 18px 14px 0;background:linear-gradient(90deg,var(--a-rule),transparent) left bottom/100% 1px no-repeat}
+.site .vpg-profile-metrics>div:nth-child(-n+4){
+  padding:6px 20px 26px 0;
+  background:linear-gradient(180deg,transparent,var(--a-rule-2) 25%,var(--a-rule-2) 75%,transparent) right center/1px 70% no-repeat;
+}
+.site .vpg-profile-metrics>div:nth-child(4){background:none}
+.site .vpg-profile-metrics>div:nth-child(4) dd{color:var(--a-ice)}
+.site .vpg-profile-metrics>div:nth-child(-n+4){flex:0 0 25%}
+.site .vpg-profile-metrics>div:nth-child(n+5){flex:1 1 0;min-width:110px;margin-top:8px}
+
+/* Match log */
+.site .vpg-match-log{border:0;border-radius:0;background:none}
+.site .vpg-match-log .vpg-table thead{background:none}
+.site .vpg-match-log .vpg-table thead th:first-child{text-align:left;padding-left:16px}
+.site .vpg-match-log .vpg-table thead th{background:none;box-shadow:inset 0 -1px 0 var(--a-rule-2)}
+.site .vpg-match-log .vpg-table th[scope="row"]{display:grid;gap:3px;text-align:left}
+.site .vpg-match-log .vpg-table th[scope="row"] b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums;padding-inline:4px}
+.site .vpg-match-log .vpg-table th[scope="row"] time{color:var(--a-muted);font:400 12px/1.3 var(--a-font)}
+.site .vpg-match-log .vpg-table tr[data-outcome]{box-shadow:inset 3px 0 0 var(--mc-outcome,transparent)}
+.site .vpg-match-log .vpg-table tr[data-outcome="win"]{--mc-outcome:var(--a-win)}
+.site .vpg-match-log .vpg-table tr[data-outcome="draw"]{--mc-outcome:var(--a-draw)}
+.site .vpg-match-log .vpg-table tr[data-outcome="loss"]{--mc-outcome:var(--a-loss)}
+.site .vpg-match-log .vpg-table th[scope="row"]{padding-left:16px}
+.site .vpg-match-log .mc-outcome{display:inline;width:auto;height:auto;border:0;background:none;font:800 15px/1 var(--a-font);text-decoration:none}
+.site .vpg-match-log .vpg-log-rating{color:#fff;font-weight:700;font-size:16px}
+.site .vpg-player-profile .vpg-table td:nth-child(3){color:#fff}
+.site .vpg-log-more{
+  display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:10px 18px;
+  border:1px solid var(--a-rule-2);border-radius:999px;background:none;color:var(--a-ice);font:600 14px/1.2 var(--a-font);cursor:pointer;
+}
+.site .vpg-log-more:hover{border-color:var(--a-ice);background:var(--a-ice-soft);color:#fff}
+.site .vpg-log-more:focus-visible{outline:2px solid var(--a-ice);outline-offset:3px}
+
+@media (max-width:760px){
+  .site .vpg-profile-metrics>div:nth-child(-n+4){flex-basis:50%;background:linear-gradient(90deg,var(--a-rule),transparent) left bottom/100% 1px no-repeat}
+  .site .vpg-profile-metrics>div:nth-child(n+5){flex:1 1 25%;min-width:0;margin-top:0}
+  /* Phones: each match is a row with its numbers labelled underneath, nothing hidden to the side. */
+  .site .vpg-match-log{overflow:visible}
+  .site .vpg-match-log .vpg-table{min-width:0 !important;display:block}
+  .site .vpg-match-log .vpg-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .site .vpg-match-log .vpg-table tbody{display:block}
+  .site .vpg-match-log .vpg-table tr{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;padding:14px 8px 14px 14px;
+    border:0;background:linear-gradient(90deg,var(--a-rule),transparent) left bottom/100% 1px no-repeat;
+  }
+  .site .vpg-match-log .vpg-table tr[data-outcome]{background:linear-gradient(90deg,var(--a-rule),transparent) left bottom/100% 1px no-repeat}
+  .site .vpg-match-log .vpg-table th[scope="row"]{grid-column:1/-1;padding:0;border:0;font-size:15px}
+  .site .vpg-match-log .vpg-table td{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:2px;padding:0;border:0;text-align:left;font-size:16px;font-weight:600;color:var(--a-text)}
+  .site .vpg-match-log .vpg-table td::after{content:attr(data-label);color:var(--a-muted);font:400 11px/1.2 var(--a-font)}
+}

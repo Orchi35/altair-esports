@@ -42,9 +42,7 @@ test("English homepage opens with one heading and English document language", as
 test("language selector keeps the equivalent content route", async () => {
   await page.navigate(`${baseUrl}/tr/kadro`);
   await page.waitFor("Boolean(document.querySelector('.content-page h1'))", { message:"squad route" });
-  await page.click("#language-selector-trigger");
-  await page.waitFor("Boolean(document.querySelector('#language-selector-panel'))", { message:"language panel" });
-  await page.click("#language-selector-panel .nav-lang-option:not(.active)");
+  await page.click(".nav-lang-switch .nav-lang-option[aria-pressed='false']");
   await page.waitFor("location.pathname === '/en/squad'", { message:"localized squad route" });
   assert.equal(await page.evaluate("document.documentElement.lang"), "en");
 });
@@ -251,7 +249,8 @@ test("loading deferred homepage sections does not reset the scroll position", as
   await page.waitFor("Boolean(document.querySelector('.brand-hero'))", { message:"homepage before deferred scroll" });
   await page.evaluate("window.scrollTo({ top:3800, behavior:'instant' }); true");
   await page.waitFor("window.scrollY > 3000", { message:"deep homepage scroll" });
-  await page.waitFor("Boolean(document.querySelector('#identity:not(.deferred-section-placeholder)'))", { timeoutMs:8_000, message:"deferred identity section" });
+  // The third deferred section sits at about this depth (squad, identity, then jersey).
+  await page.waitFor("Boolean(document.querySelector('#jersey:not(.deferred-section-placeholder)'))", { timeoutMs:8_000, message:"deferred jersey section" });
   const scrollState = await page.evaluate("({ y:window.scrollY, hash:location.hash, height:document.documentElement.scrollHeight })");
   assert.ok(scrollState.y > 2500, `Deferred content reset scroll position: ${JSON.stringify(scrollState)}`);
 });

@@ -16,9 +16,10 @@ function RecordRow({ honour, lang, locale }) {
       <HonourMark mark={honour.mark} result={content.result}/>
       <div className="record-what">
         <h3>{content.competition}</h3>
+        {/* "Tournament record" is a grouping, not a season, so it is not repeated on the row. */}
         <p>
           {!final && <span>{content.result}</span>}
-          <span>{localizeSeason(honour.season, locale)}</span>
+          {honour.season !== TOURNAMENT_SEASON && <span>{localizeSeason(honour.season, locale)}</span>}
           {honour.achievedAt && <time dateTime={honour.achievedAt}>{formatEditorialDate(honour.achievedAt, lang)}</time>}
         </p>
         {content.description && <p className="record-note">{content.description}</p>}
@@ -34,7 +35,9 @@ export default function HonoursPage({ copy, lang, locale }) {
   const tournaments = honours.filter((honour) => honour.season === TOURNAMENT_SEASON);
   const leagues = honours.filter((honour) => honour.season !== TOURNAMENT_SEASON);
   const titles = honours.reduce((total, honour) => total + honourCount(honour.mark), 0);
-  const finals = honours.filter((honour) => isFinalMark(honour.mark)).length;
+  // The two peaks of the record lead the page: how many titles, and the furthest a league run went.
+  // A count of "1 league final" said less than the result itself, so the league peak is named.
+  const leaguePeak = leagues.find((honour) => isFinalMark(honour.mark)) || leagues[0];
   const groups = [
     { id:"tournaments", title:en ? "Tournaments" : "Turnuvalar", items:tournaments },
     { id:"leagues", title:en ? "League finishes" : "Lig dereceleri", items:leagues },
@@ -46,7 +49,12 @@ export default function HonoursPage({ copy, lang, locale }) {
         <div className="record record--page">
           <dl className="record-summary">
             {titles > 0 && <div><dt>{en ? "Tournament titles" : "Turnuva şampiyonluğu"}</dt><dd>{titles}</dd></div>}
-            {finals > 0 && <div><dt>{en ? (finals === 1 ? "League final" : "League finals") : "Lig finali"}</dt><dd>{finals}</dd></div>}
+            {leaguePeak && (
+              <div className="record-summary-peak">
+                <dt>{leaguePeak.locales[locale].competition}<span>{localizeSeason(leaguePeak.season, locale)}</span></dt>
+                <dd>{leaguePeak.locales[locale].result}</dd>
+              </div>
+            )}
           </dl>
           {groups.map((group) => (
             <section className="record-group" key={group.id} aria-labelledby={`record-${group.id}`}>

@@ -1,0 +1,59 @@
+/* Penalty Arena on the Atlas language (section 9). Unlayered, so it wins over the legacy layer.
+ *
+ * After Lichess (the board starts the page; player names and clocks sit right against it) and
+ * skribbl.io (name, character and Play form one start unit):
+ *  - the title is a line, not a hero, so the pitch is in the first screen;
+ *  - player ID and goalkeeper are one strip directly on top of the pitch: the "who is playing"
+ *    bar of the game, read in the same glance as the goal;
+ *  - the game, the pitch and the HUD use the site's typeface instead of a second one.
+ * Game rules, timing and the fit-to-viewport measurement are untouched.
+ */
+.site .pen-page{padding-top:calc(var(--a-nav-h) + clamp(20px,3vh,36px));font-family:var(--a-font)}
+.site .pen-page :is(h1,h2,h3,.pen-primary,.pen-player-identity input){font-family:var(--a-font)}
+
+/* Title as one line */
+.site .pen-heading{align-items:center;margin-bottom:clamp(14px,2vh,22px)}
+.site .pen-heading>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.site .pen-heading .pen-eyebrow{flex-basis:100%;letter-spacing:.14em}
+.site .pen-heading h1{margin:0;font-size:clamp(30px,3.2vw,46px);font-stretch:var(--a-wide);letter-spacing:-.025em}
+.site .pen-heading h1 em{color:var(--a-ice)}
+.site .pen-heading p{font-size:16px;color:var(--a-text-2)}
+.site .pen-season span{letter-spacing:.08em}
+
+/* The game panel: who is playing, on one strip above the pitch. */
+.site .pen-game{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;
+  border-color:rgba(143,196,255,.16);border-radius:var(--a-r3);background:#0a1629;
+}
+.site .pen-game>*{grid-column:1/-1}
+.site .pen-game>.pen-player-identity{grid-column:1;gap:6px 18px;padding:14px 20px;border-bottom:1px solid var(--a-rule);background:none}
+.site .pen-game>.pen-keeper-select{grid-column:2;gap:14px;padding:14px 20px;border-bottom:1px solid var(--a-rule);border-left:1px solid var(--a-rule);background:none}
+.site .pen-player-identity label{flex:0 1 220px;gap:6px;color:var(--a-text-2);font-size:13px}
+.site .pen-player-identity input{padding:9px 12px;border-color:var(--a-rule-2);border-radius:var(--a-r1);background:var(--a-night);font-weight:600}
+.site .pen-player-identity input:focus-visible{border-color:var(--a-ice);outline:2px solid var(--a-ice);outline-offset:2px}
+.site .pen-player-identity p{font-size:12px;line-height:1.5;color:var(--a-muted)}
+.site .pen-keeper-select>div:first-child{gap:3px}
+.site .pen-keeper-select .pen-eyebrow{letter-spacing:.1em}
+.site .pen-keeper-option{border-radius:var(--a-r2)}
+.site .pen-keeper-option[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--a-ice)}
+
+/* Shot type: the remaining Panenka attempts are the number that matters, so it is lit. */
+.site .pen-shot-options button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--a-ice)}
+.site .pen-shot-options strong{color:var(--a-ice)}
+
+/* Leaderboard and rules panel follow the same surface. */
+.site .pen-board{border-color:rgba(143,196,255,.16);border-radius:var(--a-r3);background:#0a1629}
+
+@media (max-width:1100px){
+  .site .pen-game{grid-template-columns:minmax(0,1fr)}
+  .site .pen-game>.pen-keeper-select{grid-column:1;border-left:0}
+}
+@media (max-width:520px){
+  .site .pen-page{padding-top:calc(var(--a-nav-h) + 16px)}
+  .site .pen-heading h1{font-size:30px}
+  .site .pen-heading p{font-size:14px}
+  .site .pen-game>.pen-player-identity{padding:12px 14px}
+  /* Stacked on phones: the desktop flex-basis would become a 220px-tall label here. */
+  .site .pen-player-identity label{flex:none}
+  .site .pen-game>.pen-keeper-select{padding:12px 14px}
+}

@@ -17,6 +17,7 @@ export const TR_MESSAGES = {
         { emphasis:"BİRLİKTE", continuation:"oynarız," },
         { emphasis:"BİRLİKTE", continuation:"kazanırız." },
       ],
+      intro:"2025’te kurulan bir EA SPORTS FC Pro Clubs takımıyız. VPG ve Nex Leagues’te mücadele ediyoruz.",
       nextMatch:"Sıradaki Maç",
       lastMatch:"Son Maç",
       countdownLabel:"Maça kalan süre",

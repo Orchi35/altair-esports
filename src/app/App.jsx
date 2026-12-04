@@ -92,11 +92,17 @@ export default function AltairFC() {
       .filter(Boolean);
     if (!sections.length || !("IntersectionObserver" in window)) return undefined;
 
+    // A callback only reports the sections whose crossing changed, and during smooth scrolling a
+    // section on its way out can report last. So the latest state of every section is kept, and
+    // the one covering most of the reading band wins (measured in pixels, not as a share of the
+    // section, so tall sections are not penalised).
+    const latest = new Map();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
+        entries.forEach((entry) => latest.set(entry.target.id, entry));
+        const visible = [...latest.values()]
+          .filter((entry) => entry.isIntersecting && entry.target.isConnected)
+          .sort((left, right) => right.intersectionRect.height - left.intersectionRect.height)[0];
         if (visible?.target?.id) setActiveSection(visible.target.id);
       },
       {
@@ -172,9 +178,9 @@ export default function AltairFC() {
           <Hero copy={copy} lang={activeLang} locale={route.locale} matchCenter={matchCenter}/>
           <QuickTeamStatus lang={activeLang} copy={copy} matchCenter={matchCenter}/>
           <MatchCenter lang={activeLang} copy={copy} locale={route.locale} matchCenter={matchCenter} refetch={refetchMatchCenter} retryWaitSeconds={retryWaitSeconds} isRetryCoolingDown={isRetryCoolingDown}/>
-          <DeferredSection active={scrollTargetId === "jersey"} Component={JerseyShowcase} componentProps={{ copy }} id="jersey" minHeight="1030px" onReveal={handleDeferredReveal}/>
           <DeferredSection active={scrollTargetId === "squad"} Component={Squad} componentProps={{ lang:activeLang, copy, locale:route.locale, compact:true }} id="squad" minHeight="890px" onReveal={handleDeferredReveal}/>
-          <DeferredSection active={scrollTargetId === "identity"} Component={ClubIdentity} componentProps={{ copy, locale:route.locale }} id="identity" minHeight="1150px" onReveal={handleDeferredReveal}/>
+          <DeferredSection active={scrollTargetId === "identity"} Component={ClubIdentity} componentProps={{ copy, locale:route.locale }} id="identity" minHeight="890px" onReveal={handleDeferredReveal}/>
+          <DeferredSection active={scrollTargetId === "jersey"} Component={JerseyShowcase} componentProps={{ copy }} id="jersey" minHeight="720px" onReveal={handleDeferredReveal}/>
           <DeferredSection active={scrollTargetId === "honours"} Component={Honours} componentProps={{ copy, locale:route.locale }} id="honours" minHeight="930px" onReveal={handleDeferredReveal}/>
           <DeferredSection active={scrollTargetId === "sponsors"} Component={PartnershipSection} componentProps={{ copy, locale:route.locale }} id="sponsors" minHeight="630px" onReveal={handleDeferredReveal}/>
           <DeferredSection active={scrollTargetId === "broadcast"} Component={SocialHub} componentProps={{ copy, locale:route.locale }} id="broadcast" minHeight="760px" onReveal={handleDeferredReveal}/>

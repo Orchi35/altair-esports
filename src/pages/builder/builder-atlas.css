@@ -1,0 +1,96 @@
+/* Builder on the Atlas language (section 8). Unlayered, so it wins over the legacy builder layers.
+ *
+ * After Tesla's design studio and Apple's configurator:
+ *  - one dock carries the running total (remaining AP) and the two finishing actions, so "download"
+ *    and "share" are in reach wherever the build is being edited; on phones the dock sits at the
+ *    bottom of the screen, under the thumb;
+ *  - every archetype is visible at once on wide screens, and the chosen one is always on screen;
+ *  - attribute rows are tighter: name and stepper on one line, the slider under them, cost last.
+ */
+.site .builder-workspace{font-family:var(--a-font)}
+.site .builder-workspace h2,.site .builder-workspace h3{font-family:var(--a-font)}
+
+/* Toolbar: name, reset and saved builds, on the ground. */
+.site .builder-page .builder-toolbar{
+  padding:0 0 20px;border:0;border-radius:0;
+  background:linear-gradient(90deg,var(--a-rule-2),transparent 92%) left bottom/100% 1px no-repeat;
+}
+
+/* Archetypes: all thirteen in view on wide screens, the chosen one lit. */
+.site .builder-page .builder-archetype-list button{
+  border:0;border-radius:var(--a-r2);background:rgba(143,196,255,.04);box-shadow:none;color:var(--a-text-2);
+}
+.site .builder-page .builder-archetype-list button:hover:not(:disabled){background:var(--a-ice-soft);color:#fff}
+.site .builder-page .builder-archetype-list button[aria-pressed="true"]{
+  background:linear-gradient(180deg,rgba(143,196,255,.2),rgba(143,196,255,.06));color:#fff;
+  box-shadow:inset 0 0 0 1.5px var(--a-ice),0 0 24px rgba(143,196,255,.18);
+}
+@media (min-width:761px){
+  .site .builder-page .builder-archetype-list{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;overflow:visible;padding:4px 0 8px;
+  }
+  .site .builder-page .builder-archetype-list button{min-height:112px;flex:none}
+}
+
+/* The dock: what is left to spend, then what to do with the build. */
+.site .builder-page .builder-ap-bar{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 28px;
+  padding:14px 18px;border:0;border-radius:var(--a-r2);
+  background:rgba(8,20,44,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(143,196,255,.16),0 16px 40px #0007;
+}
+.site .builder-page .builder-ap-bar>span{color:var(--a-text);font:700 18px/1.2 var(--a-font);font-stretch:var(--a-wide)}
+.site .builder-page .builder-ap-bar>div:not(.builder-ap-progress):not(.builder-ap-actions){justify-content:flex-start;gap:24px}
+.site .builder-page .builder-ap-bar .builder-ap-remaining strong{color:var(--a-ice);font-size:26px}
+.site .builder-page .builder-ap-actions{display:flex;gap:8px;justify-content:flex-end}
+.site .builder-page .builder-ap-actions button{min-height:42px;padding:9px 16px;border-radius:999px;font:600 14px/1.1 var(--a-font);white-space:nowrap}
+.site .builder-page .builder-ap-actions .builder-export{border:1px solid var(--a-rule-2);background:transparent;color:var(--a-text)}
+.site .builder-page .builder-ap-actions .builder-export:hover:not(:disabled){border-color:var(--a-ice);background:var(--a-ice-soft)}
+.site .builder-page .builder-ap-actions .builder-primary{border:0;background:var(--a-ice-2)!important;color:#031024!important}
+.site .builder-page .builder-ap-progress{grid-column:1/-1;height:4px;background:rgba(143,196,255,.14)}
+.site .builder-page .builder-ap-progress span{background:linear-gradient(90deg,var(--a-ice-2),var(--a-ice))}
+
+/* Attribute groups and rows */
+.site .builder-page .builder-attribute-group{
+  padding:4px 0 0;border:0;border-radius:0;background:none;
+}
+.site .builder-page .builder-attribute-group h3{border-bottom:0;background:linear-gradient(90deg,var(--a-rule-2),transparent) left bottom/100% 1px no-repeat;margin-bottom:6px}
+.site .builder-page .builder-attribute{
+  grid-template-columns:minmax(0,1fr) auto;row-gap:4px;margin:0;padding:12px 0 10px;
+  background:linear-gradient(90deg,var(--a-rule),transparent) left bottom/100% 1px no-repeat;
+}
+.site .builder-page .builder-attribute>label{grid-column:1;grid-row:1;font-size:15px}
+.site .builder-page .builder-stat-value{grid-column:2;grid-row:1}
+.site .builder-page .builder-attribute input[type=range]{grid-column:1/-1;grid-row:2;min-height:24px;margin:2px 0 0}
+.site .builder-page .builder-stat-scale{grid-column:1/-1;grid-row:3;margin-top:-2px;font-size:11px}
+/* The cost of the next point is what decides the click, so it reads first and in ice blue. */
+.site .builder-page .builder-attribute-cost{grid-column:1/-1;grid-row:4;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:4px;color:var(--a-muted);font-size:13px}
+.site .builder-page .builder-next-cost{padding:0;border:0;background:none;color:var(--a-ice);font-weight:700}
+.site .builder-page .builder-attribute-cost.is-unaffordable .builder-next-cost{color:var(--a-loss)}
+
+@media (max-width:760px){
+  /* Phones: the dock moves to the bottom edge and stays there. */
+  .site .builder-page .builder-workspace{padding-bottom:150px}
+  .site .builder-page .builder-ap-bar{
+    position:fixed;top:auto;left:0;right:0;bottom:0;z-index:40;margin:0;
+    grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;
+    padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-radius:var(--a-r3) var(--a-r3) 0 0;
+  }
+  /* The archetype name is already in the overview toggle above; the dock keeps only numbers and actions. */
+  .site .builder-page .builder-ap-bar>span{display:none}
+  .site .builder-page .builder-ap-bar>div:not(.builder-ap-progress):not(.builder-ap-actions){grid-column:1/-1;grid-row:1;width:auto;justify-content:space-between;gap:12px}
+  .site .builder-page .builder-ap-bar>div>span{font-size:12px}
+  .site .builder-page .builder-ap-bar strong{font-size:18px}
+  .site .builder-page .builder-ap-bar .builder-ap-remaining strong{font-size:20px}
+  .site .builder-page .builder-ap-actions{grid-column:1/-1;grid-row:2}
+  .site .builder-page .builder-ap-actions button{flex:1 1 0;min-height:44px}
+  .site .builder-page .builder-ap-progress{grid-row:3}
+  .site .builder-page .builder-status:not(:empty){bottom:190px}
+  /* The dock covers the bottom edge; the back-to-top button would sit on the steppers. */
+  .site:has(.builder-page) .back-to-top{display:none}
+  .site .builder-page .builder-attribute{padding:10px 0 8px}
+}
+/* Thirteen archetypes split 7 + 6 on wide screens instead of leaving two on their own row. */
+@media (min-width:1100px){
+  .site .builder-page .builder-archetype-list{grid-template-columns:repeat(7,minmax(0,1fr))}
+}

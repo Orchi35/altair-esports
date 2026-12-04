@@ -474,3 +474,102 @@
   .site .match-detail-studio .mc-score-role{font-size:11px}
   .site .match-detail-studio .mc-score-digits{gap:6px;font-size:40px}
 }
+
+/* ======================================================================
+   Scan pass (section 4). After BBC Sport and FotMob team pages:
+   - one quiet line per match on a centre axis: "Home 0 – 3 Away", so the eye runs down the
+     scores without hopping between boxes;
+   - no panels around lists, tables or controls; fading hairlines and light carry structure;
+   - choices read by level: league and view are tabs (underline), competition is a chip.
+   ====================================================================== */
+
+/* ---------- Controls: tabs and chips, no panel ---------- */
+.site .mc-controls{
+  gap:8px 20px;margin:0 0 16px;padding:0 0 2px;border:0;border-radius:0;
+  background:linear-gradient(90deg,var(--a-rule-2),transparent 92%) left bottom/100% 1px no-repeat;
+}
+.site .mc-controls .mc-seg{padding:0;border:0;border-radius:0;background:none;gap:4px}
+.site .mc-controls .mc-seg:is(.mc-seg--league,.mc-seg--view) button{
+  min-height:46px;padding:8px 12px;border-radius:var(--a-r1) var(--a-r1) 0 0;
+}
+.site .mc-controls .mc-seg:is(.mc-seg--league,.mc-seg--view) button[aria-pressed="true"]{
+  background:linear-gradient(180deg,transparent,var(--a-ice-soft));color:#fff;box-shadow:inset 0 -2px 0 var(--a-ice);
+}
+.site .mc-controls .mc-seg--league button{font-size:17px}
+/* Competition: a chip under the chosen league. */
+.site .mc-controls .mc-seg--competition button{min-height:34px;padding:6px 12px;border-radius:999px;font-size:14px}
+.site .mc-controls .mc-seg--competition button[aria-pressed="true"]{background:var(--a-ice-soft);color:#fff;box-shadow:inset 0 0 0 1px rgba(143,196,255,.35)}
+.site .mc-controls .mc-archive-link{border-left:0;padding-left:0}
+
+/* ---------- Standings: the table sits on the ground ---------- */
+.site .mc-standings .vpg-table-scroll,
+.site .match-center .mc-standings-scroll,.site .matches-studio .mc-standings-scroll{border:0;border-radius:0;background:none}
+.site .mc-standings .vpg-table thead th{background:rgba(6,14,32,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 -1px 0 var(--a-rule-2)}
+.site .mc-standings .vpg-table thead th:is(:first-child,:last-child){border-radius:0}
+.site .mc-standings .vpg-table tr.is-altair{background:linear-gradient(90deg,var(--a-star-soft),transparent 80%);box-shadow:inset 3px 0 0 var(--a-star)}
+.site .mc-standings-more{border-style:solid;border-color:transparent;border-radius:999px}
+.site .mc-standings-more:hover{border-color:transparent}
+
+/* ---------- Match rows on a centre axis ---------- */
+.site .mc-list--results,.site .mc-day-list{border:0;border-radius:0;background:none;overflow:visible}
+.site .mc-list .mc-m + .mc-m{border-top:0}
+.site .mc-list .mc-m{background:linear-gradient(90deg,var(--a-rule),transparent 96%) left bottom/100% 1px no-repeat}
+.site .mc-list .mc-m-card{border-radius:var(--a-r1)}
+.site .mc-list .mc-m-card:hover{background:linear-gradient(90deg,rgba(143,196,255,.07),transparent 85%)}
+.site .mc-m-teams{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px}
+/* The away side's goals come first so both scores meet in the middle: "Home 0 – 3 Away". */
+.site .mc-m-away .mc-m-score{order:-1}
+.site .mc-m-score{
+  min-width:1.1ch;height:auto;padding:0;border:0;border-radius:0;background:none;
+  color:#fff;font:700 20px/1 var(--a-font);font-stretch:var(--a-wide);
+}
+.site .mc-m-team.is-altair .mc-m-score{border:0;color:var(--a-star)}
+.site .mc-m-sep{color:var(--a-muted);font-size:15px}
+/* The result as a coloured letter, like the form guide on the home page. */
+.site .mc-outcome{width:auto;height:auto;border:0;background:none;font:800 16px/1 var(--a-font);font-stretch:var(--a-wide)}
+.site .mc-outcome--win{background:none;text-shadow:0 0 12px rgba(95,212,160,.35)}
+.site .mc-outcome--draw{background:none}
+.site .mc-outcome--loss{background:none;text-shadow:0 0 12px rgba(240,138,138,.3)}
+.site .mc-m-next{border:0;padding:0;color:var(--a-ice)}
+
+@media (max-width:760px){
+  /* Controls: league tabs with the archive beside them, competition chips, then view tabs. */
+  .site .mc-controls{gap:4px 8px;padding:0;background:none}
+  .site .mc-controls .mc-seg--league{border-bottom:0}
+  .site .mc-controls .mc-seg--competition{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0 4px}
+  .site .mc-controls .mc-seg--competition button{flex:0 0 auto;width:auto;min-height:36px;padding:6px 14px;border:1px solid var(--a-rule);white-space:nowrap;font-size:14px}
+  .site .mc-controls .mc-seg--competition button[aria-pressed="true"]{border-color:rgba(143,196,255,.35)}
+  .site .mc-controls .mc-seg--view{background:linear-gradient(90deg,var(--a-rule-2),transparent) left bottom/100% 1px no-repeat}
+  .site .mc-controls .mc-seg:is(.mc-seg--league,.mc-seg--view) button{min-height:44px;padding:6px 4px}
+
+  /* One compact row per match: meta on top, the centre-axis line below. The whole row opens the match. */
+  .site .mc-list--results,.site .mc-day-list{display:block;gap:0}
+  .site .mc-list .mc-m-card,.site .mc-list--fixtures .mc-m-card{
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"when info outcome" "teams teams teams";
+    gap:6px 12px;padding:12px 8px 12px 12px;border:0;border-radius:var(--a-r1);background:none;
+  }
+  .site .mc-list .mc-m.is-next .mc-m-card{border:0}
+  .site .mc-m-when{font-size:13px}
+  .site .mc-m-card[data-mode="fixtures"] .mc-m-when{font-size:14px}
+  .site .mc-m-info{flex-direction:row;gap:2px 10px;font-size:12px;align-self:center}
+  .site .mc-m-teams{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}
+  .site .mc-m-sep{display:block}
+  .site .mc-m-team,.site .mc-m-home{gap:10px}
+  .site .mc-m-home{justify-content:flex-end;text-align:right}
+  .site .mc-m-away{justify-content:flex-start}
+  .site .mc-m-card:not(:has(.mc-m-score)) .mc-m-home{justify-content:flex-end}
+  .site .mc-m-away .mc-m-name{order:0}
+  .site .mc-m-name{font-size:15px;line-height:1.25;text-wrap:balance}
+  .site .mc-m-score{min-width:1.1ch;height:auto;font-size:19px}
+  .site .mc-outcome{justify-self:end;font-size:15px}
+  /* The link stays for screen readers and covers the whole row, as in BBC Sport's phone list. */
+  .site .mc-list .mc-m-link{position:absolute;inset:0;z-index:1;align-self:stretch;justify-self:stretch}
+  .site .mc-list .mc-m-link a{position:absolute;inset:0}
+  .site .mc-list .mc-m-link a{min-height:0;font-size:0;color:transparent}
+  .site .mc-list .mc-m-link a span{display:none}
+  .site .mc-list .mc-m-card:hover .mc-m-link a{color:transparent;text-decoration:none}
+
+  .site .mc-day{grid-template-columns:minmax(0,1fr)}
+  .site .mc-day::before{display:none}
+}

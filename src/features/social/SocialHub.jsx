@@ -19,6 +19,12 @@ export function SocialHub({ copy, locale }) {
     yt:tr ? "Maç tekrarları ve videolar" : "Match replays and videos",
     dc:tr ? "Maç günü sohbeti ve kulüp duyuruları" : "Matchday chat and club updates",
   };
+  // Each row ends with what you do there, the way Raycast's community links do ("Join", "Follow").
+  const verb = {
+    ig:tr ? "Takip et" : "Follow",
+    yt:tr ? "Abone ol" : "Subscribe",
+    dc:tr ? "Katıl" : "Join",
+  };
   const open = (channel) => () => trackSocialOpen(TRACKING_CHANNELS[channel.cls], locale);
 
   return <section className="section follow-studio cm-follow" id="broadcast" aria-labelledby="follow-title">
@@ -51,7 +57,7 @@ export function SocialHub({ copy, locale }) {
                 <span className="cm-follow-row-get">{get[channel.cls]}</span>
               </span>
               {channel.cls === "ig" && <span className="cm-follow-row-tag">{copy.social.statuses.primary}</span>}
-              <svg className="cm-follow-go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>
+              <span className="cm-follow-verb">{verb[channel.cls]}<svg className="cm-follow-go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg></span>
               <span className="sr-only">{newTab}</span>
             </a>
           </li>)}

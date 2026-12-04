@@ -4,6 +4,17 @@ import { LANG_OPTIONS } from "../../i18n/messages.js";
 import { trackLanguageSwitch } from "../../services/analytics/actions.js";
 import { SITE_LINKS } from "../../config/site.js";
 
+// Arrow that marks a link leaving the site (Discord opens in a new tab).
+function ExternalMark() {
+  return (
+    <svg className="nav-external-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M3 1.5h5.5V7M8.5 1.5 1.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+
+// The Club menu lists pages whose names alone don't say what is on them, so each entry carries a
+// one-line note.
 function ClubMenu({ label, links, activeSection, onNavigate }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -26,12 +37,41 @@ function ClubMenu({ label, links, activeSection, onNavigate }) {
     }}>
       <summary className={links.some((link) => link[2] === activeSection) ? "active" : undefined}>{label}<svg className="nav-club-caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></summary>
       <ul className="nav-club-panel">
-        {links.map(([href, text, section]) => <li key={href}><a href={href} aria-current={activeSection === section ? "location" : undefined} onClick={() => {
-          ref.current.removeAttribute("open");
-          onNavigate?.();
-        }}>{text}</a></li>)}
+        {links.map(([href, text, section, note]) => (
+          <li key={href}>
+            <a href={href} aria-current={activeSection === section ? "location" : undefined} onClick={() => {
+              ref.current.removeAttribute("open");
+              onNavigate?.();
+            }}>
+              <span className="nav-club-item">{text}</span>
+              {note && <span className="nav-club-note">{note}</span>}
+            </a>
+          </li>
+        ))}
       </ul>
     </details>
+  );
+}
+
+// Both languages stay on screen, so switching is one click: the current one is marked and the
+// other moves the page to its equivalent route.
+function LanguageSwitch({ activeLang, label, className, onSelect }) {
+  return (
+    <div className={className} role="group" aria-label={label}>
+      {[...LANG_OPTIONS].reverse().map((option) => (
+        <button
+          type="button"
+          key={option.code}
+          className="nav-lang-option"
+          lang={option.locale}
+          aria-pressed={activeLang === option.code}
+          onClick={() => onSelect(option.locale)}
+        >
+          <span aria-hidden="true">{option.code}</span>
+          <span className="sr-only">{option.label}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -50,27 +90,10 @@ function restoreFocus(ref) {
 }
 
 export function Navigation({ scrolled, activeLang, activeSection, locale, page, onLanguageChange, copy }) {
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const langMenuRef = useRef(null);
   const mobileMenuRef = useRef(null);
-  const langTriggerRef = useRef(null);
-  const langPanelRef = useRef(null);
   const mobileTriggerRef = useRef(null);
   const mobilePanelRef = useRef(null);
-
-  useEffect(() => {
-    const onPointerDown = (event) => {
-      if (langMenuOpen && !langMenuRef.current?.contains(event.target)) {
-        setLangMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", onPointerDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-    };
-  }, [langMenuOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
@@ -111,20 +134,6 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
     };
   }, [mobileMenuOpen]);
 
-  useEffect(() => {
-    if (!langMenuOpen) return undefined;
-
-    const onKeyDown = (event) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      setLangMenuOpen(false);
-      restoreFocus(langTriggerRef);
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [langMenuOpen]);
-
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
     restoreFocus(mobileTriggerRef);
@@ -133,30 +142,10 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
   const selectLanguage = (code) => {
     if (code !== locale) trackLanguageSwitch(code, page);
     onLanguageChange(code);
-    setLangMenuOpen(false);
-    restoreFocus(langTriggerRef);
   };
-
-  const handleLanguageKeys = (event) => {
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-    const options = [...(langPanelRef.current?.querySelectorAll("button") || [])];
-    if (!options.length) return;
-    event.preventDefault();
-    const currentIndex = options.indexOf(document.activeElement);
-    const nextIndex = event.key === "Home"
-      ? 0
-      : event.key === "End"
-        ? options.length - 1
-        : event.key === "ArrowDown"
-          ? (currentIndex + 1 + options.length) % options.length
-          : (currentIndex - 1 + options.length) % options.length;
-    options[nextIndex].focus();
-  };
-
 
   const selectSheetLanguage = (code) => {
-    if (code !== locale) trackLanguageSwitch(code, page);
-    onLanguageChange(code);
+    selectLanguage(code);
     closeMobileMenu();
   };
 
@@ -164,18 +153,19 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
   const isHome = page === "home";
   const joinLabel = isTurkish ? "Bize Katıl" : "Join Us";
   const hereLabel = isTurkish ? "Buradasınız" : "You are here";
+  const newTabNote = isTurkish ? " (Discord, yeni sekmede açılır)" : " (Discord, opens in a new tab)";
   const homeHref = getRoutePath("home", locale);
   const matchesLink = [getLocalizedSectionHref(locale, "match-center"), copy.nav.links.matchCenter, "match-center"];
   const squadLink = [getRoutePath("squad", locale), isTurkish ? "Kadro" : "Squad", "squad"];
   const clubLinks = [
-    [getLocalizedSectionHref(locale, "identity"), isTurkish ? "Hikâyemiz" : "Our Story", "identity"],
-    [getRoutePath("honours", locale), isTurkish ? "Başarılar" : "Honours", "honours"],
-    [getLocalizedSectionHref(locale, "jersey"), copy.nav.links.jersey, "jersey"],
+    [getLocalizedSectionHref(locale, "identity"), isTurkish ? "Hikâyemiz" : "Our Story", "identity", isTurkish ? "Kulübün kimliği ve kuruluşu" : "Who we are and how we started"],
+    [getRoutePath("honours", locale), isTurkish ? "Başarılar" : "Honours", "honours", isTurkish ? "Kupalar ve sezon sonuçları" : "Trophies and season results"],
+    [getLocalizedSectionHref(locale, "jersey"), copy.nav.links.jersey, "jersey", isTurkish ? "2026 takım forması" : "The 2026 team kit"],
   ];
-  const partnershipsLink = [getRoutePath("partnerships", locale), isTurkish ? "İş Birlikleri" : "Partnerships", "sponsors"];
+  const partnershipsLink = [getRoutePath("partnerships", locale), isTurkish ? "İş Birlikleri" : "Partnerships", "sponsors", isTurkish ? "Markalar için medya kiti ve başvuru" : "Media kit and enquiries for brands"];
   const playLinks = [
-    [getRoutePath("penalty", locale), isTurkish ? "Penaltı Arena" : "Penalty Arena", "penalty"],
-    [getRoutePath("builder", locale), "FC27 Builder", "builder"],
+    [getRoutePath("penalty", locale), isTurkish ? "Penaltı Arena" : "Penalty Arena", "penalty", isTurkish ? "Tarayıcıda penaltı oyunu" : "A penalty game in your browser"],
+    [getRoutePath("builder", locale), "FC27 Builder", "builder", isTurkish ? "Pro Clubs oyuncu yapını planla" : "Plan your Pro Clubs player build"],
   ];
   const quickLinks = [
     [matchesLink[0], isTurkish ? "Maçlar" : "Matches", "match-center"],
@@ -183,8 +173,8 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
   ];
   // On the homepage the sheet marks "Home" only; scroll-spy marking stays on the desktop bar.
   const isSheetCurrent = (sectionId) => !isHome && activeSection === sectionId;
-  const desktopLink = ([href, label, sectionId], extraClass) => (
-    <li key={href} className={extraClass}>
+  const desktopLink = ([href, label, sectionId]) => (
+    <li key={href}>
       <a
         href={href}
         className={activeSection === sectionId ? "active" : undefined}
@@ -194,7 +184,7 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
       </a>
     </li>
   );
-  const sheetLink = ([href, label, sectionId], size = "md") => {
+  const sheetLink = ([href, label, sectionId, note], size = "md") => {
     const current = sectionId === "home" ? isHome : isSheetCurrent(sectionId);
     return (
       <li key={href}>
@@ -204,9 +194,9 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
           aria-current={current ? "page" : undefined}
           onClick={closeMobileMenu}
         >
-          <span className="nav-sheet-node" aria-hidden="true"/>
           <span className="nav-sheet-label">{label}</span>
-          {current && <span className="nav-sheet-here" aria-hidden="true">{hereLabel}</span>}
+          {note && <span className="nav-sheet-note">{note}</span>}
+          {current && <span className="nav-sheet-here">{hereLabel}</span>}
         </a>
       </li>
     );
@@ -226,74 +216,19 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
         {desktopLink(matchesLink)}
         {desktopLink(squadLink)}
         <li><ClubMenu label={isTurkish ? "Kulüp" : "Club"} links={clubLinks} activeSection={activeSection}/></li>
-        {playLinks.map((link, index) => desktopLink(link, index === 0 ? "nav-group-start" : undefined))}
+        {playLinks.map((link) => desktopLink(link))}
         {desktopLink(partnershipsLink)}
       </ul>
       <ul className="nav-quick">
         {quickLinks.map((link) => desktopLink(link))}
       </ul>
       <div className="nav-right">
-        <a href={SITE_LINKS.discord} target="_blank" rel="noopener noreferrer" className="nav-cta">{joinLabel}</a>
-        <div className="nav-lang" ref={langMenuRef}>
-          <button
-            type="button"
-            id="language-selector-trigger"
-            className={`nav-burger${langMenuOpen ? " active" : ""}`}
-            aria-label={copy.nav.langHead}
-            aria-expanded={langMenuOpen}
-            aria-controls="language-selector-panel"
-            ref={langTriggerRef}
-            onKeyDown={(event) => {
-              if (event.key !== "ArrowDown") return;
-              event.preventDefault();
-              setLangMenuOpen(true);
-              setMobileMenuOpen(false);
-              window.requestAnimationFrame(() => langPanelRef.current?.querySelector("button")?.focus());
-            }}
-            onClick={() => {
-              setLangMenuOpen((open) => !open);
-              setMobileMenuOpen(false);
-            }}
-          >
-            <span className="nav-lang-trigger-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
-              <span>{activeLang}</span>
-              <svg className="nav-lang-trigger-caret" width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            </span>
-          </button>
-          {langMenuOpen && (
-            <div
-              className="nav-lang-panel"
-              id="language-selector-panel"
-              aria-labelledby="language-selector-trigger"
-              ref={langPanelRef}
-              onKeyDown={handleLanguageKeys}
-            >
-              <div className="nav-lang-head">
-                <span>{copy.nav.langHead}</span>
-              </div>
-              <div className="nav-lang-list">
-                {LANG_OPTIONS.map((option) => (
-                  <button
-                    type="button"
-                    key={option.code}
-                    className={`nav-lang-option${activeLang === option.code ? " active" : ""}`}
-                    aria-pressed={activeLang === option.code}
-                    lang={option.locale}
-                    onClick={() => selectLanguage(option.locale)}
-                  >
-                    <span className="nav-lang-main">
-                      <span className="nav-lang-label">{option.label}</span>
-                      <span className="nav-lang-code">{option.code}</span>
-                      {activeLang === option.code && <span className="sr-only">{copy.nav.selected}</span>}
-                    </span>
-                    <span className="nav-lang-check" aria-hidden="true"/>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <LanguageSwitch activeLang={activeLang} label={copy.nav.langHead} className="nav-lang-switch" onSelect={selectLanguage}/>
+        <a href={SITE_LINKS.discord} target="_blank" rel="noopener noreferrer" className="nav-cta">
+          {joinLabel}
+          <ExternalMark/>
+          <span className="sr-only">{newTabNote}</span>
+        </a>
         <div className="nav-menu" ref={mobileMenuRef}>
           <button
             type="button"
@@ -302,12 +237,9 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
             ref={mobileTriggerRef}
-            onClick={() => {
-              setMobileMenuOpen((open) => !open);
-              setLangMenuOpen(false);
-            }}
+            onClick={() => setMobileMenuOpen((open) => !open)}
           >
-            <span className="nav-menu-toggle-bars" aria-hidden="true"><span/><span/></span>
+            <span className="nav-menu-toggle-bars" aria-hidden="true"><i/><i/></span>
             <span className="nav-menu-toggle-label" aria-hidden="true">{copy.nav.menu}</span>
           </button>
           {mobileMenuOpen && (
@@ -340,43 +272,26 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
                     {sheetLink(matchesLink, "lg")}
                     {sheetLink(squadLink, "lg")}
                   </ul>
-                  <div className="nav-sheet-groups">
-                    <section className="nav-sheet-group" aria-labelledby="nav-sheet-club">
-                      <h2 className="nav-sheet-group-title" id="nav-sheet-club">{isTurkish ? "Kulüp" : "Club"}</h2>
-                      <ul className="nav-mobile-links">
-                        {clubLinks.map((link) => sheetLink(link))}
-                        {sheetLink(partnershipsLink)}
-                      </ul>
-                    </section>
-                    <section className="nav-sheet-group" aria-labelledby="nav-sheet-play">
-                      <h2 className="nav-sheet-group-title" id="nav-sheet-play">{isTurkish ? "Oyna" : "Play"}</h2>
-                      <ul className="nav-mobile-links">
-                        {playLinks.map((link) => sheetLink(link))}
-                      </ul>
-                    </section>
-                  </div>
+                  <section className="nav-sheet-group" aria-labelledby="nav-sheet-club">
+                    <h2 className="nav-sheet-group-title" id="nav-sheet-club">{isTurkish ? "Kulüp" : "Club"}</h2>
+                    <ul className="nav-mobile-links">
+                      {clubLinks.map((link) => sheetLink(link))}
+                      {sheetLink(partnershipsLink)}
+                    </ul>
+                  </section>
+                  <section className="nav-sheet-group" aria-labelledby="nav-sheet-play">
+                    <h2 className="nav-sheet-group-title" id="nav-sheet-play">{isTurkish ? "Oyna" : "Play"}</h2>
+                    <ul className="nav-mobile-links">
+                      {playLinks.map((link) => sheetLink(link))}
+                    </ul>
+                  </section>
                 </div>
                 <div className="nav-sheet-foot">
-                  <div className="nav-sheet-lang" role="group" aria-labelledby="nav-sheet-lang-label">
-                    <span className="nav-sheet-lang-label" id="nav-sheet-lang-label">{copy.nav.langHead}</span>
-                    <div className="nav-sheet-lang-options">
-                      {[...LANG_OPTIONS].reverse().map((option) => (
-                        <button
-                          type="button"
-                          key={option.code}
-                          className="nav-sheet-lang-option"
-                          lang={option.locale}
-                          aria-pressed={activeLang === option.code}
-                          onClick={() => selectSheetLanguage(option.locale)}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <LanguageSwitch activeLang={activeLang} label={copy.nav.langHead} className="nav-sheet-lang" onSelect={selectSheetLanguage}/>
                   <a href={SITE_LINKS.discord} target="_blank" rel="noopener noreferrer" className="nav-mobile-primary" onClick={closeMobileMenu}>
-                    {joinLabel}
-                    <span className="nav-sheet-external">Discord</span>
+                    <span>{joinLabel}</span>
+                    <span className="nav-sheet-external">Discord<ExternalMark/></span>
+                    <span className="sr-only">{newTabNote}</span>
                   </a>
                 </div>
               </div>
