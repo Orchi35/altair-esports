@@ -522,3 +522,20 @@
   .site .brand-hero .brand-motto{container-type:inline-size}
   .site .brand-hero .brand-motto-line{width:max-content;max-width:none;font-size:min(1em,8.9cqi)}
 }
+
+/* ---------- Who we are ----------
+ * The motto is the club's voice; the line under it is the plain fact a first-time visitor (or a
+ * brand) needs: what kind of team this is and where it plays. Quiet text, so the motto still leads. */
+.site .brand-hero{grid-template-areas:"motto art" "intro art" "fixture art" "cta art";grid-template-rows:auto auto auto auto}
+.site .brand-hero .brand-hero-intro{
+  grid-area:intro;max-width:46ch;margin:clamp(16px,2.2vh,22px) 0 0;
+  font:400 clamp(16px,1.15vw,18px)/1.5 var(--a-font);color:var(--a-text-2);text-wrap:pretty;
+}
+@media (max-width:680px){
+  .site .brand-hero{grid-template-areas:"motto art" "intro intro" "fixture fixture" "cta cta"}
+  .site .brand-hero .brand-hero-intro{margin-top:14px;font-size:15px}
+}
+
+/* An external action carries the same leaving-the-site arrow as the navigation. */
+.site .brand-hero .hero-ctas a{display:inline-flex;align-items:center;gap:8px}
+.site .brand-hero .hero-external-mark{flex:none;opacity:.8}

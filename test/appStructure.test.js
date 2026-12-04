@@ -10,9 +10,9 @@ test("home page follows the unified information architecture", () => {
     "<Hero",
     "<QuickTeamStatus",
     "<MatchCenter",
-    'id="jersey"',
     'id="squad"',
     'id="identity"',
+    'id="jersey"',
     'id="honours"',
     'id="sponsors"',
     'id="broadcast"',
@@ -29,9 +29,9 @@ test("existing navigation section ids remain registered", async () => {
 
   assert.deepEqual(OBSERVED_SECTION_IDS, [
     "match-center",
-    "jersey",
     "squad",
     "identity",
+    "jersey",
     "honours",
     "sponsors",
     "broadcast",

@@ -24,9 +24,9 @@ export function Honours({ copy, locale = "tr" }) {
               <HonourMark mark={honour.mark} result={honour.result}/>
               <div className="record-what">
                 <h3>{honour.competition}</h3>
+                {/* Tournament rows say what the number counts; league rows say which season. */}
                 <p>
-                  {!isFinalMark(honour.mark) && <span>{honour.result}</span>}
-                  <span>{honour.season}</span>
+                  <span>{isFinalMark(honour.mark) ? honour.season : honour.result}</span>
                 </p>
               </div>
               <HonourTally mark={honour.mark}/>

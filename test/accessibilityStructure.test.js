@@ -30,12 +30,12 @@ test("mobile navigation manages focus, escape and scroll locking", () => {
   assert.match(navigation, /restoreFocus\(mobileTriggerRef\)/);
 });
 
-test("language disclosure uses native buttons without menu widget roles", () => {
+test("language switch uses labelled native toggle buttons without menu widget roles", () => {
   const navigation = read("../src/features/navigation/Navigation.jsx");
 
-  assert.match(navigation, /aria-controls="language-selector-panel"/);
+  assert.match(navigation, /role="group" aria-label=\{label\}/);
   assert.match(navigation, /aria-pressed=\{activeLang === option\.code\}/);
-  assert.match(navigation, /restoreFocus\(langTriggerRef\)/);
+  assert.match(navigation, /lang=\{option\.locale\}/);
   assert.doesNotMatch(navigation, /role="menu(?:itemradio)?"/);
   assert.doesNotMatch(navigation, /aria-haspopup="menu"/);
 });

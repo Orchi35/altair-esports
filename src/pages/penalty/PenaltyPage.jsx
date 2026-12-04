@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import './penalty.css';
+import './penalty-atlas.css';
 import Stadium from './Stadium.jsx';
 import PowerMeter from './PowerMeter.jsx';
 import {normalizePlayerId} from './playerId.js';

@@ -44,7 +44,7 @@ test('builder stages drawer selections, allocates AP and restores a shared build
   assert.equal(await page.evaluate("document.querySelectorAll('.builder-selected-facilities > div').length"),0,'Facilities remain staged before confirmation');
   await page.evaluate("document.querySelector('.builder-drawer > footer .builder-primary').click()");
   await page.waitFor("document.querySelectorAll('.builder-selected-facilities > div').length===1");
-  await page.evaluate("document.querySelector('.builder-toolbar > div > .builder-primary').click()");
+  await page.evaluate("document.querySelector('.builder-ap-actions .builder-primary').click()");
   await page.waitFor("Boolean(document.querySelector('.builder-share input'))");
   const link=await page.evaluate("document.querySelector('.builder-share input').value");
   assert.match(link,/\/b\/[A-Za-z0-9_-]{12}$/);

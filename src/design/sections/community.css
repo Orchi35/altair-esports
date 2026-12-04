@@ -328,3 +328,88 @@
   .site .cm-follow-row:hover .cm-follow-go{transform:none}
   .site .partnership-spinner{animation-duration:2.4s}
 }
+
+/* ======================================================================
+   Home pass: no panels. The partner chart and the follow block sit on the ground; light and
+   hairlines carry the structure instead of borders.
+   ====================================================================== */
+.site .cm-chart{padding:8px 0 8px 4px;border:0;border-radius:0;background:none}
+.site .cm-chart-end--brand i,
+.site .cm-chart-points li::before{background:var(--a-night)}
+
+.site .cm-follow-grid{gap:clamp(32px,5vw,80px);align-items:start}
+.site .cm-follow-icon{border:0;background:none;width:32px;height:32px}
+.site .cm-follow-lead{
+  gap:18px;padding:0;border:0;border-radius:0;background:none;
+}
+.site .cm-follow-lead:hover{background:none}
+.site .cm-follow-lead:hover .cm-follow-handle{color:#fff}
+.site .cm-follow-lead .cm-follow-icon{width:40px;height:40px}
+.site .cm-follow-lead .cm-follow-icon svg{width:34px;height:34px}
+.site .cm-follow-lead .cm-follow-handle{font-size:clamp(30px,3.4vw,48px)}
+.site .cm-follow-cta{margin-top:6px;border:0;border-radius:999px}
+.site .cm-follow-lead:focus-visible{outline-offset:8px;border-radius:var(--a-r1)}
+
+.site .cm-follow-list{border:0;border-radius:0;background:none;overflow:visible}
+.site .cm-follow-list li{background:linear-gradient(90deg,var(--a-rule-2),transparent) left top/100% 1px no-repeat}
+.site .cm-follow-list li+li{border-top:0}
+.site .cm-follow-list li:last-child{background:linear-gradient(90deg,var(--a-rule-2),transparent) left top/100% 1px no-repeat,linear-gradient(90deg,var(--a-rule-2),transparent) left bottom/100% 1px no-repeat}
+.site .cm-follow-row{grid-template-columns:32px minmax(0,1fr) auto auto;min-height:88px;padding:18px 0;border-radius:var(--a-r1)}
+.site .cm-follow-row:hover{background:linear-gradient(90deg,var(--a-ice-soft),transparent 80%)}
+.site .cm-follow-row-tag{border:0;padding:0;color:var(--a-muted)}
+.site .cm-follow-verb{grid-column:4;display:inline-flex;align-items:center;gap:8px;color:var(--a-ice);font:600 15px/1 var(--a-font);white-space:nowrap}
+.site .cm-follow-verb .cm-follow-go{width:11px;height:11px}
+@media (max-width:600px){
+  .site .cm-follow-row{grid-template-columns:32px minmax(0,1fr) auto;padding:16px 0}
+  .site .cm-follow-row-tag{grid-column:2;grid-row:2}
+  .site .cm-follow-verb{grid-column:3;grid-row:1}
+}
+
+/* ======================================================================
+   Partnerships page (section 10). After Apple's product pages (the buy action stays in view while
+   reading) and Stripe's sales contact (ask little, and say where it leads):
+   - a local bar under the site navigation keeps the two goals, media kit and contact, one click
+     away, with the page's sections for orientation;
+   - every partnership area can be taken straight to the form, which opens with that area chosen.
+   ====================================================================== */
+.site .cm-localnav{
+  position:sticky;top:var(--a-nav-h);z-index:15;
+  display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;
+  margin:clamp(28px,4vw,48px) calc(var(--a-gutter) * -1) 0;padding:10px var(--a-gutter);
+  background:rgba(5,12,27,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 -1px 0 var(--a-rule);
+}
+.site .cm-localnav ul{display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:0;list-style:none}
+.site .cm-localnav ul a{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:999px;color:var(--a-text-2);font:500 14px/1 var(--a-font);text-decoration:none}
+.site .cm-localnav ul a:hover{color:#fff;background:var(--a-ice-soft)}
+.site .cm-localnav ul a:focus-visible{outline:2px solid var(--a-ice);outline-offset:0}
+.site .cm-localnav-actions{display:flex;align-items:center;gap:16px}
+.site .cm-localnav-actions .btn{min-height:40px;padding:9px 18px;border-radius:999px}
+
+/* "Discuss this area" under each area: the shortest way from an idea to the form. */
+.site .cm-area-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--a-ice);font:600 14px/1.3 var(--a-font);text-decoration:none}
+.site .cm-area-link::after{content:"→";transition:transform .16s ease}
+.site .cm-area-link:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.site .cm-area-link:hover::after{transform:translateX(3px)}
+.site .cm-area-link:focus-visible{outline:2px solid var(--a-ice);outline-offset:3px;border-radius:var(--a-r1)}
+
+/* Media kit: a lit edge instead of a panel. */
+.site .cm-kit{border:0;border-radius:0;background:none;padding:4px 0 4px 22px;box-shadow:inset 2px 0 0 var(--a-ice)}
+
+@media (max-width:760px){
+  /* Phones: sections scroll sideways; the two actions stay on the right. */
+  .site .cm-localnav{flex-wrap:nowrap;gap:8px;padding-block:8px}
+  .site .cm-localnav ul{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+  .site .cm-localnav ul::-webkit-scrollbar{display:none}
+  .site .cm-localnav ul a{white-space:nowrap;padding:8px 10px;font-size:13px}
+  .site .cm-localnav-actions .cm-link{display:none}
+  .site .cm-localnav-actions .btn{padding:8px 14px;font-size:13px;white-space:nowrap}
+}
+/* Hero photo: the same treatment as the kit on the home page, the studio fading into the night. */
+.site .cm-plate{border:0;background:none}
+.site .cm-plate-photo{
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%);
+          mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%);
+}
+/* Sections reached from the local bar land below both bars, not under them. */
+.site .cm-page :is(#club-reach,#collaboration-formats,#partnership-process,#partnership-faq,#partnership-form){scroll-margin-top:calc(var(--a-nav-h) + 76px)}

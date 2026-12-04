@@ -36,7 +36,7 @@ test('short links restore complete builds independently and PNG card downloads o
   `});
   await page.navigate(`${server.baseUrl}/tr/builder#build=${encodeBuild(build)}`);
   await page.waitFor("document.querySelector('.builder-toolbar input')?.value==='ALTAIR • Çevik Bitirici'");
-  await page.click('.builder-toolbar .builder-primary');
+  await page.click('.builder-ap-actions .builder-primary');
   await page.waitFor("Boolean(document.querySelector('#builder-share-link'))");
   const link=await page.evaluate("document.querySelector('#builder-share-link').value");
   assert.match(link,/\/b\/[A-Za-z0-9_-]{12}$/);
@@ -65,7 +65,7 @@ test('short links restore complete builds independently and PNG card downloads o
   unavailable=true;
   await page.navigate(`${server.baseUrl}/tr/builder`);
   await page.waitFor("Boolean(document.querySelector('.builder-toolbar'))");
-  await page.click('.builder-toolbar .builder-primary');
+  await page.click('.builder-ap-actions .builder-primary');
   await page.waitFor("Boolean(document.querySelector('.builder-share-fallback'))");
   await page.click('.builder-share-fallback');
   await page.waitFor("document.querySelector('#builder-share-link')?.value.includes('#build=')");

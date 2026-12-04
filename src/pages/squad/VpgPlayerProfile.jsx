@@ -7,9 +7,13 @@ import {getPositionName} from "../../features/squad/leagueRosterModel.js";
 import {useVpgData} from "../../hooks/useVpgData.js";
 import {useVpgCupData} from "../../hooks/useVpgCupData.js";
 import NexPlayerPerformance from "./NexPlayerPerformance.jsx";
+import {getAltairOutcome,OUTCOME_LABELS,OUTCOME_SHORT} from "../../features/match-center/matchOutcome.js";
 import "../../features/match-center/vpg-competition.css";
 import "./vpg-player-profile.css";
 
+// The newest matches come first; the rest of the season opens on request (like an artist's
+// "popular" list that shows five and expands), so the page does not end in a 40-row wall.
+const MATCHES_SHOWN=10;
 const SUBDIVISIONS={"GB-ENG":["İngiltere","England"],"GB-SCT":["İskoçya","Scotland"],"GB-WLS":["Galler","Wales"],"GB-NIR":["Kuzey İrlanda","Northern Ireland"]};
 function countryName(code,locale){
   if(!code)return null;
@@ -17,11 +21,20 @@ function countryName(code,locale){
   if(SUBDIVISIONS[key])return SUBDIVISIONS[key][locale==="tr"?0:1];
   try{return new Intl.DisplayNames([locale],{type:"region"}).of(key.split("-")[0]) || code;}catch{return code;}
 }
+// A player usually has the same name on every platform. Accounts that share a name are listed
+// once with their platforms, so the facts don't repeat the same handle three times.
+function groupAccounts(accounts,tr){
+  const platforms=[["PlayStation",accounts?.playstation],["Xbox",accounts?.xbox],["EA",accounts?.ea]].filter(([,value])=>value);
+  const byName=new Map();
+  platforms.forEach(([platform,value])=>byName.set(value,[...(byName.get(value)||[]),platform]));
+  return [...byName].map(([value,names])=>[names.length===1 && names[0]==="EA" ? (tr?"EA hesabı":"EA account") : `${names.join(", ")}${tr?" hesabı":" account"}`,value]);
+}
 export default function VpgPlayerProfile({id,locale,copy}){
   const tr=locale==="tr";
   const [data,setData]=useState(null);
   const [error,setError]=useState(null);
   const [revision,setRevision]=useState(0);
+  const [allMatches,setAllMatches]=useState(false);
   const [league,setLeague]=useState(()=>typeof window!=="undefined" && window.location.hash==="#nex"?"nex":"vpg");
   useEffect(()=>{
     const update=()=>setLeague(window.location.hash==="#nex"?"nex":"vpg");
@@ -60,8 +73,11 @@ export default function VpgPlayerProfile({id,locale,copy}){
   const facts=player ? [
     [tr?"Ülke / bölge":"Country / region",countryName(player.nationality,locale)],
     [tr?"VPG’ye katılım":"Joined VPG",player.joinedAt ? new Intl.DateTimeFormat(tr?"tr-TR":"en-GB",{dateStyle:"medium",timeZone:"Europe/Istanbul"}).format(new Date(player.joinedAt)) : null],
-    ["PlayStation",player.accounts?.playstation],["Xbox",player.accounts?.xbox],[tr?"EA hesabı":"EA account",player.accounts?.ea],
+    ...groupAccounts(player.accounts,tr),
   ].filter(([,value])=>value) : [];
+  const shownRows=allMatches ? rows : rows.slice(0,MATCHES_SHOWN);
+  const dateLabel=value=>value ? new Intl.DateTimeFormat(tr?"tr-TR":"en-GB",{day:"numeric",month:"short",timeZone:"Europe/Istanbul"}).format(new Date(value)) : null;
+  const columns=tr?["Karşılaşma","Sonuç","Puan","Gol","Asist","Şut","Pas","Kurtarış","Mevki"]:["Match","Result","Rating","Goals","Assists","Shots","Passes","Saves","Position"];
   const breadcrumbs=[{label:copy.pages.common.home,href:getRoutePath("home",locale)},{label:copy.pages.common.squad,href:getRoutePath("squad",locale)},{label:player?.name || (tr?"Oyuncu Profili":"Player Profile")}];
   return <ContentPage className="vpg-player-profile" breadcrumbs={breadcrumbs} breadcrumbLabel={copy.pages.common.squad} eyebrow={tr?"Oyuncu profili":"Player profile"} title={player?.name || (tr?"Oyuncu Profili":"Player Profile")}>
     {!player && !error && <ContentState>{copy.pages.common.loading}</ContentState>}
@@ -89,7 +105,28 @@ export default function VpgPlayerProfile({id,locale,copy}){
       </section>
       <section className="vpg-profile-section">
         <div className="vpg-profile-section-head"><h2><span className="player-league-tag">VPG</span>{tr?"Maç maç performans":"Match by match"}</h2>{rows.length>0 && <p>{tr?`${rows.length} maç, en yenisi üstte`:`${rows.length} matches, latest first`}</p>}</div>
-        {rows.length ? <div className="vpg-table-scroll" tabIndex="0" role="region" aria-label={tr?"Oyuncunun maç istatistikleri":"Player match statistics"}><table className="vpg-table"><caption className="sr-only">{player.name}</caption><thead><tr>{(tr?["Karşılaşma","Mevki","Puan","Gol","Asist","Şut","Pas","Kurtarış"]:["Match","Position","Rating","Goals","Assists","Shots","Passes","Saves"]).map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead><tbody>{rows.map(row=>{const match=known.get(row.id);return <tr key={row.id}><th scope="row">{match ? <a href={getRoutePath("match-detail",locale,`match-vpg-${row.id}`)}>{match.homeTeam.name} – {match.awayTeam.name}</a> : `${tr?"VPG karşılaşması":"VPG match"} #${row.id}`}</th><td>{row.position || "—"}</td>{["match_rating","goals","assists","shots","passes_made","saves"].map(key=><td key={key}>{row[key] ?? "—"}</td>)}</tr>;})}</tbody></table></div> : <ContentState>{tr?"Maç performansı henüz mevcut değil.":"Match performance is not yet available."}</ContentState>}
+        {rows.length ? <>
+          <div className="vpg-table-scroll vpg-match-log" tabIndex="0" role="region" aria-label={tr?"Oyuncunun maç istatistikleri":"Player match statistics"}>
+            <table className="vpg-table"><caption className="sr-only">{player.name}</caption>
+              <thead><tr>{columns.map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
+              <tbody>{shownRows.map(row=>{
+                const match=known.get(row.id);
+                const outcome=match ? getAltairOutcome(match) : null;
+                const key=tr?"TR":"EN";
+                return <tr key={row.id} data-outcome={outcome || undefined}>
+                  <th scope="row">
+                    {match ? <a href={getRoutePath("match-detail",locale,`match-vpg-${row.id}`)}>{match.homeTeam.name} <b>{match.score ? `${match.score.home}–${match.score.away}` : "–"}</b> {match.awayTeam.name}</a> : `${tr?"VPG karşılaşması":"VPG match"} #${row.id}`}
+                    {match && <time dateTime={match.startsAt}>{dateLabel(match.startsAt)}</time>}
+                  </th>
+                  <td data-label={columns[1]} className="vpg-log-outcome">{outcome ? <abbr className={`mc-outcome mc-outcome--${outcome}`} title={OUTCOME_LABELS[key][outcome]}>{OUTCOME_SHORT[key][outcome]}</abbr> : "—"}</td>
+                  {["match_rating","goals","assists","shots","passes_made","saves"].map((field,index)=><td key={field} data-label={columns[index+2]} className={field==="match_rating" ? "vpg-log-rating" : undefined}>{row[field] ?? "—"}</td>)}
+                  <td data-label={columns[8]}>{row.position || "—"}</td>
+                </tr>;
+              })}</tbody>
+            </table>
+          </div>
+          {rows.length>MATCHES_SHOWN && <button type="button" className="vpg-log-more" aria-expanded={allMatches} onClick={()=>setAllMatches(value=>!value)}>{allMatches ? (tr?"Son 10 maçı göster":"Show the last 10 matches") : (tr?`Tüm sezonu göster (${rows.length} maç)`:`Show the whole season (${rows.length} matches)`)}</button>}
+        </> : <ContentState>{tr?"Maç performansı henüz mevcut değil.":"Match performance is not yet available."}</ContentState>}
       </section>
       </div>}
     </>}

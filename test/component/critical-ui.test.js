@@ -250,8 +250,9 @@ test("Language selector and mobile menu expose their closed accessible state", (
     copy,
   }));
   assert.match(html, /aria-controls="mobile-navigation"/);
-  assert.match(html, /aria-controls="language-selector-panel"/);
-  assert.equal((html.match(/aria-expanded="false"/g) || []).length, 2);
+  assert.match(html, /role="group" aria-label="Site Dili"/);
+  assert.match(html, /lang="tr" aria-pressed="true"/);
+  assert.equal((html.match(/aria-expanded="false"/g) || []).length, 1);
 });
 
 test("Partnership form exposes labelled fields, live status and a real endpoint state", () => {

@@ -11,6 +11,7 @@ import './builder.css';
 import './builder-layout.css';
 import './builder-refresh.css';
 import './builder-sharing.css';
+import './builder-atlas.css';
 
 function initialBuild(){try{return loadInitialBuild(window.location.hash,window.localStorage);}catch{return {build:makeBuild(),source:'new'};}}
 
@@ -21,12 +22,20 @@ export default function BuilderPage({locale='tr',sharedBuild=null,sharedUrl=''})
  const [status,setStatus]=useState(initial.source==='invalid'?(tr?'Paylaşım bağlantısı geçersiz. Yeni bir build açıldı.':'Invalid share link. A new build has been opened.'):initial.source==='shared'?(tr?'Paylaşılan build açıldı. Seçimleri değiştirerek kendi sürümünü oluşturabilirsin.':'Shared build loaded. Change the selections to create your own version.'):'');
  const [shareLink,setShareLink]=useState(sharedUrl);
  const [sharing,setSharing]=useState(false),[exporting,setExporting]=useState(false),[shareFailed,setShareFailed]=useState(false);
- const currentBuild=useRef(initial.build),shareLock=useRef(false),exportLock=useRef(false);
+ const currentBuild=useRef(initial.build),shareLock=useRef(false),exportLock=useRef(false),archetypeList=useRef(null);
  const [inGame,setInGame]=useState(false);
  const [attributeGroup,setAttributeGroup]=useState('all');
  const [workspaceSection,setWorkspaceSection]=useState('attributes');
  const [overviewExpanded,setOverviewExpanded]=useState(false);
  const [bonuses,setBonuses]=useState({body:true,facilities:true,mastery:true});
+ // On narrow screens the archetypes scroll sideways; keep the chosen one in view so the row
+ // always shows what is selected (it used to sit off-screen to the right).
+ useEffect(()=>{
+  const list=archetypeList.current;
+  const chosen=list?.querySelector('button[aria-pressed="true"]');
+  if(!list||!chosen||list.scrollWidth<=list.clientWidth)return;
+  list.scrollLeft=chosen.offsetLeft-list.offsetLeft-(list.clientWidth-chosen.offsetWidth)/2;
+ },[build.archetypeId]);
  useEffect(()=>{if(!status)return;const timer=setTimeout(()=>setStatus(''),6500);return()=>clearTimeout(timer);},[status]);
  const result=calculate(build,inGame?bonuses:{body:false,facilities:false,mastery:false});
  const archetype=result.archetype;
@@ -90,12 +99,12 @@ export default function BuilderPage({locale='tr',sharedBuild=null,sharedUrl=''})
  const activePerks=Number(DATA.levelPerks[build.level-1]||0);
  return <ContentPage className="builder-page" breadcrumbLabel="FC27 Builder" breadcrumbs={[{label:tr?'Ana Sayfa':'Home',href:getRoutePath('home',locale)},{label:'FC27 Builder'}]} eyebrow="ALTAIR LAB / CLUBS" title="FC27 Pro Clubs Builder" intro={tr?'Arketipini seç, AP’ni dağıt ve oyuncunu oluştur. Build’ini üyelik gerektirmeden bağlantıyla paylaş.':'Choose your archetype, allocate AP and build your player. Share your build with a link, without an account.'}>
  <div className="builder-workspace">
-  <div className="builder-toolbar"><label>{tr?'Build adı':'Build name'}<input maxLength="80" value={build.name} onChange={e=>update('name',e.target.value)} placeholder={tr?'Örn. Çevik bitirici':'e.g. Agile finisher'}/></label><div><button onClick={reset}>{tr?'Sıfırla':'Reset'}</button><BuildLibrary build={build} onLoad={commit} tr={tr}/><button className="builder-export" disabled={exporting} onClick={downloadCard}>{exporting?(tr?'Kart hazırlanıyor…':'Preparing card…'):(tr?'Build kartını indir ↓':'Download build card ↓')}</button><button className="builder-primary" disabled={sharing} onClick={share}>{sharing?(tr?'Bağlantı hazırlanıyor…':'Preparing link…'):(tr?'Bağlantıyla paylaş ↗':'Share link ↗')}</button></div></div>
+  <div className="builder-toolbar"><label>{tr?'Build adı':'Build name'}<input maxLength="80" value={build.name} onChange={e=>update('name',e.target.value)} placeholder={tr?'Örn. Çevik bitirici':'e.g. Agile finisher'}/></label><div><button onClick={reset}>{tr?'Sıfırla':'Reset'}</button><BuildLibrary build={build} onLoad={commit} tr={tr}/></div></div>
   <p className="builder-status" role="status" aria-live="polite">{status}</p>
   {shareLink&&<div className="builder-share"><label htmlFor="builder-share-link">{tr?'Paylaşım bağlantısı':'Share link'}</label><div><input id="builder-share-link" readOnly value={shareLink} onFocus={e=>e.target.select()}/><button onClick={()=>copyLink(shareLink)}>{tr?'Kopyala':'Copy'}</button></div><small>{tr?'Bağlantı bu seçimleri saklar. Bağlantıya sahip herkes build’i ve notlarını görebilir.':'This link preserves these selections. Anyone with the link can view the build and its notes.'}</small></div>}
   {shareFailed&&<button className="builder-share-fallback" onClick={()=>copyLink(`${window.location.origin}${getRoutePath('builder',locale)}#build=${encodeBuild(build)}`)}>{tr?'Klasik bağlantıyı kullan':'Use a classic link'}</button>}
-  <section className="builder-archetypes" aria-label={tr?'Arketip seçimi':'Archetype selection'}><div className="builder-panel-title"><h2>{tr?'Arketip':'Archetype'}</h2><span className="builder-help">{tr?'Arketip değişimi özellik dağılımını sıfırlar.':'Changing archetype resets attribute allocation.'}</span></div><div className="builder-archetype-list">{DATA.archetypes.map(a=><button key={a.id} aria-pressed={a.id===build.archetypeId} onClick={()=>changeArchetype(a.id)}><img src={a.image} width="64" height="76" alt=""/><span>{a.name}</span></button>)}</div></section>
-  <div className="builder-ap-bar"><span>{archetype.name} <small>Lv. {build.level}</small></span><div><span>{tr?'Harcanan':'Spent'} <strong>{result.spentAP}</strong></span><span>{tr?'Toplam':'Total'} <strong>{result.totalAP}</strong></span><span className="builder-ap-remaining">{tr?'Kalan AP':'Remaining AP'} <strong>{result.remainingAP}</strong></span></div><div className="builder-ap-progress" aria-hidden="true"><span style={{width:`${Math.min(100,result.spentAP/Math.max(1,result.totalAP)*100)}%`}}/></div></div>
+  <section className="builder-archetypes" aria-label={tr?'Arketip seçimi':'Archetype selection'}><div className="builder-panel-title"><h2>{tr?'Arketip':'Archetype'}</h2><span className="builder-help">{tr?'Arketip değişimi özellik dağılımını sıfırlar.':'Changing archetype resets attribute allocation.'}</span></div><div className="builder-archetype-list" ref={archetypeList}>{DATA.archetypes.map(a=><button key={a.id} aria-pressed={a.id===build.archetypeId} onClick={()=>changeArchetype(a.id)}><img src={a.image} width="64" height="76" alt=""/><span>{a.name}</span></button>)}</div></section>
+  <div className="builder-ap-bar"><span>{archetype.name} <small>Lv. {build.level}</small></span><div><span>{tr?'Harcanan':'Spent'} <strong>{result.spentAP}</strong></span><span>{tr?'Toplam':'Total'} <strong>{result.totalAP}</strong></span><span className="builder-ap-remaining">{tr?'Kalan AP':'Remaining AP'} <strong>{result.remainingAP}</strong></span></div>{/* The finishing actions live with the AP total, so they are in reach wherever the build is being edited (the dock is sticky, and at the bottom of the screen on phones). */}<div className="builder-ap-actions"><button className="builder-export" disabled={exporting} onClick={downloadCard}>{exporting?(tr?'Kart hazırlanıyor…':'Preparing card…'):(tr?'Kartı indir ↓':'Download card ↓')}</button><button className="builder-primary" disabled={sharing} onClick={share}>{sharing?(tr?'Bağlantı hazırlanıyor…':'Preparing link…'):(tr?'Bağlantıyla paylaş ↗':'Share link ↗')}</button></div><div className="builder-ap-progress" aria-hidden="true"><span style={{width:`${Math.min(100,result.spentAP/Math.max(1,result.totalAP)*100)}%`}}/></div></div>
   <div className="builder-layout">
    <button className="builder-overview-toggle" aria-expanded={overviewExpanded} aria-controls="builder-player-overview" onClick={()=>setOverviewExpanded(!overviewExpanded)}><span>{tr?'Oyuncu özeti ve fiziksel yapı':'Player overview and body'}<small>{archetype.name} · Lv. {build.level}</small></span><span aria-hidden="true">{overviewExpanded?'−':'+'}</span></button>
    <aside id="builder-player-overview" className={`builder-sidebar${overviewExpanded?' is-expanded':''}`}>

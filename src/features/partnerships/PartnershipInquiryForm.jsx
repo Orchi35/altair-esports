@@ -27,7 +27,7 @@ function fieldA11y(errors, name) {
   return errors[name] ? { "aria-invalid":"true", "aria-describedby":`partnership-${name}-error` } : {};
 }
 
-export function PartnershipInquiryForm({ areas, copy, locale }) {
+export function PartnershipInquiryForm({ areas, copy, locale, preset = null }) {
   const [availability, setAvailability] = useState("checking");
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
@@ -47,6 +47,15 @@ export function PartnershipInquiryForm({ areas, copy, locale }) {
       });
     return () => controller.abort();
   }, []);
+
+  // An area chosen on the page ("discuss this area") arrives pre-selected, so the brand does not
+  // have to find it again in the list. Each choice carries a sequence number, so choosing the same
+  // area again after changing the select applies it again. Adjusted during render, not in an effect.
+  const [appliedPreset, setAppliedPreset] = useState(0);
+  if (preset && preset.seq !== appliedPreset && areas.some((area) => area.key === preset.key)) {
+    setAppliedPreset(preset.seq);
+    setForm((current) => ({ ...current, area:preset.key }));
+  }
 
   const update = (event) => {
     analytics.start();

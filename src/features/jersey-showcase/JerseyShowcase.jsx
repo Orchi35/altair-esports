@@ -1,12 +1,11 @@
 import "./jersey-showcase.css";
-import { useState } from "react";
 
 const JERSEY_SOURCES = {
   front:"/jersey/altair-jersey-front",
   back:"/jersey/altair-jersey-back",
 };
 
-const IMAGE_SIZES = "(max-width: 860px) 100vw, 62vw";
+const IMAGE_SIZES = "(max-width: 860px) 82vw, 32vw";
 
 /* Swatches drawn from the kit itself, matched to the spec rows by position. */
 const SPEC_MARKS = [
@@ -54,23 +53,20 @@ function SpecMark({ mark }) {
 
 export function JerseyShowcase({ copy }) {
   const content = copy.jersey;
-  const [side, setSide] = useState("front");
 
   return (
     <section className="section jersey-showcase" id="jersey" aria-labelledby="jersey-title">
       <div className="container jersey-showcase-container kit">
-        <div className="kit-stage">
-          <figure className="kit-turn" data-side={side}>
+        {/* Both sides at once: the back carries the name and number, so it is half of the kit, not
+            a hidden alternative. On phones the pair becomes a swipeable row. */}
+        <div className="kit-stage" role="region" aria-label={content.galleryLabel} tabIndex={0}>
+          <div className="kit-pair">
             {["front", "back"].map((view) => (
-              <div className={`kit-face kit-face--${view}`} key={view} aria-hidden={view !== side}>
+              <figure className={`kit-face kit-face--${view}`} key={view}>
                 <JerseyImage alt={view === "front" ? content.frontAlt : content.backAlt} side={view}/>
-              </div>
+                <figcaption>{view === "front" ? content.frontLabel : content.backLabel}</figcaption>
+              </figure>
             ))}
-          </figure>
-
-          <div className="jersey-view-picker kit-views" role="group" aria-label={content.galleryLabel}>
-            <button type="button" aria-pressed={side === "front"} onClick={() => setSide("front")}>{content.frontLabel}</button>
-            <button type="button" aria-pressed={side === "back"} onClick={() => setSide("back")}>{content.backLabel}</button>
           </div>
         </div>
 
