@@ -5,7 +5,7 @@ const JERSEY_SOURCES = {
   back:"/jersey/altair-jersey-back",
 };
 
-const IMAGE_SIZES = "(max-width: 860px) 82vw, 32vw";
+const IMAGE_SIZES = "(max-width: 680px) 82vw, (max-width: 1100px) 48vw, 40vw";
 
 /* Swatches drawn from the kit itself, matched to the spec rows by position. */
 const SPEC_MARKS = [
