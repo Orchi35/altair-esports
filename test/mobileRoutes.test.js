@@ -8,6 +8,7 @@ import {
   getMobileBackHref,
   getMobileLegacyRedirect,
   getMobileTab,
+  isMobileViewHash,
 } from "../src/mobile/mobileRoutes.js";
 import { buildPublicRouteCatalog } from "../src/seo/seo.js";
 
@@ -62,4 +63,13 @@ test("language switch keeps the club view", () => {
 test("club and play are public, indexable routes", () => {
   const paths = buildPublicRouteCatalog().map(({ route }) => route.pathname);
   for (const path of ["/tr/kulup", "/en/club", "/tr/oyna", "/en/play"]) assert.ok(paths.includes(path), path);
+});
+
+test("matches view hashes pick a view instead of jumping to an anchor", () => {
+  const matches = (hash) => ({ ...resolveRoute("/tr/maclar"), hash });
+  for (const hash of ["#standings", "#fixtures", "#results", "#FIXTURES"]) assert.equal(isMobileViewHash(matches(hash)), true, hash);
+  for (const hash of ["", "#playoffs", "#main-content"]) assert.equal(isMobileViewHash(matches(hash)), false, hash || "no hash");
+  assert.equal(isMobileViewHash({ ...resolveRoute("/en/matches"), hash:"#results" }), true);
+  assert.equal(isMobileViewHash({ ...resolveRoute("/tr"), hash:"#standings" }), false, "only on the matches route");
+  assert.equal(isMobileViewHash({ ...resolveRoute("/tr/kulup"), hash:"#forma" }), false);
 });

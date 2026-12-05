@@ -48,3 +48,11 @@ export function getMobileLegacyRedirect(route, hash) {
   const view = LEGACY_HOME_VIEW[String(hash || "").toLowerCase()];
   return view ? `${getRoutePath("club", route.locale)}${CLUB_VIEWS[route.locale][view]}` : null;
 }
+
+// On the matches route these hashes choose a view (standings, fixtures, results); they are not anchors,
+// so arriving with one starts at the top or at the tab's remembered position.
+const MATCHES_VIEW_HASHES = new Set(["#standings", "#fixtures", "#results"]);
+
+export function isMobileViewHash(route) {
+  return route?.name === "matches" && MATCHES_VIEW_HASHES.has(String(route.hash || "").toLowerCase());
+}

@@ -167,6 +167,12 @@ test("eml archive reads the match centre snapshot", () => {
     ],
     recentResults:[{ id:"eml-77", startsAt:"2026-07-30T19:00:00.000Z", homeTeam:rival, awayTeam:altairTeam, status:"finished", score:{ home:1, away:3 } }],
     upcomingFixtures:[],
+    // The finished season: every match, as the desktop archive Fixtures panel lists them.
+    seasonMatches:[
+      { id:"eml-70", startsAt:"2026-07-02T19:00:00.000Z", homeTeam:altairTeam, awayTeam:rival, status:"finished", score:{ home:2, away:2 } },
+      { id:"eml-77", startsAt:"2026-07-30T19:00:00.000Z", homeTeam:rival, awayTeam:altairTeam, status:"finished", score:{ home:1, away:3 } },
+      { id:"eml-80", startsAt:"2026-08-06T19:00:00.000Z", homeTeam:altairTeam, awayTeam:rival, status:"postponed", score:null },
+    ],
   };
   const standings = selectCompetitionView("eml-archive", "standings", { matchCenter:{ data:matchCenter } }, "tr");
   assert.equal(standings.status, "ready");
@@ -176,7 +182,11 @@ test("eml archive reads the match centre snapshot", () => {
   const results = selectCompetitionView("eml-archive", "results", { matchCenter:{ data:matchCenter } }, "en");
   assert.equal(results.matches[0].href, "/en/matches/match-eml-77");
   assert.equal(results.matches[0].outcome, "win");
-  assert.equal(selectCompetitionView("eml-archive", "fixtures", { matchCenter:{ data:matchCenter } }, "tr").matches.length, 0);
+  const fixtures = selectCompetitionView("eml-archive", "fixtures", { matchCenter:{ data:matchCenter } }, "tr");
+  assert.deepEqual(fixtures.matches.map((match) => match.id), ["eml-70", "eml-77", "eml-80"], "the archive fixtures are the season matches, like desktop");
+  assert.deepEqual(fixtures.matches[0].score, { home:2, away:2 });
+  assert.equal(fixtures.matches[2].score, null);
+  assert.equal(fixtures.matches[1].href, "/tr/maclar/match-eml-77");
   assert.equal(selectCompetitionView("eml-archive", "standings", { matchCenter:{ data:{ ...matchCenter, meta:{ status:"loading" } } } }, "tr").status, "loading");
   assert.equal(selectCompetitionView("eml-archive", "standings", { matchCenter:{ data:{ ...matchCenter, meta:{ status:"unavailable" } } } }, "tr").status, "unavailable");
   assert.equal(selectCompetitionView("eml-archive", "standings", { matchCenter:{ data:{ ...matchCenter, meta:{ status:"stale", lastSuccessfulAt:null } } } }, "tr").stale, true);

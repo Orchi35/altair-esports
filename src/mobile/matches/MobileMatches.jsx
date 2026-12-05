@@ -35,22 +35,28 @@ function tableColumns(rows, allColumns) {
   return ["position", "name", "played", ...RECORD_COLUMNS, ...(goals ? GOAL_COLUMNS : []), "goalDifference", "points"];
 }
 
-function Standings({ rows, label, copy, competition, scrolledForRef }) {
+// Competitions whose table has had its first data render this page load. The ALTAIR auto-scroll only
+// runs then, so coming back to the tab keeps the restored scroll position.
+const altairShown = new Set();
+
+function Standings({ rows, label, copy, competition, screenReadyRef }) {
   const [allColumns, setAllColumns] = useState(false);
   const tableId = useId();
   const altairRef = useRef(null);
   const columns = tableColumns(rows, allColumns);
 
-  // Once per competition while the screen is open, bring the ALTAIR row into view if the first render left it off screen.
+  // On the first data render of a competition, bring the ALTAIR row into view if it is off screen.
+  // If the screen's first paint already sits at a restored position, that position wins.
   useEffect(() => {
     const row = altairRef.current;
-    if (!row || scrolledForRef.current === competition) return;
-    scrolledForRef.current = competition;
+    if (!row || altairShown.has(competition)) return;
+    altairShown.add(competition);
+    if (!screenReadyRef.current && window.scrollY > 0) return;
     const rect = row.getBoundingClientRect();
     const top = document.querySelector(".m-topbar")?.getBoundingClientRect().bottom ?? 0;
     const bottom = document.querySelector(".m-tabbar")?.getBoundingClientRect().top ?? window.innerHeight;
     if (rect.top < top || rect.bottom > bottom) row.scrollIntoView({ block:"center" });
-  }, [competition, scrolledForRef]);
+  }, [competition, screenReadyRef]);
 
   return (
     <>
@@ -190,7 +196,9 @@ export function MobileMatchesView({ locale, copy, competition, view, data, onCom
   const matchesCopy = copy.matches;
   const [sheetOpen, setSheetOpen] = useState(false);
   const pickerRef = useRef(null);
-  const scrolledForRef = useRef(null);
+  // False during the screen's first commit, when MobileApp has just restored the tab's scroll position.
+  const screenReadyRef = useRef(false);
+  useEffect(() => { screenReadyRef.current = true; }, []);
   const current = getCompetition(competition);
   const label = current.label[locale] || current.label.tr;
   const source = matchesCopy.sources[SOURCE_COPY[current.id]];
@@ -198,7 +206,7 @@ export function MobileMatchesView({ locale, copy, competition, view, data, onCom
   let body;
   if (loading) body = <p className="m-mx-message" role="status">{source.loading}</p>;
   else if (data.status === "unavailable") body = <p className="m-mx-message" role="status">{source.unavailable}</p>;
-  else if (view === "standings" && data.rows.length) body = <Standings rows={data.rows} label={label} copy={matchesCopy} competition={current.id} scrolledForRef={scrolledForRef}/>;
+  else if (view === "standings" && data.rows.length) body = <Standings rows={data.rows} label={label} copy={matchesCopy} competition={current.id} screenReadyRef={screenReadyRef}/>;
   else if (view !== "standings" && data.matches.length) body = <MatchRows matches={data.matches} view={view} locale={locale} copy={matchesCopy}/>;
   else body = <p className="m-mx-message">{matchesCopy.empty[view]}</p>;
 

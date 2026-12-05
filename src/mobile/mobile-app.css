@@ -187,15 +187,19 @@
 }
 .m-seg > :focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
 
-/* Screen-reader-only text, owned here so the legacy utility layer is not needed. */
+/* Screen-reader-only text, owned here so the legacy utility layer is not needed. clip and clip-path hide
+   it, but Chrome still counts the 1px box at its static position as page overflow, so a label left inside a
+   sideways-scrolled table would widen the page. left:0 pins it to the start of its containing block. */
 .m-sr{
   position:absolute;
+  left:0;
   width:1px;
   height:1px;
   margin:-1px;
   padding:0;
   overflow:hidden;
-  clip:rect(0,0,0,0);
+  clip:rect(0 0 0 0);
+  clip-path:inset(50%);
   white-space:nowrap;
   border:0;
 }
@@ -490,10 +494,8 @@
   background:var(--a-ice);
 }
 
-/* The table scrolls sideways inside its own wrapper, never the page. The wrapper is positioned so the
-   visually hidden header labels (absolute) are clipped by it instead of widening the page. */
+/* The table scrolls sideways inside its own wrapper, never the page. */
 .m-table-wrap{
-  position:relative;
   max-width:100%;
   margin:0;
   overflow-x:auto;
@@ -574,7 +576,7 @@
 .m-mx-item{ margin:0; padding:0; }
 .m-mx-match{
   display:grid;
-  grid-template-columns:4.5em minmax(0, 1fr) auto auto;
+  grid-template-columns:5em minmax(0, 1fr) auto auto;
   align-items:center;
   column-gap:12px;
   min-height:64px;
@@ -595,6 +597,7 @@
   font-weight:600;
   line-height:1.35;
 }
+.m-mx-when time{ white-space:nowrap; }
 .m-mx-time{ display:block; color:var(--a-text); font-size:.95rem; font-weight:700; font-variant-numeric:tabular-nums; }
 .m-mx-teams{
   display:flex;

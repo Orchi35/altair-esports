@@ -150,7 +150,9 @@ function selectNex(feed, view) {
 
 const ARCHIVE_UNAVAILABLE = new Set(["unavailable", "error"]);
 
-// EML archive: the match-centre snapshot. Scores only count once the match is finished, like toArchiveRow.
+// EML archive: the match-centre snapshot, read the way the desktop archive panels read it. Fixtures are the
+// whole season (seasonMatches, the season is over), results the latest finished matches, and a score only
+// counts once the match is finished, like toArchiveRow.
 function selectArchive(feed, view, locale) {
   const matchCenter = feed?.data;
   const sourceUrl = ACTIVE_COMPETITION.url;
@@ -169,7 +171,7 @@ function selectArchive(feed, view, locale) {
     result.rows = (matchCenter.standings || []).map((row) => standingRow(row, row.team?.name || "", row.team?.id === ALTAIR_TEAM.id));
     return result;
   }
-  const list = view === "results" ? matchCenter.recentResults : matchCenter.upcomingFixtures;
+  const list = view === "results" ? matchCenter.recentResults : matchCenter.seasonMatches;
   result.matches = (list || []).map((match) => matchRow({
     id:match.id,
     href:getRoutePath("match-detail", locale, createMatchSlug(match)),

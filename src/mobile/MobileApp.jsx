@@ -5,7 +5,7 @@ import { useMatchCenterData } from "../hooks/useMatchCenterData.js";
 import { getRouteSeo } from "../seo/seo.js";
 import "../design/atlas.css";
 import "./mobile-app.css";
-import { getMobileBackHref, getMobileLegacyRedirect, getMobileTab } from "./mobileRoutes.js";
+import { getMobileBackHref, getMobileLegacyRedirect, getMobileTab, isMobileViewHash } from "./mobileRoutes.js";
 import { getMobileCopy } from "./mobileCopy.js";
 import { MobileHome } from "./home/MobileHome.jsx";
 import { MobileMatches } from "./matches/MobileMatches.jsx";
@@ -59,14 +59,16 @@ export default function MobileApp() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const viewHash = isMobileViewHash(route);
   useLayoutEffect(() => {
     scrollContext.current = { tab, isTabRoot };
     if (previousRouteKey.current === route.key) return;
     previousRouteKey.current = route.key;
-    if (route.hash) return;
+    // A hash is an anchor and keeps its own position, except the matches view hashes, which only pick a view.
+    if (route.hash && !viewHash) return;
     const top = isTabRoot ? scrollByTab.current.get(tab) ?? 0 : 0;
     window.scrollTo({ top, behavior:"auto" });
-  }, [isTabRoot, route.hash, route.key, tab]);
+  }, [isTabRoot, route.hash, route.key, tab, viewHash]);
 
   useEffect(() => {
     const viewport = window.visualViewport;
