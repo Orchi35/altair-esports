@@ -224,6 +224,8 @@ export function getRouteSeo(route, { matchCenter = null } = {}) {
     });
   }
 
+  if(route.name === "club") return baseMetadata({route,title:locale === "tr" ? "Kulüp | ALTAIR eSports" : "Club | ALTAIR eSports",description:locale === "tr" ? "ALTAIR eSports kulüp hikayesi, forma ve topluluk kanalları tek yerde." : "The ALTAIR eSports club story, kit and community channels in one place.",h1:locale === "tr" ? "Kulüp" : "Club",breadcrumbs:[rootBreadcrumb,{label:locale === "tr" ? "Kulüp" : "Club",path:getRoutePath("club",locale)}]});
+  if(route.name === "play") return baseMetadata({route,title:locale === "tr" ? "Oyna | ALTAIR eSports" : "Play | ALTAIR eSports",description:locale === "tr" ? "ALTAIR eSports ile oyna: Penaltı Arena ve FC27 oyuncu Builder bir arada." : "Play with ALTAIR eSports: Penalty Arena and the FC27 player Builder in one place.",h1:locale === "tr" ? "Oyna" : "Play",breadcrumbs:[rootBreadcrumb,{label:locale === "tr" ? "Oyna" : "Play",path:getRoutePath("play",locale)}]});
   if(route.name === "penalty") return baseMetadata({route,title:locale === "tr" ? "Penaltı Arena | ALTAIR eSports" : "Penalty Arena | ALTAIR eSports",description:locale === "tr" ? "ALTAIR Penaltı Arena: on penaltı at, rekorunu geliştir." : "Play ten penalties in ALTAIR Penalty Arena and beat your best.",h1:"Penalty Arena",breadcrumbs:[rootBreadcrumb,{label:"Penalty Arena",path:getRoutePath("penalty",locale)}]});
   const listCopy = copy[route.name];
   if (route.name === "builder") return baseMetadata({route,title:locale === "tr" ? "FC27 Oyuncu Builder | ALTAIR eSports" : "FC27 Pro Clubs Builder | ALTAIR eSports",description:locale === "tr" ? "Arketip, AP, PlayStyle ve tesis bonuslarıyla FC27 oyuncunu oluştur, kaydet ve üyeliksiz bağlantıyla paylaş." : "Create, calculate and share FC27 player builds with archetypes, AP, PlayStyles and facility bonuses without an account.",h1:"Pro Clubs Builder",breadcrumbs:[rootBreadcrumb,{label:"Builder",path:getRoutePath("builder",locale)}]});
@@ -326,7 +328,7 @@ export function buildPublicRouteCatalog({ matchCenter = null } = {}) {
   };
 
   SUPPORTED_LOCALES.forEach((locale) => {
-    ["home", "penalty", "builder", "matches", "squad", "honours", "partnerships"].forEach((name) => add(name, locale));
+    ["home", "club", "play", "penalty", "builder", "matches", "squad", "honours", "partnerships"].forEach((name) => add(name, locale));
     getPublishedPlayers().forEach((player) => add("player-detail", locale, player.slug));
     getAllMatches(matchCenter).forEach((match) => add("match-detail", locale, createMatchSlug(match)));
 

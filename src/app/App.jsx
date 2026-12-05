@@ -65,8 +65,8 @@ export default function AltairFC() {
   const activeLang = route.langCode;
   const copy = getMessages(activeLang);
   const showNotFound = route.isNotFound;
-  const isHomepage = route.name === "home";
-  const scrollTargetId = isHomepage && !route.hash ? null : getRouteScrollTarget(route, route.hash);
+  const isHomepage = route.name === "home" || route.name === "club";
+  const scrollTargetId = route.name === "home" && !route.hash ? null : getRouteScrollTarget(route, route.hash);
   const matchDetailIsLoading = route.name === "match-detail" && matchCenter?.meta?.status === "loading";
   const routeSeo = useMemo(
     () => (matchDetailIsLoading ? null : getRouteSeo(route, { matchCenter })),
@@ -149,7 +149,7 @@ export default function AltairFC() {
 
   let page = null;
   const pageProps = { copy, lang:activeLang, locale:route.locale };
-  if (route.name === "penalty") page = <PenaltyPage {...pageProps}/>;
+  if (route.name === "penalty" || route.name === "play") page = <PenaltyPage {...pageProps}/>;
   if (route.name === "builder") page = <BuilderPage {...pageProps} key={`${route.pathname}${route.hash}`} shareId={route.shareId ?? (route.hash.startsWith('#b=') ? route.hash.slice(3) : null)}/>;
   if (route.name === "matches") page = <MatchesPage {...pageProps} matchCenter={matchCenter} refetch={refetchMatchCenter} retryWaitSeconds={retryWaitSeconds} isRetryCoolingDown={isRetryCoolingDown}/>;
   if (route.name === "match-detail") page = <MatchDetailPage {...pageProps} slug={route.slug} matchCenter={matchCenter} refetch={refetchMatchCenter}/>;

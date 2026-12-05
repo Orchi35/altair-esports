@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getLocalizedRoutePath, getRoutePath, resolveRoute } from "../src/app/routes.js";
+import {
+  CLUB_VIEWS,
+  MOBILE_TABS,
+  getClubView,
+  getMobileBackHref,
+  getMobileLegacyRedirect,
+  getMobileTab,
+} from "../src/mobile/mobileRoutes.js";
+import { buildPublicRouteCatalog } from "../src/seo/seo.js";
+
+test("club and play routes resolve in both locales", () => {
+  assert.equal(resolveRoute("/tr/kulup").name, "club");
+  assert.equal(resolveRoute("/en/club").name, "club");
+  assert.equal(resolveRoute("/tr/oyna").name, "play");
+  assert.equal(getRoutePath("play", "en"), "/en/play");
+});
+
+test("every route maps to one of the five tabs", () => {
+  assert.deepEqual([...MOBILE_TABS], ["home", "matches", "squad", "play", "club"]);
+  const expected = {
+    home:"home", matches:"matches", "match-detail":"matches", squad:"squad", "player-detail":"squad",
+    play:"play", penalty:"play", builder:"play", club:"club", honours:"club", partnerships:"club",
+    "not-found":"home",
+  };
+  for (const [name, tab] of Object.entries(expected)) assert.equal(getMobileTab(name), tab, name);
+});
+
+test("back target is the tab root for detail pages and null for tab roots", () => {
+  assert.equal(getMobileBackHref(resolveRoute("/tr/maclar/match-vpg-1")), "/tr/maclar");
+  assert.equal(getMobileBackHref(resolveRoute("/en/penalty")), "/en/play");
+  assert.equal(getMobileBackHref(resolveRoute("/tr/basarilar")), "/tr/kulup");
+  assert.equal(getMobileBackHref(resolveRoute("/tr/kadro")), null);
+  assert.equal(getMobileBackHref({ ...resolveRoute("/tr/kulup"), hash:"#forma" }), "/tr/kulup");
+});
+
+test("legacy home hashes land on the matching club view", () => {
+  assert.equal(getMobileLegacyRedirect(resolveRoute("/tr"), "#jersey"), "/tr/kulup#forma");
+  assert.equal(getMobileLegacyRedirect(resolveRoute("/tr"), "#identity"), "/tr/kulup#hikaye");
+  assert.equal(getMobileLegacyRedirect(resolveRoute("/tr"), "#broadcast"), "/tr/kulup#takip");
+  assert.equal(getMobileLegacyRedirect(resolveRoute("/en"), "#jersey"), "/en/club#kit");
+  assert.equal(getMobileLegacyRedirect(resolveRoute("/tr"), "#main-content"), null);
+  assert.equal(getMobileLegacyRedirect(resolveRoute("/tr/kadro"), "#jersey"), null);
+});
+
+test("club views are read from both locales' hashes", () => {
+  assert.equal(getClubView("#forma"), "kit");
+  assert.equal(getClubView("#story"), "story");
+  assert.equal(getClubView("#takip"), "follow");
+  assert.equal(getClubView("#nope"), null);
+  assert.equal(CLUB_VIEWS.en.kit, "#kit");
+});
+
+test("language switch keeps the club view", () => {
+  assert.equal(getLocalizedRoutePath(resolveRoute("/tr/kulup"), "en", "#forma"), "/en/club#kit");
+  assert.equal(getLocalizedRoutePath(resolveRoute("/en/club"), "tr", "#story"), "/tr/kulup#hikaye");
+  assert.equal(getLocalizedRoutePath(resolveRoute("/en/club"), "tr", ""), "/tr/kulup");
+});
+
+test("club and play are public, indexable routes", () => {
+  const paths = buildPublicRouteCatalog().map(({ route }) => route.pathname);
+  for (const path of ["/tr/kulup", "/en/club", "/tr/oyna", "/en/play"]) assert.ok(paths.includes(path), path);
+});
