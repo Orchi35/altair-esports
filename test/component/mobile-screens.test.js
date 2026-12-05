@@ -13,6 +13,7 @@ let vite;
 let MobileTabBar;
 let MobileTopBar;
 let getMobileCopy;
+let MobileHomeView;
 
 before(async () => {
   try {
@@ -28,6 +29,7 @@ before(async () => {
     ({ MobileTabBar } = await vite.ssrLoadModule("/src/mobile/shell/MobileTabBar.jsx"));
     ({ MobileTopBar } = await vite.ssrLoadModule("/src/mobile/shell/MobileTopBar.jsx"));
     ({ getMobileCopy } = await vite.ssrLoadModule("/src/mobile/mobileCopy.js"));
+    ({ MobileHomeView } = await vite.ssrLoadModule("/src/mobile/home/MobileHome.jsx"));
   } catch (error) {
     console.error("Mobile component test loader failed", error);
     await vite?.close();
@@ -56,4 +58,52 @@ test("top bar shows back on detail pages and the mark on home", () => {
   const home = renderToStaticMarkup(React.createElement(MobileTopBar, { title:null, locale:"tr", copy }));
   assert.doesNotMatch(home, /m-back/);
   assert.match(home, /aria-label="ALTAIR eSports"/);
+});
+
+const HOME_MATCH = {
+  id:"vpg-1",
+  homeTeam:{ id:"altair-esports", name:"ALTAIR eSports", shortName:"ALT" },
+  awayTeam:{ id:"TSV-Buchbach", name:"TSV Buchbach", shortName:"TSV Buchbach" },
+  startsAt:"2026-12-07T20:45:00.000Z",
+  status:"scheduled",
+  broadcastOnKickoff:true,
+  competition:"VPG Elite B",
+  timezone:"Europe/Istanbul",
+};
+
+function renderHome(props) {
+  return renderToStaticMarkup(React.createElement(MobileHomeView, { locale:"tr", copy:getMobileCopy("tr"), ...props }));
+}
+
+test("home shows intro, join and meet actions before the match", () => {
+  const markup = renderHome({
+    hero:{ kind:"countdown", match:HOME_MATCH, startsAt:HOME_MATCH.startsAt, parts:{ days:2, hours:0, minutes:15, seconds:0 } },
+    lastResult:{ opponent:"MBK FOLD", outcome:"W", score:{ own:2, other:1 } },
+    standing:{ position:7, points:66, teams:26 },
+    status:"live",
+  });
+  const join = markup.indexOf("Bize katıl");
+  const meet = markup.indexOf("Bizi tanı");
+  const next = markup.indexOf("Sıradaki maç");
+  assert.ok(join >= 0 && meet >= 0 && next >= 0, "intro actions and next match are rendered");
+  assert.ok(join < meet && meet < next, "join, then meet, then the next match");
+  assert.match(markup, /<a[^>]*href="https:\/\/discord\.gg\/UdpZVu8FK"[^>]*target="_blank"|<a[^>]*target="_blank"[^>]*href="https:\/\/discord\.gg\/UdpZVu8FK"/);
+  const buttons = [...markup.matchAll(/<a\b[^>]*class="([^"]*)"[^>]*>/g)]
+    .filter((match) => /(^|\s)m-btn(\s|$)/.test(match[1]) && !/m-btn--outline/.test(match[1]));
+  assert.equal(buttons.length, 1, "only one filled button");
+  assert.match(buttons[0][0], /href="https:\/\/www\.twitch\.tv\/altairespor"/);
+  assert.match(markup, /Twitch’te izle|Twitch'te izle/);
+  assert.equal((markup.match(/<h1\b/g) || []).length, 1);
+  assert.match(markup, /<main class="m-screen[^"]*" id="main-content" tabindex="-1"/i);
+  assert.match(markup, /href="\/tr\/kulup"/);
+  assert.match(markup, /href="\/tr\/maclar#standings"/);
+});
+
+test("home survives missing data", () => {
+  const copy = getMobileCopy("tr");
+  const markup = renderHome({ hero:{ kind:"no-match" }, lastResult:null, standing:null, status:"loading" });
+  assert.doesNotMatch(markup, /undefined/);
+  assert.doesNotMatch(markup, /NaN/);
+  assert.ok(markup.includes(copy.home.loading), "shows the loading copy");
+  assert.equal((markup.match(/<h1\b/g) || []).length, 1);
 });
