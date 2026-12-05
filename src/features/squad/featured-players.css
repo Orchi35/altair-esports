@@ -42,7 +42,7 @@
 }
 .featured-player-body{padding:20px 18px 18px}
 .featured-player-role{color:var(--cyan);font-family:var(--f-mono);font-size:7px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
-.featured-player-body :is(h3,h4){margin-top:9px;color:#f2f8fa;font-family:var(--f-narrow);font-size:clamp(25px,2.1vw,32px);font-weight:800;line-height:1;overflow-wrap:anywhere}
+.featured-player-body :is(h3,h4){margin-top:9px;color:#f2f8fa;font-family:var(--f-narrow);font-size:clamp(25px,2.1vw,32px);font-weight:800;line-height:1;overflow-wrap:break-word}
 .featured-player-body p{min-height:17px;margin-top:7px;color:#768e9b;font-family:var(--f-mono);font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .featured-player-body>a,.featured-player-profile-unavailable{
   min-height:44px;margin-top:18px;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;

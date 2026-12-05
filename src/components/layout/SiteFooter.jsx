@@ -5,8 +5,12 @@ import { trackSocialOpen } from "../../services/analytics/actions.js";
 import { AquilaMark } from "./AquilaMark.jsx";
 import { SocialPlatformIcon } from "../../features/social/SocialPlatformIcon.jsx";
 
-function ExternalMark() {
-  return <svg className="shell-footer-ext" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5h5.5V7M8.5 1.5L1.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+// An external label with its ↗. The last word and the mark never wrap apart, so a two-line
+// label ends "Ligi ↗" instead of leaving the mark alone on the next line.
+function ExternalLabel({ text }) {
+  const label = String(text ?? "");
+  const split = label.lastIndexOf(" ") + 1;
+  return <>{label.slice(0, split)}<span className="shell-footer-keep">{label.slice(split)}<svg className="shell-footer-ext" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5h5.5V7M8.5 1.5L1.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg></span></>;
 }
 
 export function SiteFooter({ copy, competitionUrl, competitionLabel, locale }) {
@@ -91,7 +95,7 @@ export function SiteFooter({ copy, competitionUrl, competitionLabel, locale }) {
                         ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
                         : <SocialPlatformIcon platform={item.key}/>}
                     </span>
-                    <span className="shell-footer-contact-text"><strong>{item.label}{item.external && <ExternalMark/>}</strong><small>{item.note}</small></span>
+                    <span className="shell-footer-contact-text"><strong>{item.external ? <ExternalLabel text={item.label}/> : item.label}</strong><small>{item.note}</small></span>
                     {item.external && <span className="sr-only"> ({newTab})</span>}
                   </a>
                 </li>
@@ -113,13 +117,8 @@ export function SiteFooter({ copy, competitionUrl, competitionLabel, locale }) {
                       rel={link.external ? "noopener noreferrer" : undefined}
                       onClick={link.channel ? () => trackSocialOpen(link.channel, locale) : undefined}
                     >
-                      {link.label}
-                      {link.external && (
-                        <>
-                          <ExternalMark/>
-                          <span className="sr-only"> ({newTab})</span>
-                        </>
-                      )}
+                      {link.external ? <ExternalLabel text={link.label}/> : link.label}
+                      {link.external && <span className="sr-only"> ({newTab})</span>}
                     </a>
                   </li>
                 ))}
@@ -136,8 +135,8 @@ export function SiteFooter({ copy, competitionUrl, competitionLabel, locale }) {
             <span>{tr ? "Altair, Kartal takımyıldızının en parlak yıldızı. Adımızı ondan alıyoruz." : "Altair is the brightest star of Aquila, the Eagle. We take our name from it."}</span>
           </p>
           <ul>
-            <li><a href={SITE_LINKS.privacy} target="_blank" rel="noopener noreferrer">{copy.footer.privacy}<ExternalMark/><span className="sr-only"> ({newTab})</span></a></li>
-            <li><a href={SITE_LINKS.terms} target="_blank" rel="noopener noreferrer">{copy.footer.terms}<ExternalMark/><span className="sr-only"> ({newTab})</span></a></li>
+            <li><a href={SITE_LINKS.privacy} target="_blank" rel="noopener noreferrer"><ExternalLabel text={copy.footer.privacy}/><span className="sr-only"> ({newTab})</span></a></li>
+            <li><a href={SITE_LINKS.terms} target="_blank" rel="noopener noreferrer"><ExternalLabel text={copy.footer.terms}/><span className="sr-only"> ({newTab})</span></a></li>
           </ul>
         </div>
       </div>

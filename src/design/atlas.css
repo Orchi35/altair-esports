@@ -92,6 +92,9 @@
   --gradient-accent-line:linear-gradient(90deg,var(--a-ice),transparent);
   color-scheme:dark;
 }
+/* Large monitors: the page column grows with the screen so content doesn't sit in a narrow strip. */
+@media (min-width:1680px){:root{--a-max:1320px}}
+@media (min-width:2200px){:root{--a-max:1440px}}
 
 /* ---------- Element defaults (below legacy) ---------- */
 @layer atlas-base{
@@ -354,6 +357,10 @@ html body{
 .site .vpg-table .is-altair .col-team::before{content:"✦";margin-right:8px;color:var(--a-star);font-size:12px}
 .site .vpg-notice{color:var(--a-muted);font:400 14px/1.6 var(--a-font)}
 .site .vpg-source{color:var(--a-ice)}
+/* On touch screens, standalone text links get a 44px tap height without changing how they look. */
+@media (pointer:coarse){
+  .site :is(.vpg-source,.league-squad-official,.cm-area-link,.cm-channels a){display:inline-flex;align-items:center;min-height:44px}
+}
 .site .vpg-columns-toggle{border-radius:var(--a-r1);border-color:var(--a-rule-2);background:transparent;font-family:var(--a-font)}
 
 /* ALTAIR is always the ALTAIR-blue star. */

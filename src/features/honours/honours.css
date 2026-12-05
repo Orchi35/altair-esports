@@ -153,7 +153,7 @@
 .site #honours .honour-mark--text { font-size:36px; line-height:1.25; letter-spacing:-.025em; }
 .site #honours .honour-result { margin:0; padding:0; color:#a8cfff; font:700 16px/1.4 var(--f-body); border:0; background:none; text-transform:none; letter-spacing:0; }
 .site #honours .honour-copy { padding:22px 28px; min-height:88px; display:flex; align-items:center; border-top:1px solid #8baed430; background:#0c192a; }
-.site #honours .honour-competition { margin:0; color:#edf4ff; font:700 18px/1.4 var(--f-body); letter-spacing:0; text-transform:none; overflow-wrap:anywhere; }
+.site #honours .honour-competition { margin:0; color:#edf4ff; font:700 18px/1.4 var(--f-body); letter-spacing:0; text-transform:none; overflow-wrap:break-word; }
 .site #honours .sec-title { font:800 clamp(32px,4vw,48px)/1.15 var(--f-body); letter-spacing:-.03em; }
 @media(max-width:760px) { .site #honours .honours-grid { grid-template-columns:1fr; gap:14px; } .site #honours .honour-card { min-height:240px; } }
 }

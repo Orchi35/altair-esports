@@ -13,7 +13,7 @@
 .league-squad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .league-player{min-width:0;display:flex;flex-direction:column;gap:18px;padding:22px;border:1px solid #385168;background:linear-gradient(145deg,#152a3c,#101d2c)}
 .league-player-top{display:flex;justify-content:space-between;gap:8px}
-.league-player h5{margin:0;color:#fff;font-size:22px;overflow-wrap:anywhere}
+.league-player h5{margin:0;color:#fff;font-size:22px;overflow-wrap:break-word}
 .league-position-group{margin-top:32px}
 .league-position-heading{display:flex;align-items:center;gap:16px;margin:0 0 18px;color:#dceafa;font-family:inherit;font-size:21px;font-weight:700}
 .league-position-heading::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#385168,transparent)}

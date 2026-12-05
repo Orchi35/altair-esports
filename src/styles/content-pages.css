@@ -29,7 +29,7 @@
 .content-match-meta strong{color:var(--cyan)}
 .content-match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
 .content-match-teams>div{display:flex;align-items:center;gap:10px;min-width:0}.content-match-teams>div:last-child{justify-content:flex-end;text-align:right}
-.content-match-teams b{overflow-wrap:anywhere;color:var(--text);font:700 19px var(--f-narrow);text-transform:uppercase}
+.content-match-teams b{overflow-wrap:break-word;color:var(--text);font:700 19px var(--f-narrow);text-transform:uppercase}
 .content-team-mark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border:1px solid var(--cyan-edge);border-radius:50%;background:var(--cyan-soft);color:var(--cyan);font:800 11px var(--f-mono)}
 .content-team-mark img,.detail-team-mark img{max-width:74%;max-height:74%;object-fit:contain}
 .content-match-score{color:var(--text);font:800 clamp(25px,4vw,38px) var(--f-display);white-space:nowrap}
