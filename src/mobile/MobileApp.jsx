@@ -8,13 +8,14 @@ import "./mobile-app.css";
 import { getMobileBackHref, getMobileLegacyRedirect, getMobileTab } from "./mobileRoutes.js";
 import { getMobileCopy } from "./mobileCopy.js";
 import { MobileHome } from "./home/MobileHome.jsx";
+import { MobileMatches } from "./matches/MobileMatches.jsx";
 import { MobileTabBar } from "./shell/MobileTabBar.jsx";
 import { MobileTopBar } from "./shell/MobileTopBar.jsx";
 import { isKeyboardOpen } from "./shell/keyboard.js";
 
 const TAB_ROOTS = new Set(["home", "matches", "squad", "play", "club"]);
 
-// Tasks 5-8 replace these placeholders with the real tab screens; Task 9 wires the reused pages.
+// Tasks 6-8 replace these placeholders with the real tab screens; Task 9 wires the reused pages.
 function ScreenPlaceholder({ title }) {
   return (
     <main className="m-screen" id="main-content" tabIndex="-1">
@@ -88,7 +89,9 @@ export default function MobileApp() {
     <div className={`m-app${keyboardOpen ? " m-app--keyboard" : ""}`}>
       <a className="skip-link" href="#main-content">{copy.skip}</a>
       <MobileTopBar title={route.name === "home" ? null : title} backHref={backHref} locale={locale} copy={copy}/>
-      {route.name === "home" ? <MobileHome locale={locale}/> : <ScreenPlaceholder title={title}/>}
+      {route.name === "home" ? <MobileHome locale={locale}/>
+        : route.name === "matches" ? <MobileMatches locale={locale} hash={route.hash} matchCenter={matchCenter}/>
+          : <ScreenPlaceholder title={title}/>}
       <MobileTabBar active={tab} locale={locale} copy={copy} onSelect={handleTabSelect}/>
     </div>
   );

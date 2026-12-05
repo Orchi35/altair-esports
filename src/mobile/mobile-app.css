@@ -178,6 +178,14 @@
 }
 .m-seg > [aria-current],
 .m-seg > [aria-pressed="true"]{ color:var(--a-ice); box-shadow:inset 0 -2px 0 var(--a-ice); }
+.m-seg > button{
+  padding:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-seg > :focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
 
 /* Screen-reader-only text, owned here so the legacy utility layer is not needed. */
 .m-sr{
@@ -392,6 +400,326 @@
   border-radius:50%;
 }
 
+/* Matches: one competition picker, one view switch, then a borderless table or list on hairlines. */
+.m-picker{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  max-width:100%;
+  min-height:48px;
+  margin:0 0 4px;
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:1.35rem;
+  font-weight:800;
+  line-height:1.2;
+  letter-spacing:-.01em;
+  text-align:left;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-picker-label{ min-width:0; overflow-wrap:break-word; }
+.m-picker-caret{ flex:none; color:var(--a-ice); font-size:.75em; }
+.m-picker:focus-visible,
+.m-mx-columns:focus-visible,
+.m-mx-match:focus-visible,
+.m-table-wrap:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+
+/* While loading, the list area already fills the screen, so a restored scroll position has room to land. */
+.m-mx-body{ margin:0; }
+.m-mx-body[aria-busy="true"]{ min-height:calc(100dvh - var(--m-topbar-h) - var(--m-tabbar-h) - 140px); }
+.m-mx-message{
+  margin:16px 0 0;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:.95rem;
+  line-height:1.5;
+}
+
+.m-mx-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0;
+}
+.m-mx-count{
+  margin:0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.8rem;
+  font-weight:600;
+}
+/* A small checkbox-style switch: the square says it toggles, the fill says it is on. */
+.m-mx-columns{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--a-ice);
+  font-family:var(--a-font);
+  font-size:.85rem;
+  font-weight:600;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-mx-columns::before{
+  content:"";
+  box-sizing:border-box;
+  display:inline-grid;
+  place-items:center;
+  width:16px;
+  height:16px;
+  border:1.5px solid var(--a-ice);
+  border-radius:var(--a-r1);
+  color:var(--a-night);
+  font-size:11px;
+  font-weight:800;
+  line-height:1;
+}
+.m-mx-columns[aria-pressed="true"]::before{
+  content:"✓";
+  border-color:var(--a-ice);
+  background:var(--a-ice);
+}
+
+/* The table scrolls sideways inside its own wrapper, never the page. The wrapper is positioned so the
+   visually hidden header labels (absolute) are clipped by it instead of widening the page. */
+.m-table-wrap{
+  position:relative;
+  max-width:100%;
+  margin:0;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+}
+.m-table{
+  width:100%;
+  margin:0;
+  border-collapse:collapse;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:.95rem;
+  font-variant-numeric:tabular-nums;
+}
+.m-table th,
+.m-table td{
+  width:1%;
+  padding:12px 6px;
+  border-bottom:1px solid var(--a-rule);
+  color:inherit;
+  font-weight:500;
+  line-height:1.3;
+  text-align:right;
+  white-space:nowrap;
+}
+.m-table thead th{
+  padding-top:10px;
+  padding-bottom:10px;
+  color:var(--a-muted);
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.m-table .m-col-position{
+  box-sizing:border-box;
+  width:30px;
+  min-width:30px;
+  padding-left:0;
+  text-align:left;
+  color:var(--a-muted);
+}
+.m-table .m-col-name{
+  width:auto;
+  padding-left:4px;
+  text-align:left;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-weight:600;
+}
+.m-table .m-col-points{ padding-right:0; font-weight:800; }
+.m-table thead .m-col-points{ font-weight:700; }
+.m-table .is-altair{ background:linear-gradient(90deg, var(--a-star-soft), transparent 85%); }
+.m-table .is-altair th,
+.m-table .is-altair td{ color:var(--a-star); font-weight:700; }
+.m-table .is-altair .m-col-points{ font-weight:800; }
+
+/* All columns: wider than the phone, with rank and team pinned on the left while the numbers scroll. */
+.m-table-wrap--all .m-table{ width:max-content; min-width:100%; }
+.m-table-wrap--all .m-col-name{ width:9.5em; min-width:9.5em; max-width:9.5em; }
+.m-table-wrap--all .m-col-position,
+.m-table-wrap--all .m-col-name{
+  position:sticky;
+  z-index:1;
+  background:var(--a-night);
+}
+.m-table-wrap--all .m-col-position{ left:0; }
+.m-table-wrap--all .m-col-name{ left:30px; box-shadow:inset -1px 0 0 var(--a-rule); }
+.m-table-wrap--all .is-altair .m-col-position,
+.m-table-wrap--all .is-altair .m-col-name{ background:color-mix(in srgb, var(--a-star) 13%, var(--a-night)); }
+
+/* Fixtures and results: one row per match; the whole row opens it. */
+.m-mx-list{
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.m-mx-item{ margin:0; padding:0; }
+.m-mx-match{
+  display:grid;
+  grid-template-columns:4.5em minmax(0, 1fr) auto auto;
+  align-items:center;
+  column-gap:12px;
+  min-height:64px;
+  margin:0;
+  padding:12px 0;
+  border-bottom:1px solid var(--a-rule);
+  color:var(--a-text);
+  font-family:var(--a-font);
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-mx-match:active{ background:linear-gradient(90deg, var(--a-ice-soft), transparent 85%); }
+.m-mx-when{
+  margin:0;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:.8rem;
+  font-weight:600;
+  line-height:1.35;
+}
+.m-mx-time{ display:block; color:var(--a-text); font-size:.95rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.m-mx-teams{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+  margin:0;
+}
+.m-mx-side{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin:0;
+  color:var(--a-text);
+  font-size:.95rem;
+  font-weight:500;
+  line-height:1.3;
+}
+.m-mx-name{ min-width:0; overflow-wrap:anywhere; }
+.m-mx-goals{ flex:none; font-weight:700; font-variant-numeric:tabular-nums; }
+.m-mx-side--altair{ color:var(--a-star); font-weight:700; }
+.m-mx-side--altair .m-mx-goals{ font-weight:800; }
+.m-mx-outcome{
+  min-width:1.25em;
+  margin:0;
+  font-family:var(--a-font);
+  font-size:.85rem;
+  font-weight:800;
+  text-align:center;
+}
+.m-mx-outcome--win{ color:var(--a-win); }
+.m-mx-outcome--loss{ color:var(--a-loss); }
+.m-mx-outcome--draw{ color:var(--a-draw); }
+.m-mx-go{ color:var(--a-muted); font-size:1.05rem; line-height:1; }
+
+/* Footer: freshness on one fixed line, then the official source. */
+.m-mx-foot{ margin:20px 0 0; }
+.m-mx-note{
+  min-height:1.4em;
+  margin:0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.8rem;
+  line-height:1.4;
+}
+.m-mx-note--stale{ color:var(--a-draw); }
+.m-mx-note--stale::before{
+  content:"";
+  display:inline-block;
+  width:7px;
+  height:7px;
+  margin:0 8px 1px 0;
+  border:1px solid var(--a-draw);
+  border-radius:50%;
+}
+.m-mx-source{ font-size:.9rem; }
+
+/* Competition sheet: a native modal dialog that rises from the bottom edge. */
+.m-sheet{
+  position:fixed;
+  inset:auto 0 0 0;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  max-height:min(80dvh, 560px);
+  margin:0;
+  padding:0;
+  overflow:auto;
+  border:0;
+  border-radius:var(--a-r3) var(--a-r3) 0 0;
+  background:linear-gradient(180deg, var(--a-panel-2), var(--a-panel) 70%);
+  color:var(--a-text);
+  font-family:var(--a-font);
+  box-shadow:0 -20px 48px rgba(0, 0, 0, .45);
+}
+.m-sheet::backdrop{ background:rgba(3, 8, 18, .62); }
+.m-sheet[open]{ animation:m-sheet-in .18s ease-out; }
+.m-sheet[open]::backdrop{ animation:m-fade-in .18s ease-out; }
+@keyframes m-sheet-in{ from{ transform:translateY(24px); opacity:0; } }
+@keyframes m-fade-in{ from{ opacity:0; } }
+.m-sheet-body{ padding:20px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.m-sheet-title{ margin:0 0 4px; }
+.m-sheet-list{ display:flex; flex-direction:column; margin:0; }
+.m-sheet-option{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  width:100%;
+  min-height:56px;
+  margin:0;
+  padding:12px 0;
+  border:0;
+  border-bottom:1px solid var(--a-rule);
+  background:none;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:1rem;
+  font-weight:600;
+  line-height:1.3;
+  text-align:left;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-sheet-option:last-child{ border-bottom:0; }
+.m-sheet-option[aria-checked="true"]{ color:var(--a-ice); }
+.m-sheet-option:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
+.m-sheet-label{ min-width:0; overflow-wrap:break-word; }
+/* Radio mark: a ring, filled for the competition on screen. */
+.m-sheet-mark{
+  flex:none;
+  box-sizing:border-box;
+  width:20px;
+  height:20px;
+  border:2px solid var(--a-rule-2);
+  border-radius:50%;
+}
+.m-sheet-option[aria-checked="true"] .m-sheet-mark{
+  border-color:var(--a-ice);
+  background:radial-gradient(circle, var(--a-ice) 0 4px, transparent 4.5px);
+}
+
 @media (prefers-reduced-motion: reduce){
   .m-tab{ transition:none; }
+  .m-sheet[open],
+  .m-sheet[open]::backdrop{ animation:none; }
 }

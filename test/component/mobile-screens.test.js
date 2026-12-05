@@ -14,6 +14,7 @@ let MobileTabBar;
 let MobileTopBar;
 let getMobileCopy;
 let MobileHomeView;
+let MobileMatchesView;
 
 before(async () => {
   try {
@@ -30,6 +31,7 @@ before(async () => {
     ({ MobileTopBar } = await vite.ssrLoadModule("/src/mobile/shell/MobileTopBar.jsx"));
     ({ getMobileCopy } = await vite.ssrLoadModule("/src/mobile/mobileCopy.js"));
     ({ MobileHomeView } = await vite.ssrLoadModule("/src/mobile/home/MobileHome.jsx"));
+    ({ MobileMatchesView } = await vite.ssrLoadModule("/src/mobile/matches/MobileMatches.jsx"));
   } catch (error) {
     console.error("Mobile component test loader failed", error);
     await vite?.close();
@@ -141,4 +143,66 @@ test("home says when the data was last verified, and keeps the line while loadin
   const loading = renderHome({ ...props, updatedAt:null, status:"loading" });
   assert.match(loading, /class="m-home-note"/, "the line keeps its height before data arrives");
   assert.doesNotMatch(loading, /undefined|NaN|Invalid Date/);
+});
+
+const MATCH_ROWS = Array.from({ length:26 }, (_, index) => ({
+  position:index + 1,
+  name:index === 6 ? "ALTAIR eSports" : `Team ${index + 1}`,
+  played:37, goalDifference:30 - index, points:98 - index, isAltair:index === 6,
+  won:20, drawn:6, lost:11, goalsFor:null, goalsAgainst:null,
+}));
+const READY_STANDINGS = {
+  status:"ready", stale:false, rows:MATCH_ROWS, matches:[],
+  updatedAt:"2026-12-05T21:19:45.259Z", sourceUrl:"https://virtualprogaming.com/league/Elite-B",
+};
+
+function renderMatches(props) {
+  return renderToStaticMarkup(React.createElement(MobileMatchesView, {
+    locale:"tr", copy:getMobileCopy("tr"), competition:"vpg-elite", view:"standings", data:READY_STANDINGS,
+    onCompetition:() => {}, onView:() => {}, ...props,
+  }));
+}
+
+test("matches shows one picker and one segmented control", () => {
+  const markup = renderMatches();
+  assert.equal((markup.match(/class="m-picker"/g) || []).length, 1);
+  assert.equal((markup.match(/class="m-seg"/g) || []).length, 1);
+  assert.match(markup, /class="m-picker"[^>]*>[\s\S]*?VPG · Elite B/);
+  assert.equal((markup.match(/<h1\b/g) || []).length, 1);
+  assert.match(markup, /<main class="m-screen[^"]*" id="main-content" tabindex="-1"/i);
+  for (const label of ["Puan", "Fikstür", "Sonuçlar"]) assert.match(markup, new RegExp(`aria-pressed="(true|false)"[^>]*>${label}<`));
+  assert.match(markup, /aria-pressed="true"[^>]*>Puan</);
+  assert.match(markup, /<table/);
+  assert.equal((markup.match(/aria-current="true"/g) || []).length, 1, "one ALTAIR row");
+  assert.match(markup, /Tüm sütunlar/);
+  assert.doesNotMatch(markup, /undefined|NaN/);
+});
+
+test("unavailable data shows the source link, not an empty table", () => {
+  const markup = renderMatches({ data:{ ...READY_STANDINGS, status:"unavailable", rows:[], updatedAt:null } });
+  assert.match(markup, /VPG resmî kaynağı/);
+  assert.match(markup, /href="https:\/\/virtualprogaming\.com\/league\/Elite-B"/);
+  assert.doesNotMatch(markup, /<table/);
+  assert.doesNotMatch(markup, /Tüm sütunlar/);
+});
+
+test("matches lists fixtures as links and keeps the loading area tall", () => {
+  const fixtures = renderMatches({
+    view:"fixtures",
+    data:{ ...READY_STANDINGS, rows:[], matches:[
+      { id:1, href:"/tr/maclar/match-vpg-1", external:false, startsAt:"2026-12-07T20:45:00.000Z", home:"ALTAIR eSports", away:"MBK FOLD", score:null, isAltairHome:true, isAltairAway:false, outcome:null },
+    ] },
+  });
+  assert.match(fixtures, /href="\/tr\/maclar\/match-vpg-1"/);
+  assert.match(fixtures, /MBK FOLD/);
+  assert.doesNotMatch(fixtures, /<table/);
+  const loading = renderMatches({ data:{ ...READY_STANDINGS, status:"loading", rows:[], updatedAt:null } });
+  assert.match(loading, /aria-busy="true"/);
+  assert.doesNotMatch(loading, /undefined|NaN|Invalid Date/);
+  const en = renderToStaticMarkup(React.createElement(MobileMatchesView, {
+    locale:"en", copy:getMobileCopy("en"), competition:"eml-archive", view:"results", data:{ ...READY_STANDINGS, matches:[] },
+    onCompetition:() => {}, onView:() => {},
+  }));
+  assert.match(en, /EML FC26 Summer League \(archive\)/);
+  assert.match(en, /aria-pressed="true"[^>]*>Results</);
 });

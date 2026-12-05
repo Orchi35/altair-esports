@@ -1,0 +1,293 @@
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { localeToLangCode } from "../../app/routes.js";
+import { getMatchCenterTabFromHash } from "../../features/match-center/matchCenterNavigation.js";
+import { signed } from "../../features/match-center/matchViews.js";
+import { useNexData } from "../../hooks/useNexData.js";
+import { useVpgCupData } from "../../hooks/useVpgCupData.js";
+import { useVpgData } from "../../hooks/useVpgData.js";
+import { formatLastUpdated, formatTimezoneLabel } from "../../utils/dateTime.js";
+import { getMobileCopy } from "../mobileCopy.js";
+import { CompetitionSheet } from "./CompetitionSheet.jsx";
+import { DEFAULT_COMPETITION, getCompetition, MATCH_VIEWS, selectCompetitionView } from "./competitionModel.js";
+
+const TIMEZONE = "Europe/Istanbul";
+const SOURCE_COPY = Object.freeze({ "vpg-elite":"vpg", "vpg-cup":"vpg", nex:"nex", "eml-archive":"eml" });
+const BASE_COLUMNS = ["position", "name", "played", "goalDifference", "points"];
+const RECORD_COLUMNS = ["won", "drawn", "lost"];
+const GOAL_COLUMNS = ["goalsFor", "goalsAgainst"];
+
+function formatDate(value, locale, options) {
+  const date = new Date(value || "");
+  if (!value || Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { timeZone:TIMEZONE, ...options }).format(date);
+}
+
+function cell(value, key) {
+  if (value === null || value === undefined) return "—";
+  return key === "goalDifference" ? signed(value) : value;
+}
+
+// The default table is #, team, played, goal difference and points; "All columns" adds the record,
+// and goals for and against when the feed has them (VPG does not, Nex and EML do).
+function tableColumns(rows, allColumns) {
+  if (!allColumns) return BASE_COLUMNS;
+  const goals = rows.some((row) => row.goalsFor !== null || row.goalsAgainst !== null);
+  return ["position", "name", "played", ...RECORD_COLUMNS, ...(goals ? GOAL_COLUMNS : []), "goalDifference", "points"];
+}
+
+function Standings({ rows, label, copy, competition, scrolledForRef }) {
+  const [allColumns, setAllColumns] = useState(false);
+  const tableId = useId();
+  const altairRef = useRef(null);
+  const columns = tableColumns(rows, allColumns);
+
+  // Once per competition while the screen is open, bring the ALTAIR row into view if the first render left it off screen.
+  useEffect(() => {
+    const row = altairRef.current;
+    if (!row || scrolledForRef.current === competition) return;
+    scrolledForRef.current = competition;
+    const rect = row.getBoundingClientRect();
+    const top = document.querySelector(".m-topbar")?.getBoundingClientRect().bottom ?? 0;
+    const bottom = document.querySelector(".m-tabbar")?.getBoundingClientRect().top ?? window.innerHeight;
+    if (rect.top < top || rect.bottom > bottom) row.scrollIntoView({ block:"center" });
+  }, [competition, scrolledForRef]);
+
+  return (
+    <>
+      <div className="m-mx-meta">
+        <p className="m-mx-count">{copy.teams(rows.length)}</p>
+        <button
+          type="button"
+          className="m-mx-columns"
+          aria-pressed={allColumns}
+          aria-controls={tableId}
+          onClick={() => setAllColumns((value) => !value)}
+        >
+          {copy.allColumns}
+        </button>
+      </div>
+      <div
+        className={`m-table-wrap${allColumns ? " m-table-wrap--all" : ""}`}
+        role="region"
+        aria-label={copy.scrollLabel}
+        tabIndex={allColumns ? 0 : undefined}
+      >
+        <table className="m-table" id={tableId}>
+          <caption className="m-sr">{label} · {copy.standingsTitle}</caption>
+          <thead>
+            <tr>
+              {columns.map((key) => {
+                const [short, full] = copy.columns[key];
+                return (
+                  <th scope="col" key={key} className={`m-col-${key}`}>
+                    {short === full ? short : <><span aria-hidden="true">{short}</span><span className="m-sr">{full}</span></>}
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={`${row.position}-${row.name}`}
+                ref={row.isAltair ? altairRef : undefined}
+                className={row.isAltair ? "is-altair" : undefined}
+                aria-current={row.isAltair ? "true" : undefined}
+              >
+                {columns.map((key) => (key === "name"
+                  ? <th scope="row" key={key} className="m-col-name" translate={row.isAltair ? "no" : undefined}>{row.name}</th>
+                  : <td key={key} className={`m-col-${key}`}>{cell(row[key], key)}</td>))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function MatchWhen({ match, view, locale, copy }) {
+  if (view === "results") {
+    const day = formatDate(match.startsAt, locale, { day:"numeric", month:"short" });
+    return <span className="m-mx-when">{day ? <time dateTime={match.startsAt}>{day}</time> : copy.tba}</span>;
+  }
+  const day = formatDate(match.startsAt, locale, { weekday:"short", day:"numeric", month:"short" });
+  const time = formatDate(match.startsAt, locale, { hour:"2-digit", minute:"2-digit", hour12:false });
+  if (!day) return <span className="m-mx-when">{copy.tba}</span>;
+  return (
+    <span className="m-mx-when">
+      <time dateTime={match.startsAt}>{day}<span className="m-mx-time"> {time}</span></time>
+    </span>
+  );
+}
+
+function Side({ name, goals, altair }) {
+  return (
+    <span className={`m-mx-side${altair ? " m-mx-side--altair" : ""}`}>
+      <span className="m-mx-name" translate={altair ? "no" : undefined}>{name}</span>
+      {goals !== null && <span className="m-mx-goals">{goals}</span>}
+    </span>
+  );
+}
+
+function MatchRows({ matches, view, locale, copy }) {
+  return (
+    <ol className="m-mx-list">
+      {matches.map((match) => {
+        const [short, full] = match.outcome ? copy.outcomes[match.outcome] : [];
+        return (
+          <li key={match.id} className="m-mx-item">
+            <a
+              className="m-mx-match"
+              href={match.href}
+              target={match.external ? "_blank" : undefined}
+              rel={match.external ? "noopener noreferrer" : undefined}
+            >
+              <MatchWhen match={match} view={view} locale={locale} copy={copy}/>
+              <span className="m-mx-teams">
+                <Side name={match.home} goals={match.score ? match.score.home : null} altair={match.isAltairHome}/>
+                <Side name={match.away} goals={match.score ? match.score.away : null} altair={match.isAltairAway}/>
+              </span>
+              {match.outcome && (
+                <span className={`m-mx-outcome m-mx-outcome--${match.outcome}`}>
+                  <span aria-hidden="true">{short}</span>
+                  <span className="m-sr">{full}</span>
+                </span>
+              )}
+              <span className="m-mx-go" aria-hidden="true">{match.external ? "↗" : "›"}</span>
+              {match.external && <span className="m-sr">{copy.newTab}</span>}
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// Same wording as Home and the match centre: "Updated …", or "Last verified …" for a stale snapshot.
+// The line is always rendered so the footer keeps its height before data arrives.
+function Footer({ data, source, copy, locale }) {
+  const lang = localeToLangCode(locale);
+  const when = data.status === "ready" ? formatLastUpdated(data.updatedAt, lang) : null;
+  return (
+    <footer className="m-mx-foot">
+      <p className={`m-mx-note${data.stale ? " m-mx-note--stale" : ""}`}>
+        {when && (
+          <>
+            {data.stale ? copy.lastVerified : copy.updated} <time dateTime={data.updatedAt}>{when}</time> {formatTimezoneLabel(undefined, lang)}
+          </>
+        )}
+      </p>
+      <a className="m-link m-mx-source" href={data.sourceUrl} target="_blank" rel="noopener noreferrer">
+        {source.label}<span aria-hidden="true">&nbsp;↗</span>
+        <span className="m-sr">{copy.newTab}</span>
+      </a>
+    </footer>
+  );
+}
+
+export function MobileMatchesView({ locale, copy, competition, view, data, onCompetition, onView }) {
+  const matchesCopy = copy.matches;
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const pickerRef = useRef(null);
+  const scrolledForRef = useRef(null);
+  const current = getCompetition(competition);
+  const label = current.label[locale] || current.label.tr;
+  const source = matchesCopy.sources[SOURCE_COPY[current.id]];
+  const loading = data.status === "loading";
+  let body;
+  if (loading) body = <p className="m-mx-message" role="status">{source.loading}</p>;
+  else if (data.status === "unavailable") body = <p className="m-mx-message" role="status">{source.unavailable}</p>;
+  else if (view === "standings" && data.rows.length) body = <Standings rows={data.rows} label={label} copy={matchesCopy} competition={current.id} scrolledForRef={scrolledForRef}/>;
+  else if (view !== "standings" && data.matches.length) body = <MatchRows matches={data.matches} view={view} locale={locale} copy={matchesCopy}/>;
+  else body = <p className="m-mx-message">{matchesCopy.empty[view]}</p>;
+
+  return (
+    <main className="m-screen m-matches" id="main-content" tabIndex="-1">
+      <h1 className="m-sr">{matchesCopy.title}</h1>
+      <button
+        ref={pickerRef}
+        type="button"
+        className="m-picker"
+        aria-haspopup="dialog"
+        aria-expanded={sheetOpen}
+        onClick={() => setSheetOpen(true)}
+      >
+        <span className="m-sr">{matchesCopy.competition}: </span>
+        <span className="m-picker-label">{label}</span>
+        <span className="m-picker-caret" aria-hidden="true">▾</span>
+      </button>
+      <div className="m-seg" role="group" aria-label={matchesCopy.viewsLabel}>
+        {MATCH_VIEWS.map((item) => (
+          <button type="button" key={item} aria-pressed={item === view} onClick={() => onView(item)}>{matchesCopy.views[item]}</button>
+        ))}
+      </div>
+      <section className="m-mx-body" aria-label={`${label} · ${matchesCopy.views[view]}`} aria-busy={loading || undefined}>
+        {body}
+      </section>
+      <Footer data={data} source={source} copy={matchesCopy} locale={locale}/>
+      <CompetitionSheet
+        open={sheetOpen}
+        locale={locale}
+        title={matchesCopy.choose}
+        current={current.id}
+        onSelect={onCompetition}
+        onClose={() => setSheetOpen(false)}
+        returnFocusRef={pickerRef}
+      />
+    </main>
+  );
+}
+
+function viewFromHash(hash) {
+  const tab = getMatchCenterTabFromHash(hash);
+  return MATCH_VIEWS.includes(tab) ? tab : null;
+}
+
+// The last competition and view survive a trip to another tab, so the restored scroll position
+// lands on the same page the reader left.
+const remembered = { competition:DEFAULT_COMPETITION, view:"standings" };
+
+export function MobileMatches({ locale, hash, matchCenter }) {
+  // Each feed starts fetching when its hook mounts, so all of them are read here, as on desktop.
+  const vpg = useVpgData();
+  const vpgCup = useVpgCupData();
+  const nex = useNexData();
+  const [competition, setCompetition] = useState(() => remembered.competition);
+  const [view, setView] = useState(() => viewFromHash(hash) || remembered.view);
+  const [seenHash, setSeenHash] = useState(hash);
+  if (hash !== seenHash) {
+    setSeenHash(hash);
+    const fromHash = viewFromHash(hash);
+    if (fromHash) setView(fromHash);
+  }
+
+  useEffect(() => {
+    remembered.view = view;
+    if (window.location.hash !== `#${view}`) {
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${view}`);
+    }
+  }, [view]);
+
+  const data = useMemo(
+    () => selectCompetitionView(competition, view, { vpg, vpgCup, nex, matchCenter:{ data:matchCenter } }, locale),
+    [competition, view, vpg, vpgCup, nex, matchCenter, locale],
+  );
+
+  const chooseCompetition = (id) => {
+    remembered.competition = id;
+    setCompetition(id);
+  };
+
+  return (
+    <MobileMatchesView
+      locale={locale}
+      copy={getMobileCopy(locale)}
+      competition={competition}
+      view={view}
+      data={data}
+      onCompetition={chooseCompetition}
+      onView={setView}
+    />
+  );
+}

@@ -28,6 +28,53 @@ function homeCopy(langCode, own) {
   });
 }
 
+// Matches reuses the desktop match-centre wording: table abbreviations, source names, status lines.
+function matchesCopy(langCode, own) {
+  const { matchCenter } = getMessages(langCode);
+  const { table } = matchCenter;
+  const tr = langCode === "TR";
+  return Object.freeze({
+    competition:matchCenter.competition,
+    scrollLabel:table.scrollLabel,
+    columns:Object.freeze({
+      position:["#", table.rank],
+      name:[table.team, table.team],
+      played:[table.played, table.labels.played],
+      won:[table.won, table.labels.won],
+      drawn:[table.drawn, table.labels.drawn],
+      lost:[table.lost, table.labels.lost],
+      goalsFor:tr ? ["AG", "Atılan gol"] : ["GF", "Goals for"],
+      goalsAgainst:tr ? ["YG", "Yenilen gol"] : ["GA", "Goals against"],
+      goalDifference:[table.goalDifference, table.labels.goalDifference],
+      points:tr ? [table.points, table.labels.points] : ["Pts", table.labels.points],
+    }),
+    outcomes:Object.freeze(tr
+      ? { win:["G", "Galibiyet"], draw:["B", "Beraberlik"], loss:["M", "Mağlubiyet"] }
+      : { win:["W", "Win"], draw:["D", "Draw"], loss:["L", "Loss"] }),
+    sources:Object.freeze({
+      vpg:Object.freeze({
+        label:tr ? "VPG resmî kaynağı" : "Official VPG source",
+        loading:tr ? "VPG verileri yükleniyor…" : "Loading VPG data…",
+        unavailable:tr ? "VPG verilerine şu anda ulaşılamıyor. Resmî kaynağı kullanabilirsiniz." : "VPG data is unavailable. Please use the official source.",
+      }),
+      nex:Object.freeze({
+        label:tr ? "Resmî lig sayfası" : "Official league page",
+        loading:tr ? "Nex verileri yükleniyor…" : "Loading Nex data…",
+        unavailable:tr ? "Lig verilerine şu anda ulaşılamıyor. Resmî lig sayfasını kullanabilirsiniz." : "League data is unavailable. Please use the official league page.",
+      }),
+      eml:Object.freeze({
+        label:tr ? "Resmî lig sayfası" : "Official league page",
+        loading:matchCenter.loading,
+        unavailable:matchCenter.unavailableTitle,
+      }),
+    }),
+    empty:Object.freeze(tr
+      ? { standings:"Bu organizasyon için yayımlanmış puan durumu bulunmuyor.", fixtures:"Bu organizasyonda yayımlanmış fikstür bulunmuyor.", results:"Bu organizasyonda henüz sonuç bulunmuyor." }
+      : { standings:"No published standings for this competition.", fixtures:"No published fixtures for this competition.", results:"No results in this competition yet." }),
+    ...own,
+  });
+}
+
 const COPY = Object.freeze({
   tr:Object.freeze({
     skip:"İçeriğe geç",
@@ -49,6 +96,19 @@ const COPY = Object.freeze({
       updated:"Güncellendi",
       lastVerified:"Son doğrulanmış kayıt",
     }),
+    matches:matchesCopy("TR", {
+      title:"Maçlar",
+      choose:"Organizasyon seç",
+      viewsLabel:"Görünüm",
+      views:Object.freeze({ standings:"Puan", fixtures:"Fikstür", results:"Sonuçlar" }),
+      standingsTitle:"Puan Durumu",
+      allColumns:"Tüm sütunlar",
+      teams:(count) => `${count} takım`,
+      tba:"Tarih bekleniyor",
+      updated:"Güncellendi",
+      lastVerified:"Son doğrulanmış kayıt",
+      newTab:" (yeni sekmede açılır)",
+    }),
   }),
   en:Object.freeze({
     skip:"Skip to content",
@@ -69,6 +129,19 @@ const COPY = Object.freeze({
       fullTable:"Full table",
       updated:"Updated",
       lastVerified:"Last verified",
+    }),
+    matches:matchesCopy("EN", {
+      title:"Matches",
+      choose:"Choose a competition",
+      viewsLabel:"View",
+      views:Object.freeze({ standings:"Standings", fixtures:"Fixtures", results:"Results" }),
+      standingsTitle:"Standings",
+      allColumns:"All columns",
+      teams:(count) => `${count} teams`,
+      tba:"Date to be announced",
+      updated:"Updated",
+      lastVerified:"Last verified",
+      newTab:" (opens in a new tab)",
     }),
   }),
 });
