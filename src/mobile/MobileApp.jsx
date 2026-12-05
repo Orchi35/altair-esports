@@ -67,7 +67,9 @@ export default function MobileApp() {
     // A hash is an anchor and keeps its own position, except the matches view hashes, which only pick a view.
     if (route.hash && !viewHash) return;
     const top = isTabRoot ? scrollByTab.current.get(tab) ?? 0 : 0;
-    window.scrollTo({ top, behavior:"auto" });
+    // "instant", not "auto": global.css sets html{scroll-behavior:smooth}, which "auto" would follow, and a
+    // restored position must be in place before the screen reads it.
+    window.scrollTo({ top, behavior:"instant" });
   }, [isTabRoot, route.hash, route.key, tab, viewHash]);
 
   useEffect(() => {
@@ -81,7 +83,7 @@ export default function MobileApp() {
   const handleTabSelect = useCallback((selected, event) => {
     if (selected === tab && isTabRoot) {
       event.preventDefault();
-      window.scrollTo({ top:0, behavior:"auto" });
+      window.scrollTo({ top:0, behavior:"instant" });
     }
   }, [isTabRoot, tab]);
 

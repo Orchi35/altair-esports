@@ -1,12 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { localeToLangCode } from "../../app/routes.js";
-import { getMatchCenterTabFromHash } from "../../features/match-center/matchCenterNavigation.js";
 import { signed } from "../../features/match-center/matchViews.js";
 import { useNexData } from "../../hooks/useNexData.js";
 import { useVpgCupData } from "../../hooks/useVpgCupData.js";
 import { useVpgData } from "../../hooks/useVpgData.js";
 import { formatLastUpdated, formatTimezoneLabel } from "../../utils/dateTime.js";
 import { getMobileCopy } from "../mobileCopy.js";
+import { getMatchesViewFromHash } from "../mobileRoutes.js";
 import { CompetitionSheet } from "./CompetitionSheet.jsx";
 import { DEFAULT_COMPETITION, getCompetition, MATCH_VIEWS, selectCompetitionView } from "./competitionModel.js";
 
@@ -39,24 +39,33 @@ function tableColumns(rows, allColumns) {
 // runs then, so coming back to the tab keeps the restored scroll position.
 const altairShown = new Set();
 
-function Standings({ rows, label, copy, competition, screenReadyRef }) {
+// Whether MobileApp restored a non-zero scroll position when this screen mounted. MobileApp restores in
+// a layout effect, which runs before every effect of the screen, so the first reader (the screen's mount
+// effect, or the table's effect when data is already there) sees the restored position and keeps it.
+function readRestored(restoredRef) {
+  if (restoredRef.current === null) restoredRef.current = window.scrollY > 0;
+  return restoredRef.current;
+}
+
+function Standings({ rows, label, copy, competition, restoredRef, mountCompetition }) {
   const [allColumns, setAllColumns] = useState(false);
   const tableId = useId();
   const altairRef = useRef(null);
   const columns = tableColumns(rows, allColumns);
 
   // On the first data render of a competition, bring the ALTAIR row into view if it is off screen.
-  // If the screen's first paint already sits at a restored position, that position wins.
+  // A position MobileApp restored for this visit wins, even when the data arrives after it, for the
+  // competition the reader came back to. A competition chosen afterwards has no restored position.
   useEffect(() => {
     const row = altairRef.current;
     if (!row || altairShown.has(competition)) return;
     altairShown.add(competition);
-    if (!screenReadyRef.current && window.scrollY > 0) return;
+    if (competition === mountCompetition && readRestored(restoredRef)) return;
     const rect = row.getBoundingClientRect();
     const top = document.querySelector(".m-topbar")?.getBoundingClientRect().bottom ?? 0;
     const bottom = document.querySelector(".m-tabbar")?.getBoundingClientRect().top ?? window.innerHeight;
-    if (rect.top < top || rect.bottom > bottom) row.scrollIntoView({ block:"center" });
-  }, [competition, screenReadyRef]);
+    if (rect.top < top || rect.bottom > bottom) row.scrollIntoView({ block:"center", behavior:"instant" });
+  }, [competition, mountCompetition, restoredRef]);
 
   return (
     <>
@@ -196,9 +205,9 @@ export function MobileMatchesView({ locale, copy, competition, view, data, onCom
   const matchesCopy = copy.matches;
   const [sheetOpen, setSheetOpen] = useState(false);
   const pickerRef = useRef(null);
-  // False during the screen's first commit, when MobileApp has just restored the tab's scroll position.
-  const screenReadyRef = useRef(false);
-  useEffect(() => { screenReadyRef.current = true; }, []);
+  const [mountCompetition] = useState(competition);
+  const restoredRef = useRef(null);
+  useEffect(() => { readRestored(restoredRef); }, []);
   const current = getCompetition(competition);
   const label = current.label[locale] || current.label.tr;
   const source = matchesCopy.sources[SOURCE_COPY[current.id]];
@@ -206,7 +215,7 @@ export function MobileMatchesView({ locale, copy, competition, view, data, onCom
   let body;
   if (loading) body = <p className="m-mx-message" role="status">{source.loading}</p>;
   else if (data.status === "unavailable") body = <p className="m-mx-message" role="status">{source.unavailable}</p>;
-  else if (view === "standings" && data.rows.length) body = <Standings rows={data.rows} label={label} copy={matchesCopy} competition={current.id} screenReadyRef={screenReadyRef}/>;
+  else if (view === "standings" && data.rows.length) body = <Standings rows={data.rows} label={label} copy={matchesCopy} competition={current.id} restoredRef={restoredRef} mountCompetition={mountCompetition}/>;
   else if (view !== "standings" && data.matches.length) body = <MatchRows matches={data.matches} view={view} locale={locale} copy={matchesCopy}/>;
   else body = <p className="m-mx-message">{matchesCopy.empty[view]}</p>;
 
@@ -247,11 +256,6 @@ export function MobileMatchesView({ locale, copy, competition, view, data, onCom
   );
 }
 
-function viewFromHash(hash) {
-  const tab = getMatchCenterTabFromHash(hash);
-  return MATCH_VIEWS.includes(tab) ? tab : null;
-}
-
 // The last competition and view survive a trip to another tab, so the restored scroll position
 // lands on the same page the reader left.
 const remembered = { competition:DEFAULT_COMPETITION, view:"standings" };
@@ -262,11 +266,11 @@ export function MobileMatches({ locale, hash, matchCenter }) {
   const vpgCup = useVpgCupData();
   const nex = useNexData();
   const [competition, setCompetition] = useState(() => remembered.competition);
-  const [view, setView] = useState(() => viewFromHash(hash) || remembered.view);
+  const [view, setView] = useState(() => getMatchesViewFromHash(hash) || remembered.view);
   const [seenHash, setSeenHash] = useState(hash);
   if (hash !== seenHash) {
     setSeenHash(hash);
-    const fromHash = viewFromHash(hash);
+    const fromHash = getMatchesViewFromHash(hash);
     if (fromHash) setView(fromHash);
   }
 

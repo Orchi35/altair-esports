@@ -660,6 +660,7 @@
 .m-sheet{
   position:fixed;
   inset:auto 0 0 0;
+  z-index:60;
   box-sizing:border-box;
   width:100%;
   max-width:100%;
@@ -674,6 +675,8 @@
   font-family:var(--a-font);
   box-shadow:0 -20px 48px rgba(0, 0, 0, .45);
 }
+/* Where modal dialogs are missing, the closed sheet must still stay hidden. */
+.m-sheet:not([open]){ display:none; }
 .m-sheet::backdrop{ background:rgba(3, 8, 18, .62); }
 .m-sheet[open]{ animation:m-sheet-in .18s ease-out; }
 .m-sheet[open]::backdrop{ animation:m-fade-in .18s ease-out; }

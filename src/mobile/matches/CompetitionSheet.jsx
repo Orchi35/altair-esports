@@ -4,6 +4,18 @@ import { COMPETITIONS } from "./competitionModel.js";
 const NEXT_KEYS = new Set(["ArrowDown", "ArrowRight"]);
 const PREVIOUS_KEYS = new Set(["ArrowUp", "ArrowLeft"]);
 
+// A browser without modal dialogs gets the open attribute instead (CSS hides the closed sheet), so the
+// sheet still opens and closes there and the screen never crashes on a missing method.
+function showDialog(dialog) {
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+
+function hideDialog(dialog) {
+  if (typeof dialog.close === "function") dialog.close();
+  else dialog.removeAttribute("open");
+}
+
 /**
  * Bottom sheet with the four competitions as radio rows. A native modal dialog, so focus stays
  * inside while it is open and Esc closes it. Choosing a row, Esc and a tap on the backdrop all
@@ -15,30 +27,50 @@ export function CompetitionSheet({ open, locale, title, current, onSelect, onClo
   const titleId = useId();
   const currentIndex = Math.max(0, COMPETITIONS.findIndex((competition) => competition.id === current));
 
+  // Runs only when `open` changes. Choosing a row changes `current` while the sheet closes, and that
+  // must not open it again; the row to focus is read from the markup instead.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      optionRefs.current[currentIndex]?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
+    const shown = dialog.hasAttribute("open");
+    if (open && !shown) {
+      showDialog(dialog);
+      dialog.querySelector('[aria-checked="true"]')?.focus();
+    } else if (!open && shown) {
+      hideDialog(dialog);
     }
-  }, [open, currentIndex]);
+  }, [open]);
 
+  // Reached from dismiss() and from the native close event (Esc); safe to run twice.
   const handleClose = () => {
     onClose();
     returnFocusRef?.current?.focus();
   };
 
+  // Close now and tell the screen in the same update, rather than waiting for the queued close event.
+  const dismiss = () => {
+    const dialog = dialogRef.current;
+    if (!dialog?.hasAttribute("open")) return;
+    hideDialog(dialog);
+    handleClose();
+  };
+
   // The dialog box has no padding of its own, so a click that lands on the dialog itself is on the backdrop.
   const handleClick = (event) => {
-    if (event.target === event.currentTarget) dialogRef.current?.close();
+    if (event.target === event.currentTarget) dismiss();
+  };
+
+  // Native modal dialogs close on Esc by themselves; the fallback needs it done here.
+  const handleDialogKeyDown = (event) => {
+    if (event.key === "Escape" && typeof event.currentTarget.showModal !== "function") {
+      event.preventDefault();
+      dismiss();
+    }
   };
 
   const choose = (id) => {
     onSelect(id);
-    dialogRef.current?.close();
+    dismiss();
   };
 
   const handleKeyDown = (event) => {
@@ -56,7 +88,7 @@ export function CompetitionSheet({ open, locale, title, current, onSelect, onClo
   };
 
   return (
-    <dialog ref={dialogRef} className="m-sheet" aria-labelledby={titleId} onClose={handleClose} onClick={handleClick}>
+    <dialog ref={dialogRef} className="m-sheet" aria-labelledby={titleId} onClose={handleClose} onClick={handleClick} onKeyDown={handleDialogKeyDown}>
       <div className="m-sheet-body">
         <h2 className="m-kicker m-sheet-title" id={titleId}>{title}</h2>
         <div className="m-sheet-list" role="radiogroup" aria-labelledby={titleId} onKeyDown={handleKeyDown}>

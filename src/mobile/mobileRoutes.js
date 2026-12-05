@@ -1,4 +1,6 @@
 import { CLUB_VIEWS, getClubViewFromHash, getRoutePath } from "../app/routes.js";
+import { getMatchCenterTabFromHash } from "../features/match-center/matchCenterNavigation.js";
+import { MATCH_VIEWS } from "../features/match-center/matchViews.js";
 
 export { CLUB_VIEWS };
 
@@ -49,10 +51,15 @@ export function getMobileLegacyRedirect(route, hash) {
   return view ? `${getRoutePath("club", route.locale)}${CLUB_VIEWS[route.locale][view]}` : null;
 }
 
-// On the matches route these hashes choose a view (standings, fixtures, results); they are not anchors,
-// so arriving with one starts at the top or at the tab's remembered position.
-const MATCHES_VIEW_HASHES = new Set(["#standings", "#fixtures", "#results"]);
+// The phone Matches view a hash selects, read the way the desktop match centre reads it (so the legacy
+// #matches opens results). #playoffs and other hashes select no phone view.
+export function getMatchesViewFromHash(hash) {
+  const tab = getMatchCenterTabFromHash(hash);
+  return MATCH_VIEWS.includes(tab) ? tab : null;
+}
 
+// On the matches route a view hash chooses a view; it is not an anchor, so arriving with one starts at
+// the top or at the tab's remembered position.
 export function isMobileViewHash(route) {
-  return route?.name === "matches" && MATCHES_VIEW_HASHES.has(String(route.hash || "").toLowerCase());
+  return route?.name === "matches" && getMatchesViewFromHash(route.hash) !== null;
 }

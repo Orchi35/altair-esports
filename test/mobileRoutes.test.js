@@ -7,6 +7,7 @@ import {
   getClubView,
   getMobileBackHref,
   getMobileLegacyRedirect,
+  getMatchesViewFromHash,
   getMobileTab,
   isMobileViewHash,
 } from "../src/mobile/mobileRoutes.js";
@@ -67,9 +68,22 @@ test("club and play are public, indexable routes", () => {
 
 test("matches view hashes pick a view instead of jumping to an anchor", () => {
   const matches = (hash) => ({ ...resolveRoute("/tr/maclar"), hash });
-  for (const hash of ["#standings", "#fixtures", "#results", "#FIXTURES"]) assert.equal(isMobileViewHash(matches(hash)), true, hash);
+  for (const hash of ["#standings", "#fixtures", "#results", "#FIXTURES", "#matches"]) assert.equal(isMobileViewHash(matches(hash)), true, hash);
   for (const hash of ["", "#playoffs", "#main-content"]) assert.equal(isMobileViewHash(matches(hash)), false, hash || "no hash");
   assert.equal(isMobileViewHash({ ...resolveRoute("/en/matches"), hash:"#results" }), true);
   assert.equal(isMobileViewHash({ ...resolveRoute("/tr"), hash:"#standings" }), false, "only on the matches route");
   assert.equal(isMobileViewHash({ ...resolveRoute("/tr/kulup"), hash:"#forma" }), false);
+});
+
+test("the matches screen and the scroll rule read view hashes the same way", () => {
+  assert.equal(getMatchesViewFromHash("#standings"), "standings");
+  assert.equal(getMatchesViewFromHash("#fixtures"), "fixtures");
+  assert.equal(getMatchesViewFromHash("#results"), "results");
+  assert.equal(getMatchesViewFromHash("#matches"), "results", "the legacy hash opens results");
+  assert.equal(getMatchesViewFromHash("#playoffs"), null, "playoffs is not a phone view");
+  assert.equal(getMatchesViewFromHash(""), null);
+  for (const hash of ["#standings", "#fixtures", "#results", "#matches", "#playoffs", "#main-content", ""]) {
+    const route = { ...resolveRoute("/tr/maclar"), hash };
+    assert.equal(isMobileViewHash(route), getMatchesViewFromHash(hash) !== null, hash || "no hash");
+  }
 });

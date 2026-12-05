@@ -2,8 +2,10 @@ import { getRoutePath } from "../../app/routes.js";
 import { ACTIVE_COMPETITION } from "../../config/competition.js";
 import { createMatchSlug } from "../../content/matches/index.js";
 import { ALTAIR_TEAM } from "../../data/matchCenter.js";
+import { MATCH_VIEWS } from "../../features/match-center/matchViews.js";
 
-export const MATCH_VIEWS = Object.freeze(["standings", "fixtures", "results"]);
+// The three phone views are the desktop match centre's views.
+export { MATCH_VIEWS };
 
 /** The four competitions a phone can show. `source` names the feed in the `sources` object. */
 export const COMPETITIONS = Object.freeze([
