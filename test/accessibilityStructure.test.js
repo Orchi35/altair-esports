@@ -7,7 +7,7 @@ const read = (filename) => fs.readFileSync(new URL(filename, import.meta.url), "
 test("the application exposes a working skip target and a single page heading", () => {
   const shell = read("../src/app/AppShell.jsx");
   const hero = read("../src/features/hero/Hero.jsx");
-  const app = read("../src/app/App.jsx");
+  const app = read("../src/app/DesktopApp.jsx");
 
   assert.match(shell, /className="skip-link" href="#main-content"/);
   assert.match(shell, /<main id="main-content" tabIndex="-1">/);

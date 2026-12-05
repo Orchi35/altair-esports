@@ -1,0 +1,94 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
+import { useLocaleRoute } from "../hooks/useLocaleRoute.js";
+import { useMatchCenterData } from "../hooks/useMatchCenterData.js";
+import { getRouteSeo } from "../seo/seo.js";
+import "../design/atlas.css";
+import "./mobile-app.css";
+import { getMobileBackHref, getMobileLegacyRedirect, getMobileTab } from "./mobileRoutes.js";
+import { getMobileCopy } from "./mobileCopy.js";
+import { MobileTabBar } from "./shell/MobileTabBar.jsx";
+import { MobileTopBar } from "./shell/MobileTopBar.jsx";
+import { isKeyboardOpen } from "./shell/keyboard.js";
+
+const TAB_ROOTS = new Set(["home", "matches", "squad", "play", "club"]);
+
+// Tasks 4-8 replace these placeholders with the real tab screens; Task 9 wires the reused pages.
+function ScreenPlaceholder({ title }) {
+  return (
+    <main className="m-screen" id="main-content" tabIndex="-1">
+      <h1 className="m-title">{title}</h1>
+    </main>
+  );
+}
+
+export default function MobileApp() {
+  const { route, navigate } = useLocaleRoute();
+  const { data:matchCenter } = useMatchCenterData();
+  const locale = route.locale;
+  const copy = getMobileCopy(locale);
+  const tab = getMobileTab(route.name);
+  const isTabRoot = TAB_ROOTS.has(route.name);
+  const backHref = getMobileBackHref(route);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const scrollByTab = useRef(new Map());
+  const scrollContext = useRef({ tab, isTabRoot });
+  const previousRouteKey = useRef(route.key);
+
+  const matchDetailIsLoading = route.name === "match-detail" && matchCenter?.meta?.status === "loading";
+  const routeSeo = useMemo(
+    () => (matchDetailIsLoading ? null : getRouteSeo(route, { matchCenter })),
+    [matchCenter, matchDetailIsLoading, route],
+  );
+  useDocumentMeta(routeSeo);
+
+  useEffect(() => {
+    const target = getMobileLegacyRedirect(route, route.hash);
+    if (target) navigate(target, { replace:true });
+  }, [navigate, route]);
+
+  // Remember where each tab root was scrolled; detail pages are not remembered.
+  useEffect(() => {
+    const onScroll = () => {
+      const current = scrollContext.current;
+      if (current.isTabRoot) scrollByTab.current.set(current.tab, window.scrollY);
+    };
+    window.addEventListener("scroll", onScroll, { passive:true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useLayoutEffect(() => {
+    scrollContext.current = { tab, isTabRoot };
+    if (previousRouteKey.current === route.key) return;
+    previousRouteKey.current = route.key;
+    if (route.hash) return;
+    const top = isTabRoot ? scrollByTab.current.get(tab) ?? 0 : 0;
+    window.scrollTo({ top, behavior:"auto" });
+  }, [isTabRoot, route.hash, route.key, tab]);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return undefined;
+    const onResize = () => setKeyboardOpen(isKeyboardOpen(viewport.height, window.innerHeight));
+    viewport.addEventListener("resize", onResize);
+    return () => viewport.removeEventListener("resize", onResize);
+  }, []);
+
+  const handleTabSelect = useCallback((selected, event) => {
+    if (selected === tab && isTabRoot) {
+      event.preventDefault();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+  }, [isTabRoot, tab]);
+
+  const title = copy.tabs[tab];
+
+  return (
+    <div className={`m-app${keyboardOpen ? " m-app--keyboard" : ""}`}>
+      <a className="skip-link" href="#main-content">{copy.skip}</a>
+      <MobileTopBar title={route.name === "home" ? null : title} backHref={backHref} locale={locale} copy={copy}/>
+      <ScreenPlaceholder title={title}/>
+      <MobileTabBar active={tab} locale={locale} copy={copy} onSelect={handleTabSelect}/>
+    </div>
+  );
+}

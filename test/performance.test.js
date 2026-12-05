@@ -54,11 +54,12 @@ test("player image helper produces fixed 4:5 AVIF and WebP variants", () => {
 });
 
 test("below-fold features and squad requests stay outside the initial bundle", () => {
-  const app = read("../src/app/App.jsx");
+  const app = read("../src/app/DesktopApp.jsx");
+  const pages = read("../src/app/lazyPages.js");
   const squad = read("../src/features/squad/Squad.jsx");
   const styleIndex = read("../src/styles/index.css");
 
-  assert.match(app, /const Squad = lazy/);
+  assert.match(pages, /const Squad = lazy/);
   assert.doesNotMatch(app, /useSquadStats/);
   assert.match(squad, /LeagueSquad/);
   assert.match(read("../src/features/squad/LeagueSquad.jsx"), /useVpgRoster\(\)/);

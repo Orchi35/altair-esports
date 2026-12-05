@@ -1,0 +1,184 @@
+/* Mobile app shell. Every class sets its own font, margin and colour so legacy element rules cannot leak in. */
+.m-app{
+  --m-tabbar-h:calc(58px + env(safe-area-inset-bottom, 0px));
+  --m-topbar-h:52px;
+  min-height:100vh;
+  min-height:100dvh;
+  background:var(--a-night);
+  color:var(--a-text);
+  font-family:var(--a-font);
+}
+.m-app--keyboard .m-tabbar{ display:none; }
+
+.m-topbar{
+  position:sticky;
+  top:0;
+  z-index:40;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  height:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px));
+  padding:env(safe-area-inset-top, 0px) 16px 0;
+  background:rgba(5,12,27,.78);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--a-rule);
+}
+.m-mark,
+.m-back{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  min-width:44px;
+  min-height:44px;
+  margin:0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:.95rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-decoration:none;
+}
+.m-mark img{ display:block; width:28px; height:28px; }
+.m-back{ justify-content:center; margin-left:-10px; }
+.m-topbar-title{
+  margin:0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:1rem;
+  font-weight:600;
+}
+
+.m-screen{
+  display:block;
+  margin:0;
+  padding:20px 16px calc(var(--m-tabbar-h) + 24px);
+  color:var(--a-text);
+  font-family:var(--a-font);
+}
+.m-screen:focus{ outline:none; }
+
+.m-tabbar{
+  position:fixed;
+  right:0;
+  bottom:0;
+  left:0;
+  z-index:50;
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  height:var(--m-tabbar-h);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+  background:rgba(5,12,27,.82);
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  border-top:1px solid var(--a-rule);
+}
+.m-tab{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  min-height:44px;
+  margin:0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.75rem;
+  font-weight:600;
+  line-height:1.1;
+  text-decoration:none;
+  transition:color .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-tab[aria-current="page"]{ color:var(--a-ice); }
+.m-tab:focus-visible,
+.m-back:focus-visible,
+.m-mark:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
+
+/* Row primitives shared by the tab screens. */
+.m-kicker{
+  margin:0 0 6px;
+  color:var(--a-ice);
+  font-family:var(--a-font);
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.m-title{
+  margin:0 0 12px;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:1.75rem;
+  font-weight:700;
+  line-height:1.15;
+}
+.m-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:56px;
+  margin:0;
+  padding:12px 0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  border-bottom:1px solid var(--a-rule);
+}
+.m-link{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin:0;
+  color:var(--a-ice);
+  font-family:var(--a-font);
+  font-size:.95rem;
+  font-weight:600;
+  text-decoration:none;
+}
+.m-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  margin:0;
+  padding:0 24px;
+  border:0;
+  border-radius:var(--a-r2);
+  background:var(--a-ice);
+  color:var(--a-night);
+  font-family:var(--a-font);
+  font-size:1rem;
+  font-weight:700;
+  text-decoration:none;
+  cursor:pointer;
+}
+.m-btn--outline{
+  border:1px solid var(--a-rule-2);
+  background:transparent;
+  color:var(--a-text);
+}
+.m-seg{
+  display:flex;
+  gap:20px;
+  margin:0 0 16px;
+  padding:0;
+  border-bottom:1px solid var(--a-rule);
+  font-family:var(--a-font);
+}
+.m-seg > *{
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  margin:0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.9rem;
+  font-weight:600;
+  text-decoration:none;
+}
+.m-seg > [aria-current],
+.m-seg > [aria-pressed="true"]{ color:var(--a-ice); box-shadow:inset 0 -2px 0 var(--a-ice); }
+
+@media (prefers-reduced-motion: reduce){
+  .m-tab{ transition:none; }
+}

@@ -67,7 +67,7 @@ test("squad page separates wide attackers from full-backs in the four requested 
 });
 
 test("all six active content pages are route-level lazy chunks", () => {
-  const source = fs.readFileSync(new URL("../src/app/App.jsx", import.meta.url), "utf8");
+  const source = fs.readFileSync(new URL("../src/app/lazyPages.js", import.meta.url), "utf8");
   [
     "MatchesPage",
     "MatchDetailPage",
