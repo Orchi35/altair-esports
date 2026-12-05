@@ -92,6 +92,19 @@ function squadCopy(tr) {
   });
 }
 
+// Play reuses the Penalty page heading and tagline and the Builder name from the desktop navigation.
+function playCopy(tr) {
+  return Object.freeze({
+    kicker:"ALTAIR / ARCADE 01",
+    penaltyTitle:"Penalty Arena.",
+    tagline:tr ? "On penaltı. Tek hedef: zirve." : "Ten penalties. One goal: the top.",
+    cta:tr ? "Oyna" : "Play",
+    builderTitle:"FC27 Builder",
+    builderText:tr ? "FC27 oyuncunu oluştur, kaydet ve paylaş." : "Create, save and share your FC27 player.",
+    topWeek:tr ? "Bu hafta zirvede" : "Top this week",
+  });
+}
+
 const COPY = Object.freeze({
   tr:Object.freeze({
     skip:"İçeriğe geç",
@@ -127,6 +140,7 @@ const COPY = Object.freeze({
       newTab:" (yeni sekmede açılır)",
     }),
     squad:squadCopy(true),
+    play:playCopy(true),
   }),
   en:Object.freeze({
     skip:"Skip to content",
@@ -162,6 +176,7 @@ const COPY = Object.freeze({
       newTab:" (opens in a new tab)",
     }),
     squad:squadCopy(false),
+    play:playCopy(false),
   }),
 });
 

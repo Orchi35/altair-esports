@@ -16,6 +16,7 @@ let getMobileCopy;
 let MobileHomeView;
 let MobileMatchesView;
 let MobileSquadView;
+let MobilePlayView;
 
 before(async () => {
   try {
@@ -34,6 +35,7 @@ before(async () => {
     ({ MobileHomeView } = await vite.ssrLoadModule("/src/mobile/home/MobileHome.jsx"));
     ({ MobileMatchesView } = await vite.ssrLoadModule("/src/mobile/matches/MobileMatches.jsx"));
     ({ MobileSquadView } = await vite.ssrLoadModule("/src/mobile/squad/MobileSquad.jsx"));
+    ({ MobilePlayView } = await vite.ssrLoadModule("/src/mobile/play/MobilePlay.jsx"));
   } catch (error) {
     console.error("Mobile component test loader failed", error);
     await vite?.close();
@@ -274,4 +276,29 @@ test("squad shows a player without a profile as plain text, not a dead link", ()
   assert.equal((markup.match(/<a\b[^>]*class="m-sq-row"/g) || []).length, 1);
   const vpg = renderSquad();
   assert.doesNotMatch(vpg, /target=/);
+});
+
+function renderPlay(locale = "tr", leaders = []) {
+  return renderToStaticMarkup(React.createElement(MobilePlayView, { locale, copy:getMobileCopy(locale), leaders }));
+}
+
+test("play hides the leaderboard without entries and links both games", () => {
+  const empty = renderPlay("tr", []);
+  assert.doesNotMatch(empty, /Bu hafta zirvede/);
+  assert.match(empty, /href="\/tr\/penalti"/);
+  assert.match(empty, /href="\/tr\/builder"/);
+  assert.match(empty, /Tek hedef: zirve/);
+  assert.equal((empty.match(/<h1[ >]/g) || []).length, 1);
+  const image = empty.match(/<img[^>]*>/)[0];
+  assert.match(image, /stadium-v1\.webp/);
+  assert.match(image, /width="1536"/);
+  assert.match(image, /height="1024"/);
+});
+
+test("play lists the weekly leaders with rank, name and score", () => {
+  const markup = renderPlay("en", [{ playerId:"ORC-HI", score:1200 }, { playerId:"Nova", score:900 }]);
+  assert.match(markup, /Top this week/);
+  assert.match(markup, /ORC-HI/);
+  assert.match(markup, />1200</);
+  assert.match(markup, /href="\/en\/penalty"/);
 });

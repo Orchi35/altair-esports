@@ -793,3 +793,55 @@ a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
 .m-sq-note{ margin:16px 0; color:var(--a-muted); font-size:.95rem; line-height:1.5; }
 /* Loading holds roughly a screenful, so a scroll position restored for this tab is not clamped by a short first frame. */
 .m-sq-body[aria-busy="true"]{ min-height:calc(100dvh - var(--m-topbar-h) - var(--m-tabbar-h) - 120px); }
+
+/* Play: the stadium is the hero, full-bleed and fading into the night; no frame around it. */
+.m-play{ min-height:calc(100dvh - var(--m-topbar-h) - var(--m-tabbar-h)); padding-top:0; }
+.m-pl-hero{ margin:0 -16px; }
+.m-pl-media{ position:relative; }
+.m-pl-img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16 / 9;
+  object-fit:cover;
+  object-position:50% 40%;
+}
+.m-pl-media::after{
+  content:"";
+  position:absolute;
+  right:0;
+  bottom:0;
+  left:0;
+  height:70%;
+  background:linear-gradient(180deg, transparent, var(--a-night));
+  pointer-events:none;
+}
+.m-pl-copy{ position:relative; z-index:1; margin-top:-48px; padding:0 16px; }
+.m-pl-title{ margin:0 0 8px; font-size:2rem; }
+.m-pl-tagline{ margin:0 0 18px; color:var(--a-muted); font-size:1rem; line-height:1.45; }
+.m-pl-cta{ min-width:140px; }
+.m-pl-cta:focus-visible,
+.m-pl-builder:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+.m-pl-builder{
+  margin-top:28px;
+  border-top:1px solid var(--a-rule);
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-pl-who{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.m-pl-name{ color:var(--a-text); font-size:1rem; font-weight:700; }
+.m-pl-desc{ color:var(--a-muted); font-size:.95rem; line-height:1.4; }
+.m-pl-arrow{ flex:none; color:var(--a-star); font-size:1.25rem; }
+.m-pl-board{ margin-top:32px; }
+.m-pl-list{ margin:0; padding:0; list-style:none; }
+.m-pl-leader{
+  display:flex;
+  align-items:baseline;
+  gap:14px;
+  min-height:48px;
+  padding:12px 0;
+  border-bottom:1px solid var(--a-rule);
+}
+.m-pl-rank{ flex:none; width:1.5rem; color:var(--a-muted); font-size:.95rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.m-pl-player{ flex:1 1 auto; min-width:0; color:var(--a-text); font-size:1rem; font-weight:700; overflow-wrap:anywhere; }
+.m-pl-score{ flex:none; color:var(--a-star); font-size:1.25rem; font-weight:800; font-variant-numeric:tabular-nums; }

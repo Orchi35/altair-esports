@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isKeyboardOpen } from "../src/mobile/shell/keyboard.js";
 import { selectLastResult, selectStanding } from "../src/mobile/home/homeModel.js";
+import { topEntries } from "../src/mobile/play/leaderboardModel.js";
 import { COMPETITIONS, selectCompetitionView } from "../src/mobile/matches/competitionModel.js";
 
 test("keyboard is open when the visual viewport shrinks by more than 150px", () => {
@@ -190,4 +191,11 @@ test("eml archive reads the match centre snapshot", () => {
   assert.equal(selectCompetitionView("eml-archive", "standings", { matchCenter:{ data:{ ...matchCenter, meta:{ status:"loading" } } } }, "tr").status, "loading");
   assert.equal(selectCompetitionView("eml-archive", "standings", { matchCenter:{ data:{ ...matchCenter, meta:{ status:"unavailable" } } } }, "tr").status, "unavailable");
   assert.equal(selectCompetitionView("eml-archive", "standings", { matchCenter:{ data:{ ...matchCenter, meta:{ status:"stale", lastSuccessfulAt:null } } } }, "tr").stale, true);
+});
+
+test("leaderboard keeps valid top three only", () => {
+  const entries = [{ playerId:"A", score:900 }, { playerId:"", score:1 }, { playerId:"B", score:"x" }, { playerId:"C", score:500 }, { playerId:"D", score:400 }, { playerId:"E", score:300 }];
+  assert.deepEqual(topEntries(entries).map((entry) => entry.playerId), ["A", "C", "D"]);
+  assert.deepEqual(topEntries(null), []);
+  assert.equal(topEntries(entries, 2).length, 2);
 });
