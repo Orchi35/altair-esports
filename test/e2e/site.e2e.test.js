@@ -123,6 +123,16 @@ test("Nex shows only ALTAIR matches and filters by matchday on desktop and mobil
   await page.waitFor("document.querySelectorAll('.nex-competition .vpg-match').length === 1");
   assert.equal(await page.evaluate("document.querySelector('.nex-filters input[type=checkbox]')"), null);
   assert.match(await page.evaluate("document.querySelector('.nex-competition .vpg-match').textContent"), /ALTAIR eSports/);
+  assert.equal(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"),true);
+  await page.click('.hub-tabs:not(.hub-competitions) button:nth-child(3)');
+  await page.waitFor("Boolean(document.querySelector('.nex-empty'))",{message:"desktop Nex results empty"});
+  assert.match(await page.evaluate("document.querySelector('.nex-empty').textContent"),/sonucu bulunmuyor/);
+  await page.navigate(`${baseUrl}/en/matches`);
+  await page.waitFor("Boolean(document.querySelector('.hub-leagues'))");
+  await page.click('.hub-leagues button:nth-child(2)');
+  await page.waitFor("document.querySelectorAll('.nex-competition tbody tr').length === 16",{message:"desktop Nex standings"});
+  assert.match(await page.evaluate("document.querySelector('.nex-heading').textContent"),/Official league page/);
+  assert.equal(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"),true);
   // On a phone the Matches tab lists Nex through the competition picker: ALTAIR's matches only, each opening on Nex.
   const chooseNex=async()=>{
     await page.waitFor("Boolean(document.querySelector('.m-picker'))",{message:"competition picker"});
@@ -186,7 +196,17 @@ test("player league selection isolates stats and matches and survives refresh on
   assert.match(await page.evaluate("document.querySelector('.nex-player-performance').textContent"),/Nex Opponent/);
   assert.equal(await page.evaluate("document.querySelectorAll('.vpg-profile-metrics').length"),1);
   assert.equal(await page.evaluate("location.hash"),"#nex");
+  await page.reload();
+  await page.waitFor("Boolean(document.querySelector('.site .nex-player-performance .vpg-match'))",{message:"desktop Nex profile after refresh"});
+  assert.equal(await page.evaluate("document.querySelector('.vpg-profile-metrics dd').textContent"),"3");
+  await page.click('.player-league-switch button:nth-child(1)');
+  await page.waitFor("!document.querySelector('.nex-player-performance')");
+  assert.equal(await page.evaluate("document.querySelector('.vpg-profile-metrics dd').textContent"),"10");
+  await page.navigate(`${baseUrl}/en/players/vpg-2#nex`);
+  await page.waitFor("Boolean(document.querySelector('.site')) && document.querySelector('.nex-player-performance')?.textContent.includes('No verified Nex account')",{message:"desktop unlinked Nex profile"});
+  assert.equal(await page.evaluate("document.querySelectorAll('.vpg-profile-metrics').length"),0);
   // On a phone the profile opens inside the Squad tab of the mobile shell, and survives a refresh there.
+  await page.navigate(`${baseUrl}/tr/oyuncular/vpg-1#nex`);
   await page.setViewport(390,844);
   try{
     await page.reload();

@@ -83,6 +83,19 @@ function watchConsoleErrors() {
   return { errors, stop:() => page.cdp.socket.removeEventListener("message", onMessage) };
 }
 
+async function freshLoad(url) {
+  await page.cdp.send("Page.navigate", { url:"about:blank" });
+  await page.waitFor("location.href === 'about:blank'", { message:"blank page" });
+  await page.navigate(url);
+}
+
+// A screen is ready to measure once its data has settled: no busy region and no loading reused page; on the
+// Play tab the leaderboard request has finished. These hold for fresh data and for the unavailable state.
+const SCREEN_READY = "Boolean(document.querySelector('#main-content')) && !document.querySelector('#main-content[aria-busy=true], #main-content [aria-busy=true], .m-legacy-loading')"
+  + " && (!document.querySelector('.m-play') || performance.getEntriesByType('resource').some((entry) => entry.name.includes('/api/penalty')))"
+  + " && (!document.querySelector('.m-matches') || Boolean(document.querySelector('.m-mx-body > *')))";
+const nextFrames = "new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))";
+
 async function openMobile(url) {
   await page.navigate(url);
   await page.waitFor("Boolean(document.querySelector('.m-app .m-tabbar'))", { message:`mobile shell ${url}` });
@@ -106,30 +119,48 @@ test("competition picker switches to the cup and back with focus restored", asyn
   try {
     await openMobile(`${server.baseUrl}/tr/maclar`);
     await page.waitFor("Boolean(document.querySelector('.m-picker'))", { message:"competition picker" });
-    const choose = async (label) => {
+    const choose = async (label, current) => {
       await page.clickTrusted(".m-picker");
       await page.waitFor(sheetOpen, { message:"competition sheet open" });
+      assert.equal(await page.evaluate(`document.querySelector('.m-sheet-option[aria-checked=true]').textContent.includes(${JSON.stringify(current)})`), true, `${current} is checked while the sheet is open`);
       await page.evaluate(`[...document.querySelectorAll('.m-sheet-option')].find((option) => option.textContent.includes(${JSON.stringify(label)})).click()`);
       await page.waitFor(`!(${sheetOpen})`, { message:"competition sheet closed" });
       assert.match(await page.evaluate("document.querySelector('.m-picker').textContent"), new RegExp(label));
       assert.equal(await page.evaluate("document.activeElement === document.querySelector('.m-picker')"), true, "focus returns to the picker");
     };
-    await choose("European Pro Series HT");
+    await choose("European Pro Series HT", "Elite B");
     assert.equal(await page.evaluate("document.querySelector('.m-sheet-option[aria-checked=true]').textContent.includes('European Pro Series HT')"), true);
-    await choose("Elite B");
+    await choose("Elite B", "European Pro Series HT");
     assert.equal(await page.evaluate("document.querySelector('.m-picker').textContent.includes('European Pro Series HT')"), false);
   } finally {
     await page.setViewport(1280, 900);
   }
 });
 
-test("legacy home hash opens the club kit view on a phone", async () => {
+// Old one-page home hashes on a phone: the club sections open their club view or anchor (mobileRoutes
+// LEGACY_HOME_VIEW), the rest follow the startup redirect (routes LEGACY_HASH_TARGETS).
+const LEGACY_HASHES = [
+  { from:"/tr#jersey", to:"/tr/kulup#forma", tab:"/tr/kulup" },
+  { from:"/tr#identity", to:"/tr/kulup#hikaye", tab:"/tr/kulup" },
+  { from:"/tr#broadcast", to:"/tr/kulup#takip", tab:"/tr/kulup" },
+  { from:"/tr#honours", to:"/tr/basarilar", tab:"/tr/kulup" },
+  { from:"/tr#sponsors", to:"/tr/partnerlik", tab:"/tr/kulup" },
+  { from:"/tr#squad", to:"/tr/kadro", tab:"/tr/kadro" },
+  { from:"/tr#fixtures", to:"/tr/maclar#fixtures", tab:"/tr/maclar" },
+  { from:"/tr#matches", to:"/tr/maclar#results", tab:"/tr/maclar" },
+  { from:"/en#jersey", to:"/en/club#kit", tab:"/en/club" },
+  { from:"/en#identity", to:"/en/club#story", tab:"/en/club" },
+  { from:"/en#broadcast", to:"/en/club#follow", tab:"/en/club" },
+];
+
+test("legacy home hashes open their phone screen", async () => {
   await page.setViewport(390, 844);
   try {
-    await page.navigate(`${server.baseUrl}/tr#jersey`);
-    await page.waitFor("location.pathname + location.hash === '/tr/kulup#forma'", { message:"legacy #jersey redirect" });
-    assert.equal(await page.evaluate("location.pathname + location.hash"), "/tr/kulup#forma");
-    assert.equal(await page.evaluate(activeTabHref), "/tr/kulup");
+    for (const { from, to, tab } of LEGACY_HASHES) {
+      await freshLoad(`${server.baseUrl}${from}`);
+      await page.waitFor(`location.pathname + location.hash === ${JSON.stringify(to)} && Boolean(document.querySelector('.m-app .m-tabbar'))`, { message:`legacy ${from} → ${to}` });
+      assert.equal(await page.evaluate(activeTabHref), tab, `active tab after ${from}`);
+    }
   } finally {
     await page.setViewport(1280, 900);
   }
@@ -141,13 +172,20 @@ test("resizing across 900 px keeps the route and hash", async () => {
   try {
     await page.navigate(`${server.baseUrl}/tr/maclar#fixtures`);
     await page.waitFor("Boolean(document.querySelector('.site'))", { message:"desktop site" });
+    // Positive control: the watcher sees an error logged by the page, so an empty list below means something.
+    await page.evaluate("console.error('watcher-control'); true");
+    await page.waitFor("new Promise((resolve) => setTimeout(() => resolve(true), 50))");
+    assert.ok(watcher.errors.some((error) => error.includes("watcher-control")), `watcher missed the control error: ${JSON.stringify(watcher.errors)}`);
+    watcher.errors.length = 0;
+    const where = "location.pathname + location.hash";
+    assert.equal(await page.evaluate(where), "/tr/maclar#fixtures");
     await page.setViewport(390, 844);
     await page.waitFor("Boolean(document.querySelector('.m-app .m-seg'))", { message:"mobile shell after resize" });
-    assert.equal(await page.evaluate("location.hash"), "#fixtures");
+    assert.equal(await page.evaluate(where), "/tr/maclar#fixtures", "path and hash after shrinking");
     assert.equal(await page.evaluate("document.querySelector('.m-seg button[aria-pressed=true]').textContent"), "Fikstür");
     await page.setViewport(1280, 900);
     await page.waitFor("Boolean(document.querySelector('.site')) && !document.querySelector('.m-app')", { message:"desktop site after resize" });
-    assert.equal(await page.evaluate("location.pathname"), "/tr/maclar");
+    assert.equal(await page.evaluate(where), "/tr/maclar#fixtures", "path and hash after growing");
     assert.deepEqual(watcher.errors, []);
   } finally {
     watcher.stop();
@@ -157,10 +195,13 @@ test("resizing across 900 px keeps the route and hash", async () => {
 
 test("no tab overflows at phone widths", async () => {
   try {
-    for (const width of [320, 360, 414, 820]) {
+    for (const width of [320, 360, 390, 414, 768, 820]) {
       await page.setViewport(width, 844);
-      for (const path of ROOTS) {
-        await openMobile(`${server.baseUrl}${path}`);
+      for (const path of [...ROOTS, "/tr/maclar#fixtures", "/tr/maclar#results"]) {
+        await freshLoad(`${server.baseUrl}${path}`);
+        await page.waitFor("Boolean(document.querySelector('.m-app .m-tabbar'))", { message:`mobile shell ${path}` });
+        await page.waitFor(SCREEN_READY, { message:`${path} content ready at ${width}px` });
+        await page.evaluate(nextFrames);
         const size = await page.evaluate("({ scroll:document.documentElement.scrollWidth, inner:innerWidth })");
         assert.ok(size.scroll <= size.inner, `${path} at ${width}px overflows: ${JSON.stringify(size)}`);
       }
@@ -202,12 +243,16 @@ test("reused pages keep one heading and one main inside the shell", async () => 
 });
 
 test("a matches view hash opens at the top", async () => {
-  await page.setViewport(390, 844);
+  // A short screen, so the fixtures page is taller than the viewport and could have been scrolled.
+  await page.setViewport(390, 360);
   try {
     await openMobile(`${server.baseUrl}/tr/maclar#fixtures`);
     await page.waitFor("Boolean(document.querySelector('.m-mx-body')) && !document.querySelector('.m-mx-body[aria-busy=true]')", { message:"fixtures loaded" });
     assert.equal(await page.evaluate("document.querySelector('.m-seg button[aria-pressed=true]').textContent"), "Fikstür");
-    assert.equal(await page.evaluate("window.scrollY"), 0);
+    await page.evaluate(nextFrames);
+    const metrics = await page.evaluate("({ scrollY, scrollHeight:document.documentElement.scrollHeight, innerHeight })");
+    assert.ok(metrics.scrollHeight > metrics.innerHeight, `the page must be able to scroll: ${JSON.stringify(metrics)}`);
+    assert.equal(metrics.scrollY, 0);
   } finally {
     await page.setViewport(1280, 900);
   }
