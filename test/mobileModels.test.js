@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isKeyboardOpen } from "../src/mobile/shell/keyboard.js";
 import { selectLastResult, selectStanding } from "../src/mobile/home/homeModel.js";
-import { topEntries } from "../src/mobile/play/leaderboardModel.js";
+import { loadWeeklyLeaders, topEntries } from "../src/mobile/play/leaderboardModel.js";
 import { COMPETITIONS, selectCompetitionView } from "../src/mobile/matches/competitionModel.js";
 
 test("keyboard is open when the visual viewport shrinks by more than 150px", () => {
@@ -198,4 +198,20 @@ test("leaderboard keeps valid top three only", () => {
   assert.deepEqual(topEntries(entries).map((entry) => entry.playerId), ["A", "C", "D"]);
   assert.deepEqual(topEntries(null), []);
   assert.equal(topEntries(entries, 2).length, 2);
+});
+
+test("weekly leaders load the top three and never throw", async () => {
+  const ok = (body) => async (url, init) => {
+    assert.equal(url, "/api/penalty?period=week");
+    assert.ok(init.signal);
+    return { ok:true, json:async () => body };
+  };
+  const entries = [{ playerId:"A", score:9 }, { playerId:"B", score:8 }, { playerId:"C", score:7 }, { playerId:"D", score:6 }];
+  const signal = new AbortController().signal;
+  assert.deepEqual((await loadWeeklyLeaders(ok({ entries }), signal)).map((e) => e.playerId), ["A", "B", "C"]);
+  assert.deepEqual(await loadWeeklyLeaders(async () => ({ ok:false, json:async () => ({ entries }) }), signal), []);
+  assert.deepEqual(await loadWeeklyLeaders(async () => { throw new TypeError("offline"); }, signal), []);
+  assert.deepEqual(await loadWeeklyLeaders(async () => ({ ok:true, json:async () => { throw new SyntaxError("bad json"); } }), signal), []);
+  assert.deepEqual(await loadWeeklyLeaders(ok({}), signal), []);
+  assert.deepEqual(await loadWeeklyLeaders(ok(null), signal), []);
 });

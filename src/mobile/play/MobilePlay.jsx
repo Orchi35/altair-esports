@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getRoutePath } from "../../app/routes.js";
 import { getMobileCopy } from "../mobileCopy.js";
-import { topEntries } from "./leaderboardModel.js";
+import { loadWeeklyLeaders } from "./leaderboardModel.js";
 
 export function MobilePlayView({ locale, copy, leaders }) {
   const play = copy.play;
@@ -53,20 +53,18 @@ export function MobilePlayView({ locale, copy, leaders }) {
 
 export function MobilePlay({ locale }) {
   const [leaders, setLeaders] = useState([]);
-  // One request for the weekly top; any failure or empty ranking leaves the block out.
+  // One request for the weekly top; no ranking means the block is left out. The timeout and unmount share one
+  // controller (AbortSignal.any / AbortSignal.timeout are missing on older Safari and Chrome).
   useEffect(() => {
     const controller = new AbortController();
-    (async () => {
-      try {
-        const response = await fetch("/api/penalty?period=week", { signal:AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) });
-        if (!response.ok) return;
-        const data = await response.json();
-        setLeaders(topEntries(data?.entries));
-      } catch {
-        // No ranking to show.
-      }
-    })();
-    return () => controller.abort();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    loadWeeklyLeaders(fetch, controller.signal).then((entries) => {
+      if (!controller.signal.aborted) setLeaders(entries);
+    });
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, []);
   return <MobilePlayView locale={locale} copy={getMobileCopy(locale)} leaders={leaders}/>;
 }
