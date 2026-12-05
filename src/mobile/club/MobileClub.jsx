@@ -1,0 +1,154 @@
+import { Suspense, useEffect } from "react";
+import { getRoutePath } from "../../app/routes.js";
+import { ClubIdentity, JerseyShowcase } from "../../app/lazyPages.js";
+import { getVerifiedHonours } from "../../content/honours/index.js";
+import { SITE_LINKS, SOCIAL_CHANNELS } from "../../config/site.js";
+import { getMessages } from "../../i18n/messages.js";
+import { trackSocialOpen } from "../../services/analytics/actions.js";
+import { LegacyPage } from "../LegacyPage.jsx";
+import { CLUB_VIEWS, getClubView } from "../mobileRoutes.js";
+import { getMobileCopy } from "../mobileCopy.js";
+
+const HONOURS_SHOWN = 3;
+const HONOURS = getVerifiedHonours();
+const CHANNEL_KEY = Object.freeze({ ig:"instagram", tw:"twitch", yt:"youtube", dc:"discord" });
+
+function ExternalLink({ href, children, copy, onClick, className }) {
+  return (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer" onClick={onClick}>
+      {children}
+      <span className="m-sr">{copy.newTab}</span>
+    </a>
+  );
+}
+
+// The story and kit views reuse the desktop sections inside the legacy scope. The fallback holds a
+// screenful, so the page does not jump when the section arrives.
+function LegacyView({ children, copy }) {
+  return (
+    <LegacyPage>
+      <Suspense fallback={<p className="m-cl-loading" role="status">{copy.loading}</p>}>{children}</Suspense>
+    </LegacyPage>
+  );
+}
+
+export function MobileClubView({ locale, copy, view, honours, onLanguageChange }) {
+  const club = copy.club;
+  const messages = getMessages(locale.toUpperCase());
+  const hashes = CLUB_VIEWS[locale] || CLUB_VIEWS.tr;
+  const year = new Date().getFullYear();
+
+  if (view === "story" || view === "kit") {
+    return (
+      <main className="m-screen m-club-view" id="main-content" tabIndex="-1">
+        <h1 className="m-sr">{view === "story" ? club.storyTitle : club.kitTitle}</h1>
+        <LegacyView copy={club}>
+          {view === "story"
+            ? <ClubIdentity copy={messages} locale={locale}/>
+            : <JerseyShowcase copy={messages}/>}
+        </LegacyView>
+      </main>
+    );
+  }
+
+  const topHonours = honours.slice(0, HONOURS_SHOWN);
+  return (
+    <main className="m-screen m-club" id="main-content" tabIndex="-1">
+      <h1 className="m-sr">{copy.tabs.club}</h1>
+
+      <section className="m-cl-block" aria-labelledby="m-cl-story">
+        <h2 className="m-cl-h" id="m-cl-story">{club.storyTitle}</h2>
+        <p className="m-cl-text">{club.storyText}</p>
+        <a className="m-link" href={hashes.story}>{club.storyLink}</a>
+      </section>
+
+      {topHonours.length > 0 && (
+        <section className="m-cl-block" aria-labelledby="m-cl-honours">
+          <h2 className="m-cl-h" id="m-cl-honours">{club.honoursTitle}</h2>
+          <ul className="m-cl-honours">
+            {topHonours.map((honour) => (
+              <li className="m-cl-honour" key={honour.id}>
+                <span className="m-cl-mark">{honour.mark}</span>
+                <span className="m-cl-comp">{(honour.locales[locale] || honour.locales.tr).competition}</span>
+              </li>
+            ))}
+          </ul>
+          <a className="m-link" href={getRoutePath("honours", locale)}>{club.allHonours}</a>
+        </section>
+      )}
+
+      <section className="m-cl-block m-cl-kit" aria-labelledby="m-cl-kit">
+        <figure className="m-cl-figure">
+          <img
+            src="/jersey/altair-jersey-front-480.webp"
+            alt={club.kitAlt}
+            width="1122"
+            height="1402"
+            decoding="async"
+          />
+        </figure>
+        <div className="m-cl-kit-copy">
+          <h2 className="m-cl-h" id="m-cl-kit">{club.kitTitle}</h2>
+          <p className="m-cl-text">{club.kitColours}</p>
+          <a className="m-link" href={hashes.kit}>{club.kitLink}</a>
+        </div>
+      </section>
+
+      <section className="m-cl-block" aria-labelledby="m-cl-brands">
+        <h2 className="m-cl-h" id="m-cl-brands">{club.brandsTitle}</h2>
+        <a className="m-link" href={getRoutePath("partnerships", locale)}>{club.brandsLink}</a>
+      </section>
+
+      <section className="m-cl-block m-cl-follow" id={hashes.follow.slice(1)} aria-labelledby="m-cl-follow">
+        <h2 className="m-cl-h" id="m-cl-follow">{club.followTitle}</h2>
+        <ul className="m-cl-channels">
+          {SOCIAL_CHANNELS.map((channel) => (
+            <li key={channel.cls}>
+              <ExternalLink className="m-link m-cl-channel" href={channel.url} copy={club} onClick={() => trackSocialOpen(CHANNEL_KEY[channel.cls], locale)}>
+                {channel.platform}
+              </ExternalLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="m-cl-block" aria-labelledby="m-cl-language">
+        <h2 className="m-cl-h" id="m-cl-language">{club.languageTitle}</h2>
+        <div className="m-seg m-cl-lang" role="group" aria-labelledby="m-cl-language">
+          {["tr", "en"].map((code) => (
+            <button
+              type="button"
+              key={code}
+              lang={code}
+              aria-label={club.languages[code]}
+              aria-pressed={locale === code}
+              onClick={() => onLanguageChange(code)}
+            >
+              {code.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="m-cl-block m-cl-legal" aria-labelledby="m-cl-legal">
+        <h2 className="m-sr" id="m-cl-legal">{club.legalTitle}</h2>
+        <ul className="m-cl-legal-links">
+          <li><ExternalLink className="m-link" href={SITE_LINKS.privacy} copy={club}>{club.privacy}</ExternalLink></li>
+          <li><ExternalLink className="m-link" href={SITE_LINKS.terms} copy={club}>{club.terms}</ExternalLink></li>
+        </ul>
+        <p className="m-cl-copy">© {year} <span translate="no">ALTAIR eSports</span>. {club.rights}</p>
+      </section>
+    </main>
+  );
+}
+
+// The follow hash is an anchor on the root: nothing scrolls on a pushState, so bring the block into view.
+export function MobileClub({ locale, hash, onLanguageChange }) {
+  const view = getClubView(hash);
+  useEffect(() => {
+    if (view !== "follow") return;
+    const target = document.getElementById(CLUB_VIEWS[locale].follow.slice(1));
+    target?.scrollIntoView({ block:"start", behavior:"instant" });
+  }, [locale, view]);
+  return <MobileClubView locale={locale} copy={getMobileCopy(locale)} view={view} honours={HONOURS} onLanguageChange={onLanguageChange}/>;
+}

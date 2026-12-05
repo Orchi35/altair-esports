@@ -105,6 +105,35 @@ function playCopy(tr) {
   });
 }
 
+// Club gathers the home page identity, jersey and partnership wording plus the footer legal lines, so the
+// phone says what the desktop sections and footer say.
+function clubCopy(langCode, tr) {
+  const { identity, jersey, sponsors, footer, nav, pages } = getMessages(langCode);
+  return Object.freeze({
+    storyTitle:identity.title.join(" "),
+    // The identity subtitle and the first sentence of the club story: two sentences for the root.
+    storyText:`${identity.sub} ${identity.storyText.split(/(?<=[.!?])\s/)[0]}`,
+    storyLink:tr ? "Hikâyemiz →" : "Our story →",
+    honoursTitle:pages.common.honours,
+    allHonours:tr ? "Tüm başarılar →" : "All honours →",
+    kitTitle:jersey.title.join(" "),
+    kitColours:`${jersey.details[0].label}: ${jersey.details[0].value}`,
+    kitAlt:jersey.frontAlt,
+    kitLink:tr ? "Formayı gör →" : "See the kit →",
+    brandsTitle:sponsors.eyebrow,
+    brandsLink:tr ? "Markalar için →" : "For brands →",
+    followTitle:tr ? "Takip et" : "Follow",
+    languageTitle:nav.langHead,
+    languages:Object.freeze({ tr:"Türkçe", en:"English" }),
+    legalTitle:tr ? "Yasal" : "Legal",
+    privacy:footer.privacy,
+    terms:footer.terms,
+    rights:tr ? "Tüm hakları saklıdır." : "All rights reserved.",
+    newTab:tr ? " (yeni sekmede açılır)" : " (opens in a new tab)",
+    loading:pages.common.loading,
+  });
+}
+
 const COPY = Object.freeze({
   tr:Object.freeze({
     skip:"İçeriğe geç",
@@ -141,6 +170,7 @@ const COPY = Object.freeze({
     }),
     squad:squadCopy(true),
     play:playCopy(true),
+    club:clubCopy("TR", true),
   }),
   en:Object.freeze({
     skip:"Skip to content",
@@ -177,6 +207,7 @@ const COPY = Object.freeze({
     }),
     squad:squadCopy(false),
     play:playCopy(false),
+    club:clubCopy("EN", false),
   }),
 });
 

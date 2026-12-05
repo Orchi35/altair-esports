@@ -845,3 +845,57 @@ a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
 .m-pl-rank{ flex:none; width:1.5rem; color:var(--a-muted); font-size:.95rem; font-weight:700; font-variant-numeric:tabular-nums; }
 .m-pl-player{ flex:1 1 auto; min-width:0; color:var(--a-text); font-size:1rem; font-weight:700; overflow-wrap:anywhere; }
 .m-pl-score{ flex:none; color:var(--a-star); font-size:1.25rem; font-weight:800; font-variant-numeric:tabular-nums; }
+
+/* Club: short editorial blocks, each one heading, a line or two and one link, separated by hairlines. */
+.m-club{ padding-top:8px; }
+.m-cl-block{
+  padding:22px 0;
+  border-bottom:1px solid var(--a-rule);
+  scroll-margin-top:calc(var(--m-topbar-h) + 8px);
+}
+.m-cl-block:last-child{ border-bottom:0; }
+.m-cl-h{
+  margin:0 0 8px;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:1.25rem;
+  font-weight:700;
+  line-height:1.25;
+}
+.m-cl-text{ margin:0 0 4px; color:var(--a-muted); font-size:.95rem; line-height:1.5; }
+.m-cl-honours{ margin:0 0 4px; padding:0; list-style:none; }
+.m-cl-honour{ display:flex; align-items:baseline; gap:14px; min-height:44px; padding:8px 0; }
+.m-cl-mark{
+  flex:none;
+  min-width:3.2rem;
+  color:var(--a-star);
+  font-size:1.35rem;
+  font-weight:800;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.m-cl-comp{ min-width:0; color:var(--a-text); font-size:1rem; font-weight:600; overflow-wrap:anywhere; }
+.m-cl-kit{ display:flex; align-items:center; gap:20px; }
+.m-cl-figure{ flex:none; width:36%; max-width:140px; margin:0; }
+.m-cl-figure img{ display:block; width:100%; height:auto; aspect-ratio:1122 / 1402; }
+.m-cl-kit-copy{ flex:1 1 auto; min-width:0; }
+.m-cl-channels{ display:flex; flex-wrap:wrap; gap:0 16px; margin:0; padding:0; list-style:none; }
+.m-cl-channel{ min-width:44px; }
+.m-cl-lang{ margin:0; border-bottom:0; }
+.m-cl-lang > button{ min-width:44px; }
+.m-cl-legal-links{ display:flex; gap:22px; margin:0 0 4px; padding:0; list-style:none; }
+.m-cl-copy{ margin:0; color:var(--a-muted); font-size:.85rem; line-height:1.5; }
+.m-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+.m-cl-loading{ min-height:70vh; margin:0; color:var(--a-muted); }
+
+/* Reused desktop sections inside the shell. The screen already pads the page, so the desktop container adds no
+   second inset; the ground overlays and section divider belong to the desktop page, not to a phone screen. */
+.m-app .m-legacy{ overflow-x:clip; min-height:70vh; }
+.m-app .m-legacy::before,
+.m-app .m-legacy::after,
+.m-app .m-legacy .section::after,
+.m-app .m-legacy #identity.section::after,
+.m-app .m-legacy #jersey.section::after{ display:none; }
+.m-app .m-legacy .container{ width:100%; padding-inline:0; }
+.m-app .m-legacy #identity.section,
+.m-app .m-legacy #jersey.section{ border:0; }

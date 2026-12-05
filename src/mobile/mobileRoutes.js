@@ -58,8 +58,14 @@ export function getMatchesViewFromHash(hash) {
   return MATCH_VIEWS.includes(tab) ? tab : null;
 }
 
-// On the matches route a view hash chooses a view; it is not an anchor, so arriving with one starts at
-// the top or at the tab's remembered position.
+// A view hash chooses a screen; it is not an anchor, so arriving with one starts at the top or at the tab's
+// remembered position. On matches that is a competition view; on club the story and kit views. The club
+// follow hash stays an anchor that scrolls to its block.
 export function isMobileViewHash(route) {
-  return route?.name === "matches" && getMatchesViewFromHash(route.hash) !== null;
+  if (route?.name === "matches") return getMatchesViewFromHash(route.hash) !== null;
+  if (route?.name === "club") {
+    const view = getClubView(route.hash);
+    return view === "story" || view === "kit";
+  }
+  return false;
 }

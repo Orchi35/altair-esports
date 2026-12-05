@@ -17,6 +17,8 @@ let MobileHomeView;
 let MobileMatchesView;
 let MobileSquadView;
 let MobilePlayView;
+let MobileClubView;
+let getVerifiedHonours;
 
 before(async () => {
   try {
@@ -36,6 +38,8 @@ before(async () => {
     ({ MobileMatchesView } = await vite.ssrLoadModule("/src/mobile/matches/MobileMatches.jsx"));
     ({ MobileSquadView } = await vite.ssrLoadModule("/src/mobile/squad/MobileSquad.jsx"));
     ({ MobilePlayView } = await vite.ssrLoadModule("/src/mobile/play/MobilePlay.jsx"));
+    ({ MobileClubView } = await vite.ssrLoadModule("/src/mobile/club/MobileClub.jsx"));
+    ({ getVerifiedHonours } = await vite.ssrLoadModule("/src/content/honours/index.js"));
   } catch (error) {
     console.error("Mobile component test loader failed", error);
     await vite?.close();
@@ -301,4 +305,52 @@ test("play lists the weekly leaders with rank, name and score", () => {
   assert.match(markup, /ORC-HI/);
   assert.match(markup, />1200</);
   assert.match(markup, /href="\/en\/penalty"/);
+});
+
+function renderClub({ locale = "tr", view = null, honours = getVerifiedHonours(), onLanguageChange = () => {} } = {}) {
+  return renderToStaticMarkup(React.createElement(MobileClubView, { locale, copy:getMobileCopy(locale), view, honours, onLanguageChange }));
+}
+
+test("club root lists story, honours, kit, brands, follow, language, legal in order", () => {
+  const markup = renderClub();
+  const order = ["story", "honours", "kit", "brands", "follow", "language", "legal"]
+    .map((name) => markup.indexOf(`id="m-cl-${name}"`));
+  order.forEach((index, i) => assert.ok(index >= 0, `heading ${i} present`));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), "headings are in order");
+  for (const needle of ["10×", "/tr/basarilar", "/tr/partnerlik", "/privacy.html", "https://discord.gg/UdpZVu8FK", "/terms.html"]) {
+    assert.ok(markup.includes(needle), needle);
+  }
+  assert.match(markup, /href="#hikaye"/);
+  assert.match(markup, /href="#forma"/);
+  assert.match(markup, /<section[^>]*id="takip"/, "follow block is the #takip anchor");
+  assert.equal((markup.match(/<h1[ >]/g) || []).length, 1);
+  assert.match(markup, /src="\/jersey\/altair-jersey-front-480\.webp"/);
+  assert.equal((markup.match(/aria-pressed="true"/g) || []).length, 1);
+  assert.match(markup, /<button[^>]*aria-pressed="true"[^>]*>TR<\/button>/);
+  assert.equal((markup.match(/rel="noopener noreferrer"/g) || []).length, 6, "four channels and two legal links open outside");
+});
+
+test("club root links the english views and anchor in english", () => {
+  const markup = renderClub({ locale:"en" });
+  assert.match(markup, /href="#story"/);
+  assert.match(markup, /href="#kit"/);
+  assert.match(markup, /<section[^>]*id="follow"/);
+  assert.match(markup, /href="\/en\/honours"/);
+  assert.match(markup, /href="\/en\/partnerships"/);
+  assert.match(markup, /<button[^>]*aria-pressed="true"[^>]*>EN<\/button>/);
+});
+
+test("club root never shows unverified honours", () => {
+  const markup = renderClub({ honours:[] });
+  assert.doesNotMatch(markup, /m-cl-honours/);
+  assert.doesNotMatch(markup, /10×/);
+  assert.doesNotMatch(markup, /Tüm başarılar/);
+  assert.doesNotMatch(markup, /\/tr\/basarilar/);
+});
+
+test("club shows only the first three honours", () => {
+  const many = [1, 2, 3, 4].map((n) => ({ id:`h${n}`, mark:`${n}×`, locales:{ tr:{ competition:`Kupa ${n}` }, en:{ competition:`Cup ${n}` } } }));
+  const markup = renderClub({ honours:many });
+  assert.match(markup, /Kupa 3/);
+  assert.doesNotMatch(markup, /Kupa 4/);
 });

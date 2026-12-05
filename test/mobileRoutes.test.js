@@ -72,7 +72,6 @@ test("matches view hashes pick a view instead of jumping to an anchor", () => {
   for (const hash of ["", "#playoffs", "#main-content"]) assert.equal(isMobileViewHash(matches(hash)), false, hash || "no hash");
   assert.equal(isMobileViewHash({ ...resolveRoute("/en/matches"), hash:"#results" }), true);
   assert.equal(isMobileViewHash({ ...resolveRoute("/tr"), hash:"#standings" }), false, "only on the matches route");
-  assert.equal(isMobileViewHash({ ...resolveRoute("/tr/kulup"), hash:"#forma" }), false);
 });
 
 test("the matches screen and the scroll rule read view hashes the same way", () => {
@@ -86,4 +85,13 @@ test("the matches screen and the scroll rule read view hashes the same way", () 
     const route = { ...resolveRoute("/tr/maclar"), hash };
     assert.equal(isMobileViewHash(route), getMatchesViewFromHash(hash) !== null, hash || "no hash");
   }
+});
+
+test("club story and kit hashes are views; follow stays an anchor", () => {
+  const club = (path, hash) => ({ ...resolveRoute(path), hash });
+  for (const hash of ["#hikaye", "#forma", "#HIKAYE"]) assert.equal(isMobileViewHash(club("/tr/kulup", hash)), true, hash);
+  for (const hash of ["#story", "#kit"]) assert.equal(isMobileViewHash(club("/en/club", hash)), true, hash);
+  for (const hash of ["", "#takip", "#main-content"]) assert.equal(isMobileViewHash(club("/tr/kulup", hash)), false, hash || "no hash");
+  assert.equal(isMobileViewHash(club("/en/club", "#follow")), false);
+  assert.equal(isMobileViewHash(club("/tr/maclar", "#forma")), false, "club views only on the club route");
 });

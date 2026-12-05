@@ -7,6 +7,7 @@ import "../design/atlas.css";
 import "./mobile-app.css";
 import { getMobileBackHref, getMobileLegacyRedirect, getMobileTab, isMobileViewHash } from "./mobileRoutes.js";
 import { getMobileCopy } from "./mobileCopy.js";
+import { MobileClub } from "./club/MobileClub.jsx";
 import { MobileHome } from "./home/MobileHome.jsx";
 import { MobileMatches } from "./matches/MobileMatches.jsx";
 import { MobilePlay } from "./play/MobilePlay.jsx";
@@ -17,7 +18,7 @@ import { isKeyboardOpen } from "./shell/keyboard.js";
 
 const TAB_ROOTS = new Set(["home", "matches", "squad", "play", "club"]);
 
-// Tasks 6-8 replace these placeholders with the real tab screens; Task 9 wires the reused pages.
+// Task 9 wires the reused pages in place of this placeholder.
 function ScreenPlaceholder({ title }) {
   return (
     <main className="m-screen" id="main-content" tabIndex="-1">
@@ -27,12 +28,15 @@ function ScreenPlaceholder({ title }) {
 }
 
 export default function MobileApp() {
-  const { route, navigate } = useLocaleRoute();
+  const { route, navigate, switchLocale } = useLocaleRoute();
   const { data:matchCenter } = useMatchCenterData();
   const locale = route.locale;
   const copy = getMobileCopy(locale);
   const tab = getMobileTab(route.name);
-  const isTabRoot = TAB_ROOTS.has(route.name);
+  const viewHash = isMobileViewHash(route);
+  // The club story and kit views are full screens of their own: they open at the top and do not overwrite the
+  // position remembered for the club root.
+  const isTabRoot = TAB_ROOTS.has(route.name) && !(route.name === "club" && viewHash);
   const backHref = getMobileBackHref(route);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const scrollByTab = useRef(new Map());
@@ -61,12 +65,11 @@ export default function MobileApp() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const viewHash = isMobileViewHash(route);
   useLayoutEffect(() => {
     scrollContext.current = { tab, isTabRoot };
     if (previousRouteKey.current === route.key) return;
     previousRouteKey.current = route.key;
-    // A hash is an anchor and keeps its own position, except the matches view hashes, which only pick a view.
+    // A hash is an anchor and keeps its own position, except the matches and club view hashes, which only pick a view.
     if (route.hash && !viewHash) return;
     const top = isTabRoot ? scrollByTab.current.get(tab) ?? 0 : 0;
     // "instant", not "auto": global.css sets html{scroll-behavior:smooth}, which "auto" would follow, and a
@@ -99,7 +102,8 @@ export default function MobileApp() {
         : route.name === "matches" ? <MobileMatches locale={locale} hash={route.hash} matchCenter={matchCenter}/>
           : route.name === "squad" ? <MobileSquad locale={locale}/>
             : route.name === "play" ? <MobilePlay locale={locale}/>
-              : <ScreenPlaceholder title={title}/>}
+              : route.name === "club" ? <MobileClub locale={locale} hash={route.hash} onLanguageChange={switchLocale}/>
+                : <ScreenPlaceholder title={title}/>}
       <MobileTabBar active={tab} locale={locale} copy={copy} onSelect={handleTabSelect}/>
     </div>
   );
