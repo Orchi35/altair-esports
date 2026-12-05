@@ -259,3 +259,19 @@ test("squad opens external Nex profiles in a new tab", () => {
   assert.match(nex, /target="_blank"/);
   assert.match(nex, /yeni sekmede açılır/);
 });
+
+test("squad shows a player without a profile as plain text, not a dead link", () => {
+  const players = [
+    { id:"n1", name:"Linkli", position:"GK", apps:3, sourceUrl:"https://nexleagues.com/p/1" },
+    { id:"n2", name:"Linksiz", position:"GK", apps:2 },
+  ];
+  const markup = renderSquad({ league:"nex", feed:{ data:{ players }, loading:false, error:false, refetch:() => {} } });
+  assert.match(markup, /rel="noopener noreferrer"/);
+  const plain = markup.match(/<div class="m-sq-row m-sq-row--static">[\s\S]*?<\/div>/);
+  assert.ok(plain, "static row");
+  assert.match(plain[0], /Linksiz/);
+  assert.doesNotMatch(plain[0], /<a/);
+  assert.equal((markup.match(/<a\b[^>]*class="m-sq-row"/g) || []).length, 1);
+  const vpg = renderSquad();
+  assert.doesNotMatch(vpg, /target=/);
+});

@@ -39,15 +39,9 @@ function PlayerRow({ player, league, locale, copy, bests }) {
   // getStandoutStat falls back to 0 apps; a number the feed never gave is left blank, not shown as 0.
   const shown = Number.isFinite(player[stat]) ? value : null;
   const position = getPositionName(player.position, locale) || copy.noPosition;
-  return (
-    <li className="m-sq-item">
-      <a
-        className="m-sq-row"
-        href={href}
-        target={external ? "_blank" : undefined}
-        rel={external ? "noopener noreferrer" : undefined}
-      >
-        <Portrait player={player} league={league}/>
+  const content = (
+    <>
+      <Portrait player={player} league={league}/>
         <span className="m-sq-who">
           <span className="m-sq-name" translate="no">{player.name}</span>
           <span className="m-sq-pos">{position}</span>
@@ -59,6 +53,19 @@ function PlayerRow({ player, league, locale, copy, bests }) {
           </span>
         )}
         {external && <span className="m-sr">{copy.newTab}</span>}
+    </>
+  );
+  // A player with no profile to open is shown, but is not a link.
+  if (!href) return <li className="m-sq-item"><div className="m-sq-row m-sq-row--static">{content}</div></li>;
+  return (
+    <li className="m-sq-item">
+      <a
+        className="m-sq-row"
+        href={href}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
+      >
+        {content}
       </a>
     </li>
   );
