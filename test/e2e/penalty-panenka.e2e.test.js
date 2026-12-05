@@ -33,13 +33,6 @@ test('Panenka selector narrows timing, consumes two attempts and resets on resta
   for(let i=0;i<2;i++){
    await page.click('[data-shot-option="panenka"]');
    assert.equal(await page.evaluate("parseFloat(document.querySelector('.pen-sweet').style.width)"),width/2);
-   if(i===0){
-    await page.setViewport(390,844);
-    await page.evaluate("document.querySelector('.pen-shot-picker').scrollIntoView({block:'center',behavior:'instant'})");
-    assert.equal(await page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'),true);
-    const screenshot=await page.cdp.send('Page.captureScreenshot',{format:'png'});
-    await writeFile('output/penalty-panenka-mobile.png',Buffer.from(screenshot.data,'base64'));
-   }
    await page.waitFor("document.querySelector('.pen-power strong').textContent!=='0%'");
    await page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
    await page.clickTrusted('.pen-controls button');
@@ -59,5 +52,15 @@ test('Panenka selector narrows timing, consumes two attempts and resets on resta
   await page.click('.pen-restart');await page.waitFor(ready);
   assert.equal(await page.evaluate("document.querySelector('[data-shot-option=panenka]').disabled"),false);
   assert.equal(await page.evaluate("document.querySelector('[data-shot-option=panenka] small').textContent"),'Kalan hak 2/2');
+  // Crossing 900 px swaps in the mobile shell, which mounts a fresh game, so the phone check takes the field in it.
+  await page.setViewport(390,844);
+  await page.waitFor("Boolean(document.querySelector('.m-app .pen-start-actions button'))");
+  await page.click('.pen-start-actions button');await page.waitFor(ready);
+  await page.click('[data-shot-option="panenka"]');
+  assert.equal(await page.evaluate("parseFloat(document.querySelector('.pen-sweet').style.width)"),width/2);
+  await page.evaluate("document.querySelector('.pen-shot-picker').scrollIntoView({block:'center',behavior:'instant'})");
+  assert.equal(await page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'),true);
+  const screenshot=await page.cdp.send('Page.captureScreenshot',{format:'png'});
+  await writeFile('output/penalty-panenka-mobile.png',Buffer.from(screenshot.data,'base64'));
  }finally{await browser?.close();await server.close();}
 });

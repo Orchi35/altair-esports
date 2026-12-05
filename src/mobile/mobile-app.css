@@ -901,3 +901,46 @@ a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
 .m-app .m-legacy .container{ width:100%; padding-inline:0; }
 .m-app .m-legacy #identity.section,
 .m-app .m-legacy #jersey.section{ border:0; }
+
+/* The legacy styles stick bars and stop anchors under the desktop navigation through --a-nav-h; inside the shell
+   that edge is the top bar. */
+.m-app .m-legacy{ --a-nav-h:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px)); }
+.m-app .m-legacy-loading{ min-height:70vh; margin:0; color:var(--a-muted); font-family:var(--a-font); }
+/* Reused desktop pages under the back bar. Their top padding cleared the fixed desktop navigation, and their
+   bottom padding cleared the footer; the screen's own padding replaces both. The back bar already says where the
+   page sits, so the breadcrumb trail is not repeated. */
+.m-app .m-legacy .content-page,
+.m-app .m-legacy .shell-not-found{ padding-top:0; padding-bottom:0; }
+.m-app .m-legacy .shell-not-found-inner{ padding-inline:0; }
+.m-app .m-legacy .content-breadcrumbs{ display:none; }
+.m-app .m-legacy .pen-page{ padding:0; }
+/* Taking the field scrolls the play area to the top, where it stops under the top bar rather than the desktop nav.
+   From there the pitch and the whole dashboard under it must clear the tab bar. The game measures its dashboard
+   into --pen-dashboard-height; the pitch takes the height that is left, as the desktop layout does with its own
+   nav, and letterboxes on the same ground. Below 180px the pitch is too small to aim at, so it stops shrinking.
+   The pixel spare covers a scroll that snaps to a whole pixel while the play area starts on a fraction. */
+.m-app .m-legacy .pen-play-area{
+  --pen-pitch-cap:max(180px, calc(100svh - var(--a-nav-h) - var(--m-tabbar-h) - var(--pen-dashboard-height, 520px) - 1px));
+  scroll-margin-top:var(--a-nav-h);
+}
+.m-app .m-legacy .pen-play-area .pen-stadium{
+  max-height:var(--pen-pitch-cap);
+  max-width:calc(var(--pen-pitch-cap) * 1.5384615385);
+  margin-inline:auto;
+}
+/* The Panenka help runs a line longer than the normal one; the room for it is kept, so picking a shot does not
+   resize the pitch under the player's finger. */
+.m-app .m-legacy #pen-panenka-help{ min-height:3lh; }
+.m-app .m-legacy .pen-play-area .pen-field{ background:radial-gradient(ellipse at center, #173444, #07131f 78%); }
+/* Builder: on phones its dock is fixed to the bottom edge, which is the tab bar's place, so it sits on the tab bar
+   instead (the tab bar already pads for the safe area). With the keyboard open the tab bar is gone and the dock
+   takes the edge back. On wider shell widths the dock is sticky and stops under the top bar. */
+@media (max-width:760px){
+  .m-app .m-legacy .builder-page .builder-ap-bar{ bottom:var(--m-tabbar-h); padding-bottom:12px; }
+  .m-app .m-legacy .builder-page .builder-status:not(:empty){ bottom:calc(190px + var(--m-tabbar-h)); }
+  .m-app--keyboard .m-legacy .builder-page .builder-ap-bar{ bottom:0; padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .m-app--keyboard .m-legacy .builder-page .builder-status:not(:empty){ bottom:190px; }
+}
+@media (min-width:761px){
+  .m-app .m-legacy .builder-page .builder-ap-bar{ top:calc(var(--a-nav-h) + 8px); }
+}
