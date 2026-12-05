@@ -77,7 +77,7 @@ export default function MobileApp() {
   const handleTabSelect = useCallback((selected, event) => {
     if (selected === tab && isTabRoot) {
       event.preventDefault();
-      window.scrollTo({ top:0, behavior:"smooth" });
+      window.scrollTo({ top:0, behavior:"auto" });
     }
   }, [isTabRoot, tab]);
 

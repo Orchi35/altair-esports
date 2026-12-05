@@ -19,7 +19,7 @@
   gap:12px;
   height:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px));
   padding:env(safe-area-inset-top, 0px) 16px 0;
-  background:rgba(5,12,27,.78);
+  background:color-mix(in srgb, var(--a-night) 78%, transparent);
   -webkit-backdrop-filter:blur(14px);
   backdrop-filter:blur(14px);
   border-bottom:1px solid var(--a-rule);
@@ -68,7 +68,7 @@
   grid-template-columns:repeat(5, 1fr);
   height:var(--m-tabbar-h);
   padding-bottom:env(safe-area-inset-bottom, 0px);
-  background:rgba(5,12,27,.82);
+  background:color-mix(in srgb, var(--a-night) 82%, transparent);
   -webkit-backdrop-filter:blur(18px);
   backdrop-filter:blur(18px);
   border-top:1px solid var(--a-rule);
