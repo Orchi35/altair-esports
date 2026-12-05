@@ -69,7 +69,11 @@ The desktop site is not part of this work. Wide-screen layout is a separate, lat
 
 **Home** (`/tr`, `/en`)
 
-1. **Intro:** logo mark, the motto "BİRLİKTE oynarız, BİRLİKTE kazanırız.", a one-line club description, and "Bizi tanı →" linking to Club.
+1. **Intro:** logo mark, the motto "BİRLİKTE oynarız, BİRLİKTE kazanırız.", a one-line club description, then two actions side by side:
+   - "Bize katıl": Discord, opens in a new tab. Outline style, so "Twitch'te izle" below stays the only filled button.
+   - "Bizi tanı →": links to Club.
+
+   The user decided the join action belongs on Home, because prospective players are one of the two audiences.
 2. **Next match:** competition, both teams, kick-off in Turkey time, the countdown (days / hours / minutes) and one primary action, "Twitch'te izle".
 3. **Last match:** one row with the opponent and the result word.
 4. **League position:** one row, e.g. "7 · ALTAIR eSports · 66 p", with "Tüm tablo →" opening Matches → Standings.
