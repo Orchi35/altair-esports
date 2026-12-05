@@ -107,9 +107,13 @@ test("message files stay structurally aligned and never expose a missing key", (
 });
 
 test("content-page hash targets are scrolled after lazy route content mounts", () => {
+  const hook = fs.readFileSync(new URL("../src/app/useHashAnchorScroll.js", import.meta.url), "utf8");
   const app = fs.readFileSync(new URL("../src/app/DesktopApp.jsx", import.meta.url), "utf8");
-  assert.match(app, /decodeURIComponent\(route\.hash\.slice\(1\)\)/);
-  assert.match(app, /getElementById\(targetId\)\?\.scrollIntoView/);
+  const mobile = fs.readFileSync(new URL("../src/mobile/MobileApp.jsx", import.meta.url), "utf8");
+  assert.match(hook, /decodeURIComponent\(route\.hash\.slice\(1\)\)/);
+  assert.match(hook, /getElementById\(targetId\)\?\.scrollIntoView/);
+  assert.match(app, /useHashAnchorScroll\(route, \{ enabled:!showNotFound && !isHomepage \}\)/);
+  assert.match(mobile, /useHashAnchorScroll\(route, \{ enabled:/);
 });
 
 test("deep links are emitted as filesystem prerender routes", () => {

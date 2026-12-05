@@ -27,8 +27,10 @@ import "../design/sections/club.css";
 import "../design/sections/community.css";
 import "../design/brand-glow.css";
 import { AppShell } from "./AppShell.jsx";
+import { RoutePage } from "./RoutePage.jsx";
 import { getRouteScrollTarget } from "./routes.js";
 import { OBSERVED_SECTION_IDS } from "./sectionRegistry.js";
+import { useHashAnchorScroll } from "./useHashAnchorScroll.js";
 import {
   JerseyShowcase,
   Squad,
@@ -36,14 +38,6 @@ import {
   Honours,
   PartnershipSection,
   SocialHub,
-  MatchesPage,
-  PenaltyPage,
-  BuilderPage,
-  MatchDetailPage,
-  SquadPage,
-  PlayerDetailPage,
-  HonoursPage,
-  PartnershipsPage,
 } from "./lazyPages.js";
 
 function PageLoading({ copy }) {
@@ -136,28 +130,7 @@ export default function DesktopApp() {
     window.scrollTo({ top:0, behavior:"auto" });
   }, [route.key, route.hash]);
 
-  useEffect(() => {
-    if (showNotFound || isHomepage || !route.hash) return undefined;
-    const targetId = decodeURIComponent(route.hash.slice(1));
-    const scrollToTarget = () => document.getElementById(targetId)?.scrollIntoView({ block:"start" });
-    const frame = window.requestAnimationFrame(scrollToTarget);
-    const settleTimer = window.setTimeout(scrollToTarget, 180);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(settleTimer);
-    };
-  }, [isHomepage, route.hash, route.key, showNotFound]);
-
-  let page = null;
-  const pageProps = { copy, lang:activeLang, locale:route.locale };
-  if (route.name === "penalty" || route.name === "play") page = <PenaltyPage {...pageProps}/>;
-  if (route.name === "builder") page = <BuilderPage {...pageProps} key={`${route.pathname}${route.hash}`} shareId={route.shareId ?? (route.hash.startsWith('#b=') ? route.hash.slice(3) : null)}/>;
-  if (route.name === "matches") page = <MatchesPage {...pageProps} matchCenter={matchCenter} refetch={refetchMatchCenter} retryWaitSeconds={retryWaitSeconds} isRetryCoolingDown={isRetryCoolingDown}/>;
-  if (route.name === "match-detail") page = <MatchDetailPage {...pageProps} slug={route.slug} matchCenter={matchCenter} refetch={refetchMatchCenter}/>;
-  if (route.name === "squad") page = <SquadPage {...pageProps}/>;
-  if (route.name === "player-detail") page = <PlayerDetailPage {...pageProps} slug={route.slug}/>;
-  if (route.name === "honours") page = <HonoursPage {...pageProps}/>;
-  if (route.name === "partnerships") page = <PartnershipsPage {...pageProps}/>;
+  useHashAnchorScroll(route, { enabled:!showNotFound && !isHomepage });
 
   return (
     <AppShell
@@ -188,7 +161,7 @@ export default function DesktopApp() {
         </>
       ) : (
         <Suspense fallback={<PageLoading copy={copy}/>}>
-          {page || <NotFoundPage copy={copy} locale={route.locale}/>}
+          <RoutePage route={route} copy={copy} matchCenter={matchCenter} refetch={refetchMatchCenter} retryWaitSeconds={retryWaitSeconds} isRetryCoolingDown={isRetryCoolingDown}/>
         </Suspense>
       )}
     </AppShell>

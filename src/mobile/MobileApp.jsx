@@ -1,13 +1,6 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  BuilderPage,
-  HonoursPage,
-  MatchDetailPage,
-  PartnershipsPage,
-  PenaltyPage,
-  PlayerDetailPage,
-} from "../app/lazyPages.js";
-import { NotFoundPage } from "../features/not-found/NotFoundPage.jsx";
+import { RoutePage } from "../app/RoutePage.jsx";
+import { useHashAnchorScroll } from "../app/useHashAnchorScroll.js";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.js";
 import { useLocaleRoute } from "../hooks/useLocaleRoute.js";
 import { useMatchCenterData } from "../hooks/useMatchCenterData.js";
@@ -29,24 +22,16 @@ import { isKeyboardOpen } from "./shell/keyboard.js";
 
 const TAB_ROOTS = new Set(["home", "matches", "squad", "play", "club"]);
 
-// Every route that is not a tab root reuses its desktop page, with the props DesktopApp gives it. None of these
-// pages renders its own <main>, so the screen supplies it; each page brings its own h1. The site--<lang> class
-// carries the letter-spacing the legacy styles read for that language.
+// Every route that is not a tab root opens its desktop page through the shared RoutePage, so it gets the same props
+// as on the desktop site. None of these pages renders its own <main>, so the screen supplies it; each page brings its
+// own h1. The site--<lang> class carries the letter-spacing the legacy styles read for that language.
 function ReusedPage({ route, matchCenter, refetch }) {
   const messages = getMessages(route.langCode);
-  const pageProps = { copy:messages, lang:route.langCode, locale:route.locale };
-  let page = null;
-  if (route.name === "penalty") page = <PenaltyPage {...pageProps}/>;
-  if (route.name === "builder") page = <BuilderPage {...pageProps} key={`${route.pathname}${route.hash}`} shareId={route.shareId ?? (route.hash.startsWith("#b=") ? route.hash.slice(3) : null)}/>;
-  if (route.name === "match-detail") page = <MatchDetailPage {...pageProps} slug={route.slug} matchCenter={matchCenter} refetch={refetch}/>;
-  if (route.name === "player-detail") page = <PlayerDetailPage {...pageProps} slug={route.slug}/>;
-  if (route.name === "honours") page = <HonoursPage {...pageProps}/>;
-  if (route.name === "partnerships") page = <PartnershipsPage {...pageProps}/>;
   return (
     <main className={`m-screen m-screen--legacy site--${route.locale}`} id="main-content" tabIndex="-1">
       <LegacyPage>
         <Suspense fallback={<p className="m-legacy-loading" role="status">{messages.pages.common.loading}</p>}>
-          {route.isNotFound || !page ? <NotFoundPage copy={messages} locale={route.locale}/> : page}
+          <RoutePage route={route} copy={messages} matchCenter={matchCenter} refetch={refetch}/>
         </Suspense>
       </LegacyPage>
     </main>
@@ -111,23 +96,8 @@ export default function MobileApp() {
     return () => viewport.removeEventListener("resize", onResize);
   }, []);
 
-  // A reused page that opens on a hash scrolls to its anchor once the lazy page has rendered, as on desktop.
-  useEffect(() => {
-    if (TAB_ROOTS.has(route.name) || !route.hash) return undefined;
-    let targetId = "";
-    try {
-      targetId = decodeURIComponent(route.hash.slice(1));
-    } catch {
-      return undefined;
-    }
-    const scrollToTarget = () => document.getElementById(targetId)?.scrollIntoView({ block:"start" });
-    const frame = window.requestAnimationFrame(scrollToTarget);
-    const settleTimer = window.setTimeout(scrollToTarget, 180);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(settleTimer);
-    };
-  }, [route.hash, route.key, route.name]);
+  // A reused page that opens on a hash scrolls to its anchor, as on desktop. Tab roots handle their own hashes.
+  useHashAnchorScroll(route, { enabled:!TAB_ROOTS.has(route.name) && !route.isNotFound });
 
   const handleTabSelect = useCallback((selected, event) => {
     if (selected === tab && isTabRoot) {

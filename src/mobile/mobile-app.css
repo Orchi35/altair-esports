@@ -923,7 +923,10 @@ a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
 .m-app .m-legacy .pen-play-area{ scroll-margin-top:var(--a-nav-h); }
 /* Builder: on phones its dock is fixed to the bottom edge, which is the tab bar's place, so it sits on the tab bar
    instead (the tab bar already pads for the safe area). With the keyboard open the tab bar is gone and the dock
-   takes the edge back. On wider shell widths the dock is sticky and stops under the top bar. */
+   takes the edge back. On wider shell widths the dock is sticky and stops under the top bar.
+   The 760/761 px queries are an approved exception to the shell's 900 px breakpoint: they track Builder's own dock
+   switch at src/pages/builder/builder-atlas.css:71 (@media (max-width:760px)), and the dock padding and status
+   offset they adjust come from builder-atlas.css:77 and :88. */
 @media (max-width:760px){
   .m-app .m-legacy .builder-page .builder-ap-bar{ bottom:var(--m-tabbar-h); padding-bottom:12px; }
   .m-app .m-legacy .builder-page .builder-status:not(:empty){ bottom:calc(190px + var(--m-tabbar-h)); }
