@@ -38,8 +38,8 @@ export function getMobileTab(routeName) {
 }
 
 export function getMobileBackHref(route) {
-  // A club sub-view (kit, story, follow) goes back to the club root.
-  const target = BACK_ROUTE[route?.name] || (route?.name === "club" && getClubViewFromHash(route.hash) ? "club" : null);
+  // A club story or kit view goes back to the club root; the follow hash is an anchor on the root itself.
+  const target = BACK_ROUTE[route?.name] || (route?.name === "club" && isMobileViewHash(route) ? "club" : null);
   return target ? getRoutePath(target, route.locale) : null;
 }
 

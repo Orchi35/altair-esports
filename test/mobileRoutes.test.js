@@ -36,6 +36,8 @@ test("back target is the tab root for detail pages and null for tab roots", () =
   assert.equal(getMobileBackHref(resolveRoute("/tr/basarilar")), "/tr/kulup");
   assert.equal(getMobileBackHref(resolveRoute("/tr/kadro")), null);
   assert.equal(getMobileBackHref({ ...resolveRoute("/tr/kulup"), hash:"#forma" }), "/tr/kulup");
+  assert.equal(getMobileBackHref({ ...resolveRoute("/tr/kulup"), hash:"#takip" }), null);
+  assert.equal(getMobileBackHref({ ...resolveRoute("/en/club"), hash:"#follow" }), null);
 });
 
 test("legacy home hashes land on the matching club view", () => {
