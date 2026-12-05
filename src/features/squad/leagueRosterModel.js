@@ -1,3 +1,5 @@
+import { getRoutePath } from "../../app/routes.js";
+
 const POSITIONS = [
   { id:"keepers", tr:"Kaleciler", en:"Goalkeepers", positions:["GK"] },
   { id:"defenders", tr:"Defans", en:"Defenders", positions:["CB", "LB", "RB", "LWB", "RWB"] },
@@ -75,4 +77,16 @@ export function sortLeaguePlayers(players, key = "position", reverse = false, lo
     if (missingLeft || missingRight) return missingLeft === missingRight ? byPosition(a, b) : missingLeft ? 1 : -1;
     return flip * (right - left) || byPosition(a, b);
   });
+}
+
+/** The stat a player is best known for: the first of goals, assists, apps they lead, else their apps. */
+export function getStandoutStat(player, bests) {
+  const stat = ["goals", "assists", "apps"].find(key => bests?.[key]?.lead != null && player[key] === bests[key].lead);
+  return stat ? { stat, value:player[stat] } : { stat:"apps", value:player.apps ?? 0 };
+}
+
+export function getPlayerProfileHref(player, league, locale) {
+  if (league !== "nex") return getRoutePath("player-detail", locale, `vpg-${player.id}`);
+  if (!player.profileId) return player.sourceUrl;
+  return getRoutePath("player-detail", locale, `vpg-${player.profileId}`) + "#nex";
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { groupLeaguePlayers, getLeagueLeaders } from "../src/features/squad/leagueRosterModel.js";
+import { groupLeaguePlayers, getLeagueLeaders, getStatBests, getStandoutStat, getPlayerProfileHref } from "../src/features/squad/leagueRosterModel.js";
 import { getLeaguePlayerImage, LEAGUE_PLAYER_IMAGES } from "../src/features/squad/leaguePlayerImages.js";
 
 test("leaders use each metric independently with stable ties and no invented missing values", () => {
@@ -29,4 +29,22 @@ test("artwork is isolated by league and stable player ID", () => {
     assert.equal(getLeaguePlayerImage("nex", "nex-slug", "missing"), null);
     assert.equal(getLeaguePlayerImage("vpg", "missing"), null);
   } finally { delete LEAGUE_PLAYER_IMAGES.vpg.test; }
+});
+
+test("standout stat prefers the stat the player leads", () => {
+  const players = [
+    { id:1, name:"Scorer", apps:10, goals:9, assists:1 },
+    { id:2, name:"Creator", apps:10, goals:2, assists:6 },
+    { id:3, name:"Regular", apps:8, goals:1, assists:1 },
+  ];
+  const bests = getStatBests(players);
+  assert.equal(getStandoutStat(players[0], bests).stat, "goals");
+  assert.deepEqual(getStandoutStat(players[1], bests), { stat:"assists", value:6 });
+  assert.deepEqual(getStandoutStat(players[2], bests), { stat:"apps", value:8 });
+});
+
+test("profile href follows league rules", () => {
+  assert.equal(getPlayerProfileHref({ id:732864 }, "vpg", "tr"), "/tr/oyuncular/vpg-732864");
+  assert.equal(getPlayerProfileHref({ profileId:"732864" }, "nex", "en"), "/en/players/vpg-732864#nex");
+  assert.equal(getPlayerProfileHref({ sourceUrl:"https://x" }, "nex", "tr"), "https://x");
 });
