@@ -7,14 +7,9 @@ let server;
 let browser;
 let page;
 
-// A local stand-in for the penalty API: an empty leaderboard and a round that never reaches the network.
+// A local stand-in for the penalty API: an empty leaderboard, so nothing reaches the network.
 async function penaltyHandler(request, response) {
-  if (request.method === "GET") return response.json({ configured:true, entries:[] });
-  return response.json({
-    token:"mobile-shell",
-    timingMode:"instant",
-    shots:Array.from({ length:10 }, () => ({ keeperX:.2, keeperY:.5, saveRoll:.99 })),
-  });
+  return response.json({ configured:true, entries:[] });
 }
 
 before(async () => {
@@ -28,32 +23,42 @@ after(async () => {
   await server?.close();
 });
 
-const rect = (selector) => `(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { top:r.top, bottom:r.bottom }; })()`;
+const rect = (selector) => `(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { top:r.top, bottom:r.bottom, height:r.height }; })()`;
+const tabBarShown = "(() => { const bar = document.querySelector('.m-tabbar'); return Boolean(bar) && getComputedStyle(bar).display !== 'none' && bar.getBoundingClientRect().height > 0; })()";
 
-test("penalty pitch and shoot button sit above the tab bar on a phone", async () => {
+test("penalty is game mode on a phone: no tab bar, the game's own pitch, the shoot button on screen", async () => {
   await page.setViewport(390, 844);
   try {
     await page.navigate(`${server.baseUrl}/tr/penalti`);
     await page.waitFor("Boolean(document.querySelector('.pen-play-area'))", { message:"penalty pitch" });
-    await page.waitFor("Boolean(document.querySelector('.m-tabbar'))", { message:"mobile tab bar" });
-    // Taking the field scrolls the play area to the top of the screen; that is the view the player shoots from.
-    await page.evaluate("localStorage.setItem('altair.penalty.playerId', 'Shell-QA')");
-    await page.navigate(`${server.baseUrl}/tr/penalti`);
-    await page.waitFor("Boolean(document.querySelector('.pen-start-actions button'))", { message:"start button" });
-    await page.click(".pen-start-actions button");
-    await page.waitFor("document.querySelector('.pen-controls .pen-primary')?.disabled === false", { message:"shoot button ready" });
-    await page.evaluate("new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
-    // Once the round starts the intro overlay is gone, so the first .pen-primary is the shoot button.
+    await page.waitFor("Boolean(document.querySelector('.m-topbar .m-back'))", { message:"back arrow" });
+    assert.equal(await page.evaluate("document.querySelector('.m-back').getAttribute('href')"), "/tr/oyna");
+    assert.equal(await page.evaluate(tabBarShown), false, "the tab bar is hidden on the penalty route");
     const field = await page.evaluate(rect(".pen-play-area"));
-    const shoot = await page.evaluate(rect(".pen-primary"));
-    const topbar = await page.evaluate(rect(".m-topbar"));
-    const tabbar = await page.evaluate(rect(".m-tabbar"));
-    // The scroll lands on whole pixels while the play area may start on a fraction of one.
-    assert.ok(field.top >= topbar.bottom - 1, `pitch top ${field.top} is under the top bar bottom ${topbar.bottom}`);
-    assert.ok(field.bottom <= tabbar.top, `pitch bottom ${field.bottom} is below the tab bar top ${tabbar.top}`);
-    assert.ok(shoot.bottom <= tabbar.top, `shoot button bottom ${shoot.bottom} is below the tab bar top ${tabbar.top}`);
+    const stadium = await page.evaluate(rect(".pen-stadium"));
+    assert.ok(field.height >= 220, `play area height ${field.height}`);
+    // The pitch keeps the size the game gives it at this width: nothing in the shell caps it.
+    assert.ok(stadium.height >= 220, `pitch height ${stadium.height}`);
+    // Taking the field scrolls the play area to the top; from there the shoot button is on screen.
+    await page.evaluate("document.querySelector('.pen-play-area').scrollIntoView({ block:'start', behavior:'instant' })");
+    const innerHeight = await page.evaluate("innerHeight");
+    const primary = await page.evaluate(rect(".pen-primary"));
+    const shoot = await page.evaluate(rect(".pen-controls .pen-primary"));
+    assert.ok(primary.bottom <= innerHeight, `.pen-primary bottom ${primary.bottom} is past the screen ${innerHeight}`);
+    assert.ok(shoot.bottom <= innerHeight, `shoot button bottom ${shoot.bottom} is past the screen ${innerHeight}`);
   } finally {
-    await page.evaluate("localStorage.clear()").catch(() => {});
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("builder keeps the tab bar on a phone", async () => {
+  await page.setViewport(390, 844);
+  try {
+    await page.navigate(`${server.baseUrl}/tr/builder`);
+    await page.waitFor("Boolean(document.querySelector('.builder-toolbar'))", { message:"builder" });
+    assert.equal(await page.evaluate(tabBarShown), true, "the tab bar is shown on the builder route");
+    assert.equal(await page.evaluate("document.querySelector('.m-tab[aria-current=page]').getAttribute('href')"), "/tr/oyna");
+  } finally {
     await page.setViewport(1280, 900);
   }
 });

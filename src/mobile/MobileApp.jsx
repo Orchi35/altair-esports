@@ -138,9 +138,11 @@ export default function MobileApp() {
 
   // A page that is not found belongs to no tab, so the bar shows the club mark rather than a tab name.
   const title = route.isNotFound ? null : copy.tabs[tab];
+  // Penalty Arena is game mode: the tab bar steps aside so the game keeps its own phone layout; the back arrow stays.
+  const gameMode = route.name === "penalty";
 
   return (
-    <div className={`m-app${keyboardOpen ? " m-app--keyboard" : ""}`}>
+    <div className={`m-app${keyboardOpen ? " m-app--keyboard" : ""}${gameMode ? " m-app--game" : ""}`}>
       <a className="skip-link" href="#main-content">{copy.skip}</a>
       <MobileTopBar title={route.name === "home" ? null : title} backHref={backHref} locale={locale} copy={copy}/>
       {route.name === "home" ? <MobileHome locale={locale}/>
