@@ -135,6 +135,7 @@
   font-weight:600;
   text-decoration:none;
 }
+.m-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
 .m-btn{
   display:inline-flex;
   align-items:center;
@@ -864,7 +865,7 @@ a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
 }
 .m-cl-text{ margin:0 0 4px; color:var(--a-muted); font-size:.95rem; line-height:1.5; }
 .m-cl-honours{ margin:0 0 4px; padding:0; list-style:none; }
-.m-cl-honour{ display:flex; align-items:baseline; gap:14px; min-height:44px; padding:8px 0; }
+.m-cl-honour{ display:flex; align-items:center; gap:14px; min-height:44px; padding:8px 0; }
 .m-cl-mark{
   flex:none;
   min-width:3.2rem;
@@ -874,7 +875,9 @@ a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
   line-height:1;
   font-variant-numeric:tabular-nums;
 }
-.m-cl-comp{ min-width:0; color:var(--a-text); font-size:1rem; font-weight:600; overflow-wrap:anywhere; }
+.m-cl-who{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+.m-cl-comp{ color:var(--a-text); font-size:1rem; font-weight:600; overflow-wrap:anywhere; }
+.m-cl-result{ color:var(--a-muted); font-size:.85rem; line-height:1.3; }
 .m-cl-kit{ display:flex; align-items:center; gap:20px; }
 .m-cl-figure{ flex:none; width:36%; max-width:140px; margin:0; }
 .m-cl-figure img{ display:block; width:100%; height:auto; aspect-ratio:1122 / 1402; }
@@ -885,7 +888,6 @@ a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
 .m-cl-lang > button{ min-width:44px; }
 .m-cl-legal-links{ display:flex; gap:22px; margin:0 0 4px; padding:0; list-style:none; }
 .m-cl-copy{ margin:0; color:var(--a-muted); font-size:.85rem; line-height:1.5; }
-.m-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
 .m-cl-loading{ min-height:70vh; margin:0; color:var(--a-muted); }
 
 /* Reused desktop sections inside the shell. The screen already pads the page, so the desktop container adds no

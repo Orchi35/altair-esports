@@ -69,7 +69,10 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
             {topHonours.map((honour) => (
               <li className="m-cl-honour" key={honour.id}>
                 <span className="m-cl-mark">{honour.mark}</span>
-                <span className="m-cl-comp">{(honour.locales[locale] || honour.locales.tr).competition}</span>
+                <span className="m-cl-who">
+                  <span className="m-cl-comp">{(honour.locales[locale] || honour.locales.tr).competition}</span>
+                  <span className="m-cl-result">{(honour.locales[locale] || honour.locales.tr).result}</span>
+                </span>
               </li>
             ))}
           </ul>

@@ -330,6 +330,22 @@ test("club root lists story, honours, kit, brands, follow, language, legal in or
   assert.equal((markup.match(/rel="noopener noreferrer"/g) || []).length, 6, "four channels and two legal links open outside");
 });
 
+test("club honours rows say what the mark means", () => {
+  const markup = renderClub();
+  assert.match(markup, /Finalist/);
+  assert.match(markup, /10 Şampiyonluk/);
+  assert.match(renderClub({ locale:"en" }), /10 Championships/);
+});
+
+test("club story and kit views are one legacy page with no root blocks", () => {
+  for (const view of ["story", "kit"]) {
+    const markup = renderClub({ view });
+    assert.equal((markup.match(/<h1[ >]/g) || []).length, 1, view);
+    assert.match(markup, /class="site m-legacy"/, view);
+    assert.doesNotMatch(markup, /Site Dili|aria-pressed|m-cl-follow/, view);
+  }
+});
+
 test("club root links the english views and anchor in english", () => {
   const markup = renderClub({ locale:"en" });
   assert.match(markup, /href="#story"/);
