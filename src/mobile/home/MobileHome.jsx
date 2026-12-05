@@ -5,7 +5,7 @@ import { buildVpgHeroMatchCenter } from "../../features/hero/vpgHeroMatchCenter.
 import { resolveHeroState } from "../../features/hero/heroState.js";
 import { useHeroCountdown } from "../../features/hero/useHeroCountdown.js";
 import { useVpgData } from "../../hooks/useVpgData.js";
-import { formatMatchDate, formatMatchTime, formatTimezoneLabel } from "../../utils/dateTime.js";
+import { formatLastUpdated, formatMatchDate, formatMatchTime, formatTimezoneLabel } from "../../utils/dateTime.js";
 import { getMobileCopy } from "../mobileCopy.js";
 import { selectLastResult, selectStanding } from "./homeModel.js";
 
@@ -154,7 +154,24 @@ function League({ standing, status, copy, locale }) {
   );
 }
 
-export function MobileHomeView({ locale, copy, hero, lastResult, standing, status }) {
+// Same wording as the match centre's DataStatus line. The line is always rendered so its height is
+// reserved before data arrives; it fills in once there is a timestamp. The time is written short
+// ("06 Ara 00:24 TSİ", like the kick-off line) so the line fits on one row at 320px.
+function FreshnessNote({ updatedAt, status, copy, lang }) {
+  const stale = status === "stale";
+  const when = formatLastUpdated(updatedAt, lang);
+  return (
+    <p className={`m-home-note${stale ? " m-home-note--stale" : ""}`}>
+      {when && (
+        <>
+          {stale ? copy.lastVerified : copy.updated} <time dateTime={updatedAt}>{when}</time> {formatTimezoneLabel(undefined, lang)}
+        </>
+      )}
+    </p>
+  );
+}
+
+export function MobileHomeView({ locale, copy, hero, lastResult, standing, status, updatedAt = null }) {
   const home = copy.home;
   const lang = localeToLangCode(locale);
   // With nothing scheduled, the last result is the freshest news, so it moves above the empty match block.
@@ -189,6 +206,7 @@ export function MobileHomeView({ locale, copy, hero, lastResult, standing, statu
       <NextMatch hero={hero} status={status} copy={home} lang={lang}/>
       {!resultFirst && last}
       <League standing={standing} status={status} copy={home} locale={locale}/>
+      <FreshnessNote updatedAt={updatedAt} status={status} copy={home} lang={lang}/>
     </main>
   );
 }
@@ -221,6 +239,7 @@ export function MobileHome({ locale }) {
       lastResult={lastResult}
       standing={standing}
       status={matchCenter.meta.status}
+      updatedAt={data?.updatedAt || null}
     />
   );
 }

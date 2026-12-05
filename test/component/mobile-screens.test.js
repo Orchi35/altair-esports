@@ -107,3 +107,38 @@ test("home survives missing data", () => {
   assert.ok(markup.includes(copy.home.loading), "shows the loading copy");
   assert.equal((markup.match(/<h1\b/g) || []).length, 1);
 });
+
+test("home moves the last result above the match only when nothing is scheduled", () => {
+  const lastResult = { opponent:"MBK FOLD", outcome:"W", score:{ own:3, other:0 } };
+  const order = (status) => {
+    const markup = renderHome({ hero:{ kind:"no-match" }, lastResult, standing:null, status });
+    return { last:markup.indexOf("Son maç"), next:markup.indexOf("Sıradaki maç") };
+  };
+  const ready = order("live");
+  assert.ok(ready.last >= 0 && ready.last < ready.next, "no-match with data: last result comes first");
+  for (const status of ["loading", "error", "unavailable"]) {
+    const { last, next } = order(status);
+    assert.ok(next >= 0 && next < last, `${status}: the match block keeps its place`);
+  }
+});
+
+test("home says when the data was last verified, and keeps the line while loading", () => {
+  const props = {
+    hero:{ kind:"no-match" },
+    lastResult:{ opponent:"MBK FOLD", outcome:"W", score:{ own:3, other:0 } },
+    standing:{ position:7, points:66, teams:26 },
+    updatedAt:"2026-12-05T21:19:45.259Z",
+  };
+  const stale = renderHome({ ...props, status:"stale" });
+  assert.match(stale, /class="m-home-note m-home-note--stale"/);
+  assert.match(stale, /Son doğrulanmış kayıt/);
+  assert.match(stale, /<time dateTime="2026-12-05T21:19:45.259Z"|<time datetime="2026-12-05T21:19:45.259Z"/i);
+  const staleEn = renderToStaticMarkup(React.createElement(MobileHomeView, { ...props, locale:"en", copy:getMobileCopy("en"), status:"stale" }));
+  assert.match(staleEn, /Last verified <time[^>]*>[^<]+<\/time> UTC\+3/);
+  const live = renderHome({ ...props, status:"live" });
+  assert.match(live, /Güncellendi/);
+  assert.doesNotMatch(live, /Son doğrulanmış kayıt/);
+  const loading = renderHome({ ...props, updatedAt:null, status:"loading" });
+  assert.match(loading, /class="m-home-note"/, "the line keeps its height before data arrives");
+  assert.doesNotMatch(loading, /undefined|NaN|Invalid Date/);
+});

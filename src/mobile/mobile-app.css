@@ -248,7 +248,7 @@
   box-sizing:border-box;
   display:flex;
   flex-direction:column;
-  min-height:292px;
+  min-height:316px;
   margin:0 0 32px;
   padding:24px 0 0;
   color:var(--a-text);
@@ -293,7 +293,7 @@
   margin:6px 0 0;
   color:var(--a-muted);
   font-family:var(--a-font);
-  font-size:.72rem;
+  font-size:.75rem;
   font-weight:600;
   letter-spacing:.08em;
   text-transform:uppercase;
@@ -368,6 +368,29 @@
   line-height:1.4;
 }
 .m-home-more{ margin:4px 0 0; }
+/* Freshness line: one fixed line, so it takes the same space with or without a timestamp. */
+.m-home-note{
+  min-height:1.4em;
+  margin:8px 0 0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.8rem;
+  line-height:1.4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+/* Stale reads like the match centre: draw colour and a hollow status dot. */
+.m-home-note--stale{ color:var(--a-draw); }
+.m-home-note--stale::before{
+  content:"";
+  display:inline-block;
+  width:7px;
+  height:7px;
+  margin:0 8px 1px 0;
+  border:1px solid var(--a-draw);
+  border-radius:50%;
+}
 
 @media (prefers-reduced-motion: reduce){
   .m-tab{ transition:none; }

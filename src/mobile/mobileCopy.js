@@ -46,6 +46,8 @@ const COPY = Object.freeze({
       teams:(count) => `${count} takım`,
       pointsShort:"p",
       fullTable:"Tüm tablo",
+      updated:"Güncellendi",
+      lastVerified:"Son doğrulanmış kayıt",
     }),
   }),
   en:Object.freeze({
@@ -65,6 +67,8 @@ const COPY = Object.freeze({
       teams:(count) => `${count} teams`,
       pointsShort:"pts",
       fullTable:"Full table",
+      updated:"Updated",
+      lastVerified:"Last verified",
     }),
   }),
 });
