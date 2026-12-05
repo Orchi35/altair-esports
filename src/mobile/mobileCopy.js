@@ -75,6 +75,23 @@ function matchesCopy(langCode, own) {
   });
 }
 
+// Squad reuses the desktop LeagueSquad wording: loading, error, retry, league names and stat names.
+function squadCopy(tr) {
+  return Object.freeze({
+    title:tr ? "Kadro" : "Squad",
+    leagueLabel:tr ? "Lig seçimi" : "Select league",
+    leagues:Object.freeze({ vpg:"VPG", nex:"Nex Leagues" }),
+    loading:tr ? "Kadro yükleniyor…" : "Loading squad…",
+    unavailable:tr ? "Kadro şu anda yüklenemiyor." : "The squad is currently unavailable.",
+    stale:tr ? "Son alınan kadro gösteriliyor." : "Showing the last available squad.",
+    retry:tr ? "Tekrar dene" : "Retry",
+    empty:tr ? "Kadro bilgisi henüz mevcut değil." : "Squad information is not yet available.",
+    noPosition:tr ? "Mevki belirtilmedi" : "Position not listed",
+    stats:Object.freeze(tr ? { apps:"maç", goals:"gol", assists:"asist" } : { apps:"apps", goals:"goals", assists:"assists" }),
+    newTab:tr ? " (yeni sekmede açılır)" : " (opens in a new tab)",
+  });
+}
+
 const COPY = Object.freeze({
   tr:Object.freeze({
     skip:"İçeriğe geç",
@@ -109,6 +126,7 @@ const COPY = Object.freeze({
       lastVerified:"Son doğrulanmış kayıt",
       newTab:" (yeni sekmede açılır)",
     }),
+    squad:squadCopy(true),
   }),
   en:Object.freeze({
     skip:"Skip to content",
@@ -143,6 +161,7 @@ const COPY = Object.freeze({
       lastVerified:"Last verified",
       newTab:" (opens in a new tab)",
     }),
+    squad:squadCopy(false),
   }),
 });
 

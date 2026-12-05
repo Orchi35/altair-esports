@@ -15,6 +15,7 @@ let MobileTopBar;
 let getMobileCopy;
 let MobileHomeView;
 let MobileMatchesView;
+let MobileSquadView;
 
 before(async () => {
   try {
@@ -32,6 +33,7 @@ before(async () => {
     ({ getMobileCopy } = await vite.ssrLoadModule("/src/mobile/mobileCopy.js"));
     ({ MobileHomeView } = await vite.ssrLoadModule("/src/mobile/home/MobileHome.jsx"));
     ({ MobileMatchesView } = await vite.ssrLoadModule("/src/mobile/matches/MobileMatches.jsx"));
+    ({ MobileSquadView } = await vite.ssrLoadModule("/src/mobile/squad/MobileSquad.jsx"));
   } catch (error) {
     console.error("Mobile component test loader failed", error);
     await vite?.close();
@@ -205,4 +207,55 @@ test("matches lists fixtures as links and keeps the loading area tall", () => {
   }));
   assert.match(en, /EML FC26 Summer League \(archive\)/);
   assert.match(en, /aria-pressed="true"[^>]*>Results</);
+});
+
+const SQUAD_PLAYERS = [
+  { id:"1", name:"Kaleci Bir", position:"GK", apps:12, goals:0, assists:0 },
+  { id:"2", name:"Stoper Gol", position:"CB", apps:10, goals:4, assists:0 },
+  { id:"3", name:"Stoper Iki", position:"CB", apps:9, goals:1, assists:1 },
+  { id:"4", name:"Forvet Asist", position:"ST", apps:8, goals:2, assists:6 },
+  { id:"5", name:"Yeni Gelen", position:"ST", goals:0, assists:0 },
+];
+
+function renderSquad(props = {}) {
+  return renderToStaticMarkup(React.createElement(MobileSquadView, {
+    locale:"tr", copy:getMobileCopy("tr"), league:"vpg", onLeague:() => {},
+    feed:{ data:{ players:SQUAD_PLAYERS }, loading:false, error:false, refetch:() => {} }, ...props,
+  }));
+}
+
+test("squad lists players by position with one standout number each", () => {
+  const markup = renderSquad();
+  assert.equal((markup.match(/<h1\b/g) || []).length, 1);
+  assert.equal((markup.match(/class="m-seg"/g) || []).length, 1);
+  assert.match(markup, /aria-pressed="true"[^>]*>VPG</);
+  assert.match(markup, />Nex Leagues</);
+  const labels = ["Kaleciler", "Defans", "Hücum"].map((label) => markup.indexOf(`>${label}<`));
+  assert.ok(labels.every((index) => index > -1) && labels[0] < labels[1] && labels[1] < labels[2], "groups in field order");
+  const rows = [...markup.matchAll(/<a\b[^>]*class="m-sq-row"[^>]*>[\s\S]*?<\/a>/g)].map((match) => match[0]);
+  assert.equal(rows.length, 5);
+  for (const row of rows) assert.match(row, /href="\/tr\/oyuncular\/vpg-/);
+  const text = (name) => rows.find((row) => row.includes(name)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  assert.match(text("Kaleci Bir"), /12 maç$/);
+  assert.match(text("Stoper Gol"), /4 gol$/);
+  assert.match(text("Forvet Asist"), /6 asist$/);
+  assert.doesNotMatch(markup, /undefined|NaN/);
+  assert.doesNotMatch(text("Yeni Gelen"), /\d/, "a missing number is not shown as 0");
+});
+
+test("squad keeps its height while loading and offers retry on error", () => {
+  const loading = renderSquad({ feed:{ data:null, loading:true, error:false, refetch:() => {} } });
+  assert.equal((loading.match(/class="m-sq-row m-sq-row--skeleton"/g) || []).length, 3);
+  assert.match(loading, /aria-busy="true"/);
+  assert.match(loading, /Kadro yükleniyor/);
+  const failed = renderSquad({ feed:{ data:null, loading:false, error:true, refetch:() => {} } });
+  assert.match(failed, /Kadro şu anda yüklenemiyor/);
+  assert.match(failed, /<button[^>]*class="m-btn m-btn--outline"[^>]*>Tekrar dene</);
+});
+
+test("squad opens external Nex profiles in a new tab", () => {
+  const nex = renderSquad({ league:"nex", feed:{ data:{ players:[{ id:"n1", name:"Nex Oyuncu", position:"GK", apps:3, sourceUrl:"https://nexleagues.com/p/1" }] }, loading:false, error:false, refetch:() => {} } });
+  assert.match(nex, /href="https:\/\/nexleagues\.com\/p\/1"/);
+  assert.match(nex, /target="_blank"/);
+  assert.match(nex, /yeni sekmede açılır/);
 });

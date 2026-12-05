@@ -9,6 +9,7 @@ import { getMobileBackHref, getMobileLegacyRedirect, getMobileTab, isMobileViewH
 import { getMobileCopy } from "./mobileCopy.js";
 import { MobileHome } from "./home/MobileHome.jsx";
 import { MobileMatches } from "./matches/MobileMatches.jsx";
+import { MobileSquad } from "./squad/MobileSquad.jsx";
 import { MobileTabBar } from "./shell/MobileTabBar.jsx";
 import { MobileTopBar } from "./shell/MobileTopBar.jsx";
 import { isKeyboardOpen } from "./shell/keyboard.js";
@@ -95,7 +96,8 @@ export default function MobileApp() {
       <MobileTopBar title={route.name === "home" ? null : title} backHref={backHref} locale={locale} copy={copy}/>
       {route.name === "home" ? <MobileHome locale={locale}/>
         : route.name === "matches" ? <MobileMatches locale={locale} hash={route.hash} matchCenter={matchCenter}/>
-          : <ScreenPlaceholder title={title}/>}
+          : route.name === "squad" ? <MobileSquad locale={locale}/>
+            : <ScreenPlaceholder title={title}/>}
       <MobileTabBar active={tab} locale={locale} copy={copy} onSelect={handleTabSelect}/>
     </div>
   );
