@@ -47,16 +47,22 @@ test("language selector keeps the equivalent content route", async () => {
   assert.equal(await page.evaluate("document.documentElement.lang"), "en");
 });
 
-test("mobile menu opens and closes from the keyboard and restores focus", async () => {
+test("mobile tab bar is keyboard reachable", async () => {
   await page.setViewport(390, 844);
-  await page.navigate(`${baseUrl}/tr`);
-  await page.focus(".nav-menu-toggle");
-  await page.press("Enter");
-  await page.waitFor("Boolean(document.querySelector('#mobile-navigation'))", { message:"mobile menu dialog" });
-  assert.equal(await page.evaluate("document.querySelector('.nav-menu-toggle').getAttribute('aria-expanded')"), "true");
-  await page.press("Escape");
-  await page.waitFor("!document.querySelector('#mobile-navigation')", { message:"mobile menu close" });
-  await page.waitFor("document.activeElement === document.querySelector('.nav-menu-toggle')", { message:"mobile trigger focus restore" });
+  try {
+    await page.navigate(`${baseUrl}/tr/oyna`);
+    await page.waitFor("Boolean(document.querySelector('.m-app .m-tabbar a'))", { message:"mobile tab bar" });
+    await page.focus(".m-app .skip-link");
+    const firstTab = "document.activeElement === document.querySelector('.m-tabbar a')";
+    for (let presses = 0; presses < 100 && !(await page.evaluate(firstTab)); presses++) await page.press("Tab");
+    assert.equal(await page.evaluate(firstTab), true, "Tab from the skip link reaches the first tab");
+    assert.equal(await page.evaluate("document.activeElement.getAttribute('href')"), "/tr");
+    await page.press("Enter");
+    await page.waitFor("location.pathname === '/tr' && Boolean(document.querySelector('.m-home'))", { message:"Enter opens the home tab" });
+    assert.equal(await page.evaluate("document.querySelector('.m-tabbar a[aria-current=\"page\"]').getAttribute('href')"), "/tr");
+  } finally {
+    await page.setViewport(1280, 900);
+  }
 });
 
 test("Match Center tabs change panel and expose selected state", async () => {
@@ -107,6 +113,7 @@ test("league hub defaults to standings and match details survive a refresh", asy
 });
 
 test("Nex shows only ALTAIR matches and filters by matchday on desktop and mobile",async()=>{
+  await page.setViewport(1280,900);
   await page.navigate(`${baseUrl}/tr/maclar#fixtures`);
   await page.waitFor("Boolean(document.querySelector('.hub-leagues'))");
   await page.click('.hub-leagues button:nth-child(2)');
@@ -116,18 +123,34 @@ test("Nex shows only ALTAIR matches and filters by matchday on desktop and mobil
   await page.waitFor("document.querySelectorAll('.nex-competition .vpg-match').length === 1");
   assert.equal(await page.evaluate("document.querySelector('.nex-filters input[type=checkbox]')"), null);
   assert.match(await page.evaluate("document.querySelector('.nex-competition .vpg-match').textContent"), /ALTAIR eSports/);
+  // On a phone the Matches tab lists Nex through the competition picker: ALTAIR's matches only, each opening on Nex.
+  const chooseNex=async()=>{
+    await page.waitFor("Boolean(document.querySelector('.m-picker'))",{message:"competition picker"});
+    await page.clickTrusted('.m-picker');
+    await page.waitFor("document.querySelector('dialog.m-sheet')?.open === true",{message:"competition sheet"});
+    await page.evaluate("[...document.querySelectorAll('.m-sheet-option')].find((option)=>option.textContent.includes('Nex')).click()");
+    await page.waitFor("document.querySelector('.m-picker').textContent.includes('Nex')",{message:"Nex chosen"});
+  };
   await page.setViewport(390,844);
-  assert.equal(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"),true);
-  await page.click('.hub-tabs:not(.hub-competitions) button:nth-child(3)');
-  await page.waitFor("Boolean(document.querySelector('.nex-empty'))");
-  assert.match(await page.evaluate("document.querySelector('.nex-empty').textContent"),/sonucu bulunmuyor/);
-  await page.navigate(`${baseUrl}/en/matches`);
-  await page.waitFor("Boolean(document.querySelector('.hub-leagues'))");
-  await page.click('.hub-leagues button:nth-child(2)');
-  await page.waitFor("document.querySelectorAll('.nex-competition tbody tr').length === 16");
-  assert.match(await page.evaluate("document.querySelector('.nex-heading').textContent"),/Official league page/);
-  assert.equal(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"),true);
-  await page.setViewport(1280,900);
+  try{
+    await page.navigate(`${baseUrl}/tr/maclar#fixtures`);
+    await chooseNex();
+    await page.waitFor("document.querySelectorAll('.m-mx-match').length > 0",{message:"Nex fixtures on mobile"});
+    const rows=await page.evaluate("[...document.querySelectorAll('.m-mx-match')].map((row)=>({altair:row.textContent.includes('ALTAIR eSports'),target:row.target,rel:row.rel,href:row.getAttribute('href')}))");
+    assert.ok(rows.every((row)=>row.altair),"every Nex row is an ALTAIR match");
+    assert.ok(rows.every((row)=>row.target==='_blank'&&/noopener/.test(row.rel)&&row.href.startsWith('https://nexleagues.com/')),"every Nex row opens on Nex");
+    assert.equal(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"),true);
+    await page.click('.m-seg button:nth-child(3)');
+    await page.waitFor("document.querySelector('.m-mx-message')?.textContent.includes('henüz sonuç bulunmuyor')",{message:"Nex results empty on mobile"});
+    await page.navigate(`${baseUrl}/en/matches`);
+    await chooseNex();
+    await page.waitFor("document.querySelectorAll('.m-table tbody tr').length === 16",{message:"Nex standings on mobile"});
+    assert.match(await page.evaluate("document.querySelector('.m-table .is-altair').textContent"),/ALTAIR eSports/);
+    assert.match(await page.evaluate("document.querySelector('.m-mx-source').textContent"),/Official league page/);
+    assert.equal(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"),true);
+  }finally{
+    await page.setViewport(1280,900);
+  }
 });
 
 test("VPG player cards open a profile that survives a hard refresh",async()=>{
@@ -153,6 +176,7 @@ test("cup results stay separate from Elite B",async()=>{
 });
 
 test("player league selection isolates stats and matches and survives refresh on mobile",async()=>{
+  await page.setViewport(1280,900);
   await page.navigate(`${baseUrl}/tr/oyuncular/vpg-1`);
   await page.waitFor("Boolean(document.querySelector('.player-league-switch'))");
   assert.equal(await page.evaluate("document.querySelector('.vpg-profile-metrics dd').textContent"),"10");
@@ -162,17 +186,25 @@ test("player league selection isolates stats and matches and survives refresh on
   assert.match(await page.evaluate("document.querySelector('.nex-player-performance').textContent"),/Nex Opponent/);
   assert.equal(await page.evaluate("document.querySelectorAll('.vpg-profile-metrics').length"),1);
   assert.equal(await page.evaluate("location.hash"),"#nex");
+  // On a phone the profile opens inside the Squad tab of the mobile shell, and survives a refresh there.
   await page.setViewport(390,844);
-  await page.reload();
-  await page.waitFor("Boolean(document.querySelector('.nex-player-performance .vpg-match'))");
-  assert.equal(await page.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
-  await page.click('.player-league-switch button:nth-child(1)');
-  await page.waitFor("!document.querySelector('.nex-player-performance')");
-  assert.equal(await page.evaluate("document.querySelector('.vpg-profile-metrics dd').textContent"),"10");
-  await page.navigate(`${baseUrl}/en/players/vpg-2#nex`);
-  await page.waitFor("document.querySelector('.nex-player-performance')?.textContent.includes('No verified Nex account')");
-  assert.equal(await page.evaluate("document.querySelectorAll('.vpg-profile-metrics').length"),0);
-  await page.setViewport(1280,900);
+  try{
+    await page.reload();
+    await page.waitFor("Boolean(document.querySelector('.m-app .nex-player-performance .vpg-match'))",{message:"Nex profile in the mobile shell after refresh"});
+    assert.equal(await page.evaluate("location.pathname+location.hash"),"/tr/oyuncular/vpg-1#nex");
+    assert.equal(await page.evaluate("document.querySelector('.m-topbar .m-back')?.getAttribute('href')"),"/tr/kadro");
+    assert.equal(await page.evaluate("document.querySelector('.m-tabbar a[aria-current=\"page\"]').getAttribute('href')"),"/tr/kadro");
+    assert.equal(await page.evaluate("document.querySelector('.vpg-profile-metrics dd').textContent"),"3");
+    assert.equal(await page.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
+    await page.click('.player-league-switch button:nth-child(1)');
+    await page.waitFor("!document.querySelector('.nex-player-performance')");
+    assert.equal(await page.evaluate("document.querySelector('.vpg-profile-metrics dd').textContent"),"10");
+    await page.navigate(`${baseUrl}/en/players/vpg-2#nex`);
+    await page.waitFor("Boolean(document.querySelector('.m-app')) && document.querySelector('.nex-player-performance')?.textContent.includes('No verified Nex account')");
+    assert.equal(await page.evaluate("document.querySelectorAll('.vpg-profile-metrics').length"),0);
+  }finally{
+    await page.setViewport(1280,900);
+  }
 });
 
 test("verified news detail route opens", { skip:!firstNews && "No verified published news exists; production content is not fabricated for tests" }, async () => {
@@ -237,10 +269,14 @@ test("upstream 503 keeps the site and canonical squad usable without expired mat
 
 test("320 px viewport has no horizontal document overflow", async () => {
   await page.setViewport(320, 720);
-  await page.navigate(`${baseUrl}/tr`);
-  await page.waitFor("Boolean(document.querySelector('.mc-next, .mc-unavailable'))", { message:"mobile Match Center" });
-  const dimensions = await page.evaluate("({ viewport:document.documentElement.clientWidth, scroll:Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) })");
-  assert.ok(dimensions.scroll <= dimensions.viewport + 1, `Horizontal overflow: ${JSON.stringify(dimensions)}`);
+  try {
+    await page.navigate(`${baseUrl}/tr`);
+    await page.waitFor("Boolean(document.querySelector('.m-app .m-next:not([aria-busy])'))", { message:"mobile next match" });
+    const dimensions = await page.evaluate("({ viewport:document.documentElement.clientWidth, scroll:Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) })");
+    assert.ok(dimensions.scroll <= dimensions.viewport + 1, `Horizontal overflow: ${JSON.stringify(dimensions)}`);
+  } finally {
+    await page.setViewport(1280, 900);
+  }
 });
 
 test("loading deferred homepage sections does not reset the scroll position", async () => {
