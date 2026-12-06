@@ -6,6 +6,7 @@ import {
   getLocalizedSectionHref,
   getPreferredLocale,
   getRoutePath,
+  getRouteScrollTarget,
   getStartupRedirect,
   isRouteAvailable,
   readStoredLocale,
@@ -91,6 +92,20 @@ test("legacy homepage hashes redirect to localized routes and tabs", () => {
   assert.equal(getLocalizedSectionHref("tr", "honours"), "/tr/basarilar");
   assert.equal(getLocalizedSectionHref("tr", "jersey"), "/tr#jersey");
   assert.equal(getLocalizedSectionHref("en", "broadcast"), "/en#broadcast");
+});
+
+test("desktop club view hashes scroll to the matching home section", () => {
+  for (const locale of ["tr", "en"]) {
+    const club = resolveRoute(getRoutePath("club", locale));
+    assert.equal(getRouteScrollTarget(club, ""), "identity");
+    assert.equal(getRouteScrollTarget(club, locale === "tr" ? "#hikaye" : "#story"), "identity");
+    assert.equal(getRouteScrollTarget(club, locale === "tr" ? "#forma" : "#kit"), "jersey");
+    assert.equal(getRouteScrollTarget(club, locale === "tr" ? "#takip" : "#follow"), "broadcast");
+    assert.equal(getRouteScrollTarget(club, locale === "tr" ? "#FORMA" : "#KIT"), "jersey");
+  }
+  // A club view hash means nothing on other routes.
+  assert.equal(getRouteScrollTarget(resolveRoute("/tr"), "#forma"), "top");
+  assert.equal(getRouteScrollTarget(resolveRoute("/tr/kadro"), "#takip"), "squad");
 });
 
 test("invalid localized paths produce a language-aware 404 route", () => {

@@ -216,8 +216,15 @@ export function getLocalizedSectionHref(locale, sectionOrHash) {
   return `${getRoutePath(target.routeName, locale)}${target.hash}`;
 }
 
+// On desktop the club route is the home page: a club view hash scrolls to the home section that holds that view.
+const CLUB_VIEW_SECTIONS = Object.freeze({ story:"identity", kit:"jersey", follow:"broadcast" });
+
 export function getRouteScrollTarget(route, hash = "") {
   const normalizedHash = String(hash || "").toLowerCase();
+  if (route?.name === "club") {
+    const section = CLUB_VIEW_SECTIONS[getClubViewFromHash(normalizedHash)];
+    if (section) return section;
+  }
   if (TAB_HASHES.has(normalizedHash)) return "match-center";
   if (HOME_HASHES.has(normalizedHash)) return normalizedHash.slice(1);
   return route?.sectionId || null;
