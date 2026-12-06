@@ -36,7 +36,7 @@ export function MobilePlayView({ locale, copy, leaders }) {
       </a>
       {leaders.length > 0 && (
         <section className="m-pl-board" aria-labelledby="m-pl-top">
-          <h2 className="m-kicker" id="m-pl-top">{play.topWeek}</h2>
+          <h2 className="m-label" id="m-pl-top">{play.topWeek}</h2>
           <ol className="m-pl-list">
             {leaders.map((entry, index) => (
               <li className="m-pl-leader" key={`${entry.playerId}-${index}`}>

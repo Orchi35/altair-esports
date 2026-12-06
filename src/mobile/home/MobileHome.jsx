@@ -80,7 +80,7 @@ function NextMatch({ hero, status, copy, lang }) {
 
   return (
     <section className="m-next" aria-labelledby="m-next-title" aria-busy={loading || undefined}>
-      <h2 className="m-kicker m-home-head" id="m-next-title">{copy.nextMatch} · <span lang="en">{competition}</span></h2>
+      <h2 className="m-label m-home-head" id="m-next-title">{copy.nextMatch} · <span lang="en">{competition}</span></h2>
       {match && !loading ? (
         <>
           <Teams match={match} versus={copy.versus}/>
@@ -112,7 +112,7 @@ function LastResult({ lastResult, status, copy }) {
   const empty = loading ? copy.rowLoading : unavailable ? copy.rowUnavailable : copy.noResult;
   return (
     <section className="m-home-block" aria-labelledby="m-home-last">
-      <h2 className="m-kicker m-home-head" id="m-home-last">{copy.lastMatch}</h2>
+      <h2 className="m-label m-home-head" id="m-home-last">{copy.lastMatch}</h2>
       {lastResult && !loading ? (
         <p className="m-row m-home-row">
           <span className="m-home-name">{lastResult.opponent}</span>
@@ -137,7 +137,7 @@ function League({ standing, status, copy, locale }) {
   const teams = standing && !loading ? ` · ${copy.teams(standing.teams)}` : "";
   return (
     <section className="m-home-block" aria-labelledby="m-home-league">
-      <h2 className="m-kicker m-home-head" id="m-home-league"><span lang="en">{copy.league}</span>{teams}</h2>
+      <h2 className="m-label m-home-head" id="m-home-league"><span lang="en">{copy.league}</span>{teams}</h2>
       {standing && !loading ? (
         // The values (place and points) are what a reader looks for, so they are the large figures and the
         // team name and unit sit beside them, as in the squad list.

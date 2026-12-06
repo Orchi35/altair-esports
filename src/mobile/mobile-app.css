@@ -2,6 +2,14 @@
 .m-app{
   --m-tabbar-h:calc(58px + env(safe-area-inset-bottom, 0px));
   --m-topbar-h:52px;
+  /* One type scale for every screen: label, body, row title, section title, figure, hero. */
+  --m-t-label:.8125rem;
+  --m-t-body:.9375rem;
+  --m-t-row:1.0625rem;
+  --m-t-section:1.375rem;
+  --m-t-figure:clamp(2.125rem, 10vw, 2.75rem);
+  --m-t-hero:clamp(2.125rem, 9.6vw, 2.5rem);
+  --m-side:20px;
   min-height:100vh;
   min-height:100dvh;
   background:var(--a-night);
@@ -117,14 +125,62 @@
 .m-mark:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
 
 /* Row primitives shared by the tab screens. */
-.m-kicker{
+/* Small labels read like the desktop's: sentence case, muted, never tracked capitals. */
+.m-label{
   margin:0 0 6px;
-  color:var(--a-ice);
+  color:var(--a-muted);
   font-family:var(--a-font);
-  font-size:.75rem;
+  font-size:var(--m-t-label);
+  font-weight:600;
+  line-height:1.35;
+  letter-spacing:.01em;
+}
+.m-label em{ color:var(--a-ice); font-style:normal; }
+/* Wide display type for what a reader scans for; figures are the big numbers (scores, places, counts). */
+.m-display{
+  font-family:var(--a-font);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  letter-spacing:-.02em;
+}
+.m-figure{
+  font-family:var(--a-font);
+  font-size:var(--m-t-figure);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+}
+/* The desktop's top-lit motto: each line is brightest at the top of the letters; "BİRLİKTE" settles into ice blue. */
+.m-motto{
+  margin:0;
+  font-family:var(--a-font);
+  font-size:var(--m-t-hero);
+  font-stretch:var(--a-wide);
   font-weight:700;
-  letter-spacing:.16em;
-  text-transform:uppercase;
+  line-height:1.02;
+  letter-spacing:-.025em;
+}
+.m-motto > span{
+  display:block;
+  background:linear-gradient(180deg, var(--a-text) 0%, color-mix(in srgb, var(--a-text) 88%, var(--a-ice)) 70%, color-mix(in srgb, var(--a-text-2) 85%, var(--a-ice)) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+.m-motto strong{
+  font-weight:800;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 45%, var(--a-text)) 0%, var(--a-ice) 75%, var(--a-ice-2) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+@media (forced-colors:active){
+  .m-motto > span,
+  .m-motto strong{ background:none; color:CanvasText; -webkit-text-fill-color:CanvasText; }
 }
 .m-title{
   margin:0 0 12px;
@@ -165,8 +221,8 @@
   margin:0;
   padding:0 24px;
   border:0;
-  border-radius:var(--a-r2);
-  background:var(--a-ice);
+  border-radius:999px;
+  background:var(--a-ice-2);
   color:var(--a-night);
   font-family:var(--a-font);
   font-size:1rem;
@@ -386,10 +442,8 @@
   margin:6px 0 0;
   color:var(--a-muted);
   font-family:var(--a-font);
-  font-size:.75rem;
+  font-size:var(--m-t-label);
   font-weight:600;
-  letter-spacing:.08em;
-  text-transform:uppercase;
 }
 .m-next-now{
   margin:20px 0 0;
@@ -622,10 +676,8 @@
   padding-top:10px;
   padding-bottom:10px;
   color:var(--a-muted);
-  font-size:.75rem;
-  font-weight:700;
-  letter-spacing:.08em;
-  text-transform:uppercase;
+  font-size:var(--m-t-label);
+  font-weight:600;
 }
 .m-table .m-col-position{
   box-sizing:border-box;
@@ -1045,3 +1097,97 @@ a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
 @media (min-width:761px){
   .m-app .m-legacy .builder-page .builder-ap-bar{ top:calc(var(--a-nav-h) + 8px); }
 }
+
+/* Portrait figures: the player's photo with a fade into the night carrying name, position and one number.
+   A soft corner, no border, no panel. The rail scrolls inside itself and snaps figure by figure. */
+.m-rail{
+  display:flex;
+  gap:12px;
+  margin:0 calc(var(--m-side) * -1);
+  padding:0 var(--m-side) 4px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  scroll-padding-inline:var(--m-side);
+  scrollbar-width:none;
+  list-style:none;
+}
+.m-rail::-webkit-scrollbar{ display:none; }
+.m-rail-item{ flex:none; margin:0; padding:0; scroll-snap-align:start; }
+.m-pf{
+  position:relative;
+  isolation:isolate;
+  display:block;
+  overflow:hidden;
+  width:150px;
+  aspect-ratio:5 / 7;
+  margin:0;
+  border-radius:var(--a-r3);
+  background:radial-gradient(90% 70% at 50% 30%, var(--a-panel-3), var(--a-night));
+  color:var(--a-text);
+  font-family:var(--a-font);
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-pf--small-rail{ width:132px; }
+.m-pf--large{ width:100%; aspect-ratio:4 / 5; max-height:480px; }
+.m-pf::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background:linear-gradient(180deg, transparent 42%, color-mix(in srgb, var(--a-night) 70%, transparent) 70%, var(--a-night));
+  pointer-events:none;
+}
+.m-pf-img,
+.m-pf-fallback{ position:absolute; inset:0; display:block; width:100%; height:100%; margin:0; object-fit:cover; }
+.m-pf-fallback{ display:grid; place-items:center; }
+.m-pf-silhouette{ width:86%; height:auto; opacity:.9; }
+.m-pf-initials{
+  position:absolute;
+  top:38%;
+  left:50%;
+  transform:translate(-50%, -50%);
+  color:var(--a-text-2);
+  font-size:var(--m-t-row);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  letter-spacing:.04em;
+}
+.m-pf-who{
+  position:absolute;
+  right:12px;
+  bottom:10px;
+  left:12px;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.m-pf-name{
+  font-size:.875rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.m-pf-pos{ color:var(--a-text-2); font-size:.75rem; line-height:1.3; }
+.m-pf-stat{
+  position:absolute;
+  top:10px;
+  right:12px;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  text-shadow:0 2px 12px color-mix(in srgb, var(--a-night) 70%, transparent);
+}
+.m-pf-num{ font-size:1.375rem; font-stretch:var(--a-wide); font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.m-pf-unit{ color:var(--a-text-2); font-size:.75rem; font-weight:600; }
+.m-pf--large .m-pf-name{ font-size:var(--m-t-section); }
+.m-pf--large .m-pf-pos{ font-size:var(--m-t-body); }
+.m-pf--large .m-pf-num{ font-size:var(--m-t-figure); color:var(--a-star); }
+.m-pf--large .m-pf-who{ right:20px; bottom:18px; left:20px; }
+.m-pf--large .m-pf-stat{ top:auto; right:20px; bottom:18px; }
+.m-pf--skeleton .m-pf-silhouette{ opacity:.35; }
+a.m-pf:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }

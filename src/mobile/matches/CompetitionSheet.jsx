@@ -97,7 +97,7 @@ export function CompetitionSheet({ open, locale, title, current, onSelect, onClo
   return (
     <dialog ref={dialogRef} className="m-sheet" aria-labelledby={titleId} onClose={handleNativeClose} onClick={handleClick} onKeyDown={handleDialogKeyDown}>
       <div className="m-sheet-body">
-        <h2 className="m-kicker m-sheet-title" id={titleId}>{title}</h2>
+        <h2 className="m-label m-sheet-title" id={titleId}>{title}</h2>
         <div className="m-sheet-list" role="radiogroup" aria-labelledby={titleId} onKeyDown={handleKeyDown}>
           {COMPETITIONS.map((competition, index) => {
             const checked = index === currentIndex;

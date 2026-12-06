@@ -4,13 +4,10 @@ import { getPlayerProfileHref, getPositionName, getStandoutStat, getStatBests, g
 import { useNexRoster } from "../../hooks/useNexData.js";
 import { useVpgRoster } from "../../hooks/useVpgRoster.js";
 import { getMobileCopy } from "../mobileCopy.js";
+import { initials } from "../shared/portraitModel.js";
 
 const LEAGUES = ["vpg", "nex"];
 const SKELETON_ROWS = [0, 1, 2];
-
-function initials(name) {
-  return String(name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "AL";
-}
 
 // A small editorial figure, not a framed card. Players without art, or art that fails, get initials.
 function Portrait({ player, league }) {
@@ -107,7 +104,7 @@ export function MobileSquadView({ locale, copy, league, onLeague, feed }) {
         {waiting && <SkeletonRows/>}
         {!waiting && groups.map((group) => (
           <section className="m-sq-group" key={group.id} aria-labelledby={`m-sq-${league}-${group.id}`}>
-            <h2 className="m-kicker m-sq-kicker" id={`m-sq-${league}-${group.id}`}>{group.label}</h2>
+            <h2 className="m-label m-sq-kicker" id={`m-sq-${league}-${group.id}`}>{group.label}</h2>
             <ul className="m-sq-list">
               {group.players.map((player, index) => (
                 <PlayerRow key={player.id || player.profileUrl || `${player.name}-${index}`} player={player} league={league} locale={locale} copy={squad} bests={bests}/>

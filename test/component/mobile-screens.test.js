@@ -19,6 +19,7 @@ let MobileSquadView;
 let MobilePlayView;
 let MobileClubView;
 let getVerifiedHonours;
+let PortraitFigure;
 
 before(async () => {
   try {
@@ -40,6 +41,7 @@ before(async () => {
     ({ MobilePlayView } = await vite.ssrLoadModule("/src/mobile/play/MobilePlay.jsx"));
     ({ MobileClubView } = await vite.ssrLoadModule("/src/mobile/club/MobileClub.jsx"));
     ({ getVerifiedHonours } = await vite.ssrLoadModule("/src/content/honours/index.js"));
+    ({ PortraitFigure } = await vite.ssrLoadModule("/src/mobile/shared/Portrait.jsx"));
   } catch (error) {
     console.error("Mobile component test loader failed", error);
     await vite?.close();
@@ -404,4 +406,36 @@ test("club shows only the first three honours", () => {
   const markup = renderClub({ honours:many });
   assert.match(markup, /Kupa 3/);
   assert.doesNotMatch(markup, /Kupa 4/);
+});
+
+test("no tab root uses the old uppercase kicker", () => {
+  const screens = {
+    home:renderHome({ hero:{ kind:"no-match" }, lastResult:null, standing:null, status:"live" }),
+    matches:renderMatches(),
+    squad:renderSquad(),
+    play:renderPlay("tr", [{ playerId:"Oyuncu", score:9 }]),
+    club:renderClub(),
+  };
+  for (const [name, markup] of Object.entries(screens)) assert.doesNotMatch(markup, /m-kicker/, name);
+});
+
+function renderPortrait(player, league = "vpg") {
+  return renderToStaticMarkup(React.createElement(PortraitFigure, {
+    player, league, locale:"tr", copy:getMobileCopy("tr").squad, bests:null, size:"rail",
+  }));
+}
+
+test("portrait figure falls back to the silhouette", () => {
+  const markup = renderPortrait({ id:"999", name:"Ad Soyad", position:"ST", apps:3 });
+  assert.match(markup, /player-silhouette-192\.webp/);
+  assert.match(markup, />AD</);
+  assert.doesNotMatch(markup, /\/players\/vpg\/999/);
+});
+
+test("portrait figure links a VPG player and shows the 360 image", () => {
+  const markup = renderPortrait({ id:"868786", name:"Xwrdodo", position:"ST", goals:23, apps:30 });
+  assert.match(markup, /href="\/tr\/[^"]*vpg-868786"/);
+  assert.match(markup, /src="\/players\/vpg\/868786-360\.webp"/);
+  assert.match(markup, /translate="no"/);
+  assert.match(markup, /class="m-pf m-pf--rail"/);
 });
