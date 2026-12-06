@@ -1382,9 +1382,24 @@
   position:sticky;
   top:var(--m-mx-stick);
   z-index:2;
-  background:color-mix(in srgb, var(--a-night) 94%, transparent);
-  -webkit-backdrop-filter:blur(14px);
-  backdrop-filter:blur(14px);
+  background:none;
+}
+/* The head is the lower half of the sticky band, not a card: one sheet of the band's own glass, edge to edge,
+   behind every label (drawn by the first cell), with the band's hairline under it. */
+.m-screen.m-matches{ overflow-x:clip; }
+.m-table-wrap:not(.m-table-wrap--all) thead th:first-child::before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:calc(var(--m-side) * -1);
+  z-index:-1;
+  width:100vw;
+  background:color-mix(in srgb, var(--a-night) 62%, transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  border-bottom:1px solid color-mix(in srgb, var(--a-text) 8%, transparent);
+  pointer-events:none;
 }
 /* One heading per day, sticky under the band while that day's matches pass; today and its neighbours named. */
 .m-mx-days{ margin:0; }
