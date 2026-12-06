@@ -1414,6 +1414,93 @@
 .m-mx-list--fixtures .m-mx-time{ display:block; color:var(--a-text); font-size:1.05rem; font-weight:800; font-variant-numeric:tabular-nums; }
 .m-mx-list--fixtures .m-mx-item--next .m-mx-time{ color:var(--a-star); font-size:1.25rem; }
 
+/* Standings: the race around ALTAIR under its place, in the copy column: up for the teams ahead, down for the
+   one it leads, the number lit. */
+.m-mx-gaps{
+  grid-column:2;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin:14px 0 0;
+  padding:12px 0 0;
+  list-style:none;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--a-rule-2) 80%, transparent), transparent 90%) top / 100% 1px no-repeat;
+  font-family:var(--a-font);
+}
+.m-mx-gap{
+  position:relative;
+  padding-left:16px;
+  color:var(--a-text-2);
+  font-size:.9rem;
+  font-weight:600;
+  line-height:1.35;
+}
+.m-mx-gap strong{ color:var(--a-text); font-weight:800; font-variant-numeric:tabular-nums; }
+.m-mx-gap::before{
+  content:"";
+  position:absolute;
+  top:.5em;
+  left:0;
+  width:8px;
+  height:7px;
+  background:var(--a-muted);
+  clip-path:polygon(50% 0, 100% 100%, 0 100%);
+}
+.m-mx-gap--below::before{ background:var(--a-win); clip-path:polygon(0 0, 100% 0, 50% 100%); }
+.m-mx-gap--below strong{ color:var(--a-win); }
+
+/* The columns switch as a pill in the row above the table, lit while every column shows. */
+.m-mx-columns{
+  min-height:40px;
+  padding:0 16px;
+  border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+  color:var(--a-text-2);
+  font-size:var(--m-t-label);
+  font-weight:700;
+  transition:background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.m-mx-columns::before{ display:none; }
+.m-mx-columns[aria-pressed="true"]{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 24%, transparent), color-mix(in srgb, var(--a-ice) 9%, transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 40%, transparent);
+  color:var(--a-text);
+}
+@media (forced-colors:active){ .m-mx-columns[aria-pressed="true"]{ outline:2px solid Highlight; } }
+
+/* Each row's rule is its points: a line as long as its share of the leader's points, so the table reads as a
+   race at a glance; ALTAIR's in crest light. The lines grow in once when the table arrives. */
+@property --m-grow{ syntax:"<number>"; inherits:true; initial-value:1; }
+@keyframes m-table-grow{ from{ --m-grow:0; } }
+.m-table-wrap:not(.m-table-wrap--all) tbody th,
+.m-table-wrap:not(.m-table-wrap--all) tbody td{ border-bottom-color:transparent; }
+.m-table-wrap:not(.m-table-wrap--all) tbody{ animation:m-table-grow .9s cubic-bezier(.2, .7, .2, 1) both; }
+.m-table-wrap:not(.m-table-wrap--all) tbody tr{
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--a-ice) 46%, transparent), color-mix(in srgb, var(--a-ice) 16%, transparent)) left bottom / calc(var(--m-share, 0) * var(--m-grow, 1) * 100%) 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--a-rule) 45%, transparent), color-mix(in srgb, var(--a-rule) 45%, transparent)) left bottom / 100% 1px no-repeat;
+}
+.m-table-wrap:not(.m-table-wrap--all) tbody tr.is-altair{
+  background:
+    linear-gradient(90deg, var(--a-star), color-mix(in srgb, var(--a-star) 45%, transparent)) left bottom / calc(var(--m-share, 0) * var(--m-grow, 1) * 100%) 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--a-rule) 45%, transparent), color-mix(in srgb, var(--a-rule) 45%, transparent)) left bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--a-star-soft), transparent 85%);
+}
+/* ALTAIR's row carries an edge light at the screen's edge, as its results do. */
+.m-table .is-altair .m-col-position{ position:relative; }
+.m-table .is-altair .m-col-position::before{
+  content:"";
+  position:absolute;
+  top:8px;
+  bottom:8px;
+  left:calc(var(--m-side) * -1);
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background:var(--a-star);
+  box-shadow:0 0 14px color-mix(in srgb, var(--a-star) 60%, transparent);
+}
+.m-table-wrap--all .is-altair .m-col-position::before{ display:none; }
+
 @media (prefers-reduced-motion: reduce){
   .m-tab,
   .m-tab svg,
@@ -1422,7 +1509,8 @@
   .m-tab-lens,
   .m-seg--pills > *,
   .m-seg--pills > .m-seg-lens,
-  .m-sq-jump button{ transition:none; }
+  .m-sq-jump button,
+  .m-mx-columns{ transition:none; }
   .m-tab:active svg,
   .m-btn:active,
   a.m-pf:active{ transform:none; }
@@ -1434,7 +1522,8 @@
   .m-home-hero .m-home-motto,
   .m-home-hero .m-home-lede,
   .m-home-hero .m-home-actions,
-  .m-rail-item{ animation:none; }
+  .m-rail-item,
+  .m-table-wrap:not(.m-table-wrap--all) tbody{ animation:none; }
 }
 
 /* Squad opens on its own name, no player singled out: the title large and lit in a pool of crest light that

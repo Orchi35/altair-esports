@@ -229,6 +229,25 @@ test("standings open on ALTAIR's place: rank, then points, played and goal diffe
   assert.doesNotMatch(without, /m-mx-spot/, "no summary when ALTAIR is not in the table");
 });
 
+test("ALTAIR's place names the race around it: the leader, the place above and the place below", () => {
+  const markup = renderMatches();
+  assert.match(markup, /class="m-mx-gaps"[\s\S]*?<\/ul>[\s\S]*?<table/);
+  assert.match(markup, /m-mx-gap--leader">Liderin <strong>6 puan<\/strong> gerisinde</);
+  assert.match(markup, /m-mx-gap--above">6\. sıranın <strong>1 puan<\/strong> gerisinde</);
+  assert.match(markup, /m-mx-gap--below">8\. sıranın <strong>1 puan<\/strong> önünde</);
+  const en = renderMatches({ locale:"en", copy:getMobileCopy("en") });
+  assert.match(en, /m-mx-gap--leader"><strong>6 pts<\/strong> behind the leader</);
+  assert.match(en, /m-mx-gap--below"><strong>1 pt<\/strong> clear of 8th</);
+  const level = renderMatches({ data:{ ...READY_STANDINGS, rows:MATCH_ROWS.map((row) => (row.position === 8 ? { ...row, points:92 } : row)) } });
+  assert.match(level, /m-mx-gap--below">8\. sıra ile <strong>puanlar eşit<\/strong></);
+});
+
+test("every standings row carries its share of the leader's points for the bar under it", () => {
+  const markup = renderMatches();
+  assert.match(markup, /<tr style="--m-share:1">[\s\S]*?Team 1</);
+  assert.match(markup, /<tr style="--m-share:0\.93877\d*" class="is-altair" aria-current="true"/);
+});
+
 test("fixtures mark the first match as next; results colour the row by outcome and light the winning score", () => {
   const match = { href:"/tr/maclar/m", external:false, startsAt:"2026-12-07T20:45:00.000Z", home:"ALTAIR eSports", away:"MBK FOLD", isAltairHome:true, isAltairAway:false };
   const fixtures = renderMatches({ view:"fixtures", data:{ ...READY_STANDINGS, rows:[], matches:[

@@ -11,6 +11,7 @@ import { PillSwitch } from "../shared/PillSwitch.jsx";
 import { CompetitionSheet } from "./CompetitionSheet.jsx";
 import { getCompetition, getRememberedCompetition, MATCH_VIEWS, rememberCompetition, selectCompetitionView } from "./competitionModel.js";
 import { groupMatchesByDay } from "./matchDays.js";
+import { pointShare, standingsGaps } from "./standingsModel.js";
 
 const TIMEZONE = "Europe/Istanbul";
 const SOURCE_COPY = Object.freeze({ "vpg-elite":"vpg", "vpg-cup":"vpg", nex:"nex", "eml-archive":"eml" });
@@ -49,14 +50,16 @@ function readRestored(restoredRef) {
   return restoredRef.current;
 }
 
-// ALTAIR's place before the table: the rank large, the name, then points, played and goal difference.
-function Spot({ row, copy }) {
+// ALTAIR's place before the table: the rank large, the name, then points, played and goal difference,
+// and under them the race around it: the leader, the place above and the place below, in points.
+function Spot({ row, rows, copy }) {
   const [figure, word] = copy.place(row.position);
   const parts = [
     row.points !== null && row.points !== undefined ? copy.spot.points(row.points) : null,
     row.played !== null && row.played !== undefined ? copy.spot.played(row.played) : null,
     row.goalDifference !== null && row.goalDifference !== undefined ? copy.spot.goalDifference(signed(row.goalDifference)) : null,
   ].filter(Boolean);
+  const gaps = standingsGaps(rows, row);
   return (
     <div className="m-mx-spot">
       <p className="m-mx-spot-rank"><span className="m-figure">{figure}</span> <span className="m-mx-spot-label">{word}</span></p>
@@ -64,6 +67,16 @@ function Spot({ row, copy }) {
         <span className="m-mx-spot-name" translate="no">{row.name}</span>
         {parts.length > 0 && <span className="m-mx-spot-line">{parts.join(" · ")}</span>}
       </p>
+      {gaps.length > 0 && (
+        <ul className="m-mx-gaps">
+          {gaps.map((gap) => {
+            const [before, lit, after] = gap.points === 0
+              ? copy.gaps.level(gap.position)
+              : gap.kind === "leader" ? copy.gaps.leader(gap.points) : copy.gaps[gap.kind](gap.position, gap.points);
+            return <li key={gap.kind} className={`m-mx-gap m-mx-gap--${gap.kind}`}>{before}<strong>{lit}</strong>{after}</li>;
+          })}
+        </ul>
+      )}
     </div>
   );
 }
@@ -92,9 +105,10 @@ function Standings({ rows, label, copy, competition, restoredRef, mountCompetiti
   }, [competition, mountCompetition, restoredRef]);
 
   const altair = rows.find((row) => row.isAltair);
+  const topPoints = Math.max(0, ...rows.map((row) => (Number.isFinite(row.points) ? row.points : 0)));
   return (
     <>
-      {altair && Number.isFinite(altair.position) && <Spot row={altair} copy={copy}/>}
+      {altair && Number.isFinite(altair.position) && <Spot row={altair} rows={rows} copy={copy}/>}
       <div className="m-mx-meta">
         <p className="m-mx-count">{copy.teams(rows.length)}</p>
         <button
@@ -131,6 +145,7 @@ function Standings({ rows, label, copy, competition, restoredRef, mountCompetiti
             {rows.map((row) => (
               <tr
                 key={`${row.position}-${row.name}`}
+                style={{ "--m-share":pointShare(row, topPoints) }}
                 ref={row.isAltair ? altairRef : undefined}
                 className={row.isAltair ? "is-altair" : undefined}
                 aria-current={row.isAltair ? "true" : undefined}

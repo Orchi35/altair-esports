@@ -62,6 +62,20 @@ function matchesCopy(langCode, own) {
     spot:Object.freeze(tr
       ? { points:(n) => `${n} puan`, played:(n) => `${n} maç`, goalDifference:(value) => `averaj ${value}` }
       : { points:(n) => `${n} pts`, played:(n) => `${n} played`, goalDifference:(value) => `GD ${value}` }),
+    // The race around ALTAIR, as [before, figure, after]: the figure is the lit part of the line.
+    gaps:Object.freeze(tr
+      ? {
+        leader:(n) => ["Liderin ", `${n} puan`, " gerisinde"],
+        above:(p, n) => [`${p}. sıranın `, `${n} puan`, " gerisinde"],
+        below:(p, n) => [`${p}. sıranın `, `${n} puan`, " önünde"],
+        level:(p) => [`${p}. sıra ile `, "puanlar eşit", ""],
+      }
+      : {
+        leader:(n) => ["", n === 1 ? "1 pt" : `${n} pts`, " behind the leader"],
+        above:(p, n) => ["", n === 1 ? "1 pt" : `${n} pts`, ` behind ${ordinal(p)}`],
+        below:(p, n) => ["", n === 1 ? "1 pt" : `${n} pts`, ` clear of ${ordinal(p)}`],
+        level:(p) => ["Level on points with ", ordinal(p), ""],
+      }),
     next:tr ? "Sıradaki" : "Next",
     days:Object.freeze(tr ? { yesterday:"Dün", today:"Bugün", tomorrow:"Yarın" } : { yesterday:"Yesterday", today:"Today", tomorrow:"Tomorrow" }),
     sources:Object.freeze({
