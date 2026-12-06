@@ -158,7 +158,13 @@ export default function MobileApp() {
             : route.name === "play" ? <MobilePlay locale={locale}/>
               : route.name === "club" ? <MobileClub locale={locale} hash={route.hash} onLanguageChange={switchLocale}/>
                 : <ReusedPage route={route} matchCenter={matchCenter} refetch={refetchMatchCenter}/>}
-      <MobileTabBar active={tab} locale={locale} copy={copy} onSelect={handleTabSelect}/>
+      <MobileTabBar
+        active={route.isNotFound ? null : tab}
+        current={isTabRoot ? "page" : "true"}
+        locale={locale}
+        copy={copy}
+        onSelect={handleTabSelect}
+      />
     </div>
   );
 }

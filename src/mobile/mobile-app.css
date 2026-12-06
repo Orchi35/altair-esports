@@ -92,7 +92,7 @@
   transition:color .18s ease;
   -webkit-tap-highlight-color:transparent;
 }
-.m-tab[aria-current="page"]{ color:var(--a-ice); }
+.m-tab[aria-current]{ color:var(--a-ice); }
 .m-tab:focus-visible,
 .m-back:focus-visible,
 .m-mark:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }

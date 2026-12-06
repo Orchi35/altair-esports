@@ -241,7 +241,7 @@ test("player league selection isolates stats and matches and survives refresh on
     await page.waitFor("Boolean(document.querySelector('.m-app .nex-player-performance .vpg-match'))",{message:"Nex profile in the mobile shell after refresh"});
     assert.equal(await page.evaluate("location.pathname+location.hash"),"/tr/oyuncular/vpg-1#nex");
     assert.equal(await page.evaluate("document.querySelector('.m-topbar .m-back')?.getAttribute('href')"),"/tr/kadro");
-    assert.equal(await page.evaluate("document.querySelector('.m-tabbar a[aria-current=\"page\"]').getAttribute('href')"),"/tr/kadro");
+    assert.equal(await page.evaluate("document.querySelector('.m-tabbar a[aria-current=\"true\"]').getAttribute('href')"),"/tr/kadro");
     assert.equal(await page.evaluate("document.querySelector('.vpg-profile-metrics dd').textContent"),"3");
     assert.equal(await page.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
     await page.click('.player-league-switch button:nth-child(1)');

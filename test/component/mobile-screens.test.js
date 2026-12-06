@@ -60,6 +60,15 @@ test("tab bar marks exactly one active tab and links to localized roots", () => 
   assert.match(markup, /aria-current="page"[^>]*href="\/tr\/kadro"|href="\/tr\/kadro"[^>]*aria-current="page"/);
 });
 
+test("tab bar marks a detail route's tab as current but not as the page, and no tab on a page outside the tabs", () => {
+  const copy = getMobileCopy("tr");
+  const detail = renderToStaticMarkup(React.createElement(MobileTabBar, { active:"squad", current:"true", locale:"tr", copy }));
+  assert.equal((detail.match(/aria-current=/g) || []).length, 1);
+  assert.match(detail, /aria-current="true"[^>]*href="\/tr\/kadro"|href="\/tr\/kadro"[^>]*aria-current="true"/);
+  const notFound = renderToStaticMarkup(React.createElement(MobileTabBar, { active:null, locale:"tr", copy }));
+  assert.equal((notFound.match(/aria-current=/g) || []).length, 0);
+});
+
 test("top bar shows back on detail pages and the mark on home", () => {
   const copy = getMobileCopy("tr");
   const detail = renderToStaticMarkup(React.createElement(MobileTopBar, { title:"Maçlar", backHref:"/tr/maclar", locale:"tr", copy }));

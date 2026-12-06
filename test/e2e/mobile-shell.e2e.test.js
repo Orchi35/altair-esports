@@ -57,7 +57,8 @@ test("builder keeps the tab bar on a phone", async () => {
     await page.navigate(`${server.baseUrl}/tr/builder`);
     await page.waitFor("Boolean(document.querySelector('.builder-toolbar'))", { message:"builder" });
     assert.equal(await page.evaluate(tabBarShown), true, "the tab bar is shown on the builder route");
-    assert.equal(await page.evaluate("document.querySelector('.m-tab[aria-current=page]').getAttribute('href')"), "/tr/oyna");
+    assert.equal(await page.evaluate("document.querySelector('.m-tab[aria-current=true]').getAttribute('href')"), "/tr/oyna");
+    assert.equal(await page.evaluate("document.querySelectorAll('.m-tab[aria-current]').length"), 1);
   } finally {
     await page.setViewport(1280, 900);
   }
@@ -65,6 +66,8 @@ test("builder keeps the tab bar on a phone", async () => {
 
 const ROOTS = ["/tr", "/tr/maclar", "/tr/kadro", "/tr/oyna", "/tr/kulup"];
 const activeTabHref = "document.querySelector('.m-tabbar a[aria-current=\"page\"]')?.getAttribute('href') ?? null";
+// The tab a page inside a tab belongs to: aria-current "true", not "page".
+const tabCurrent = "(() => { const tab = document.querySelector('.m-tabbar a[aria-current]'); return tab ? `${tab.getAttribute('href')} ${tab.getAttribute('aria-current')}` : null; })()";
 const sheetOpen = "document.querySelector('dialog.m-sheet')?.open === true";
 
 // Collects uncaught exceptions and console.error calls from the page while a test runs.
@@ -159,7 +162,8 @@ test("legacy home hashes open their phone screen", async () => {
     for (const { from, to, tab } of LEGACY_HASHES) {
       await freshLoad(`${server.baseUrl}${from}`);
       await page.waitFor(`location.pathname + location.hash === ${JSON.stringify(to)} && Boolean(document.querySelector('.m-app .m-tabbar'))`, { message:`legacy ${from} → ${to}` });
-      assert.equal(await page.evaluate(activeTabHref), tab, `active tab after ${from}`);
+      // A club view or reused page marks its tab as current ("true"); a tab root marks it as the page.
+      assert.equal(await page.evaluate("document.querySelector('.m-tabbar a[aria-current]')?.getAttribute('href') ?? null"), tab, `active tab after ${from}`);
     }
   } finally {
     await page.setViewport(1280, 900);
@@ -212,13 +216,14 @@ test("no tab overflows at phone widths", async () => {
 });
 
 // Detail and other non-root pages reuse the desktop page inside the shell: one heading, one main, no desktop
-// header or footer, a back arrow to their tab root, and their tab marked in the bar.
+// header or footer, a back arrow to their tab root, and their tab marked as current (not as the page) in the bar.
 const REUSED = [
-  { path:"/tr/basarilar", back:"/tr/kulup", tab:"/tr/kulup" },
-  { path:"/tr/partnerlik", back:"/tr/kulup", tab:"/tr/kulup" },
-  { path:"/tr/oyuncular/vpg-732864", back:"/tr/kadro", tab:"/tr/kadro" },
-  { path:"/tr/maclar/match-vpg-1", back:"/tr/maclar", tab:"/tr/maclar" },
-  { path:"/tr/yok-boyle-sayfa", back:null, tab:"/tr" },
+  { path:"/tr/basarilar", back:"/tr/kulup", tab:"/tr/kulup true" },
+  { path:"/tr/partnerlik", back:"/tr/kulup", tab:"/tr/kulup true" },
+  { path:"/tr/oyuncular/vpg-732864", back:"/tr/kadro", tab:"/tr/kadro true" },
+  { path:"/tr/maclar/match-vpg-1", back:"/tr/maclar", tab:"/tr/maclar true" },
+  // A page that is not found belongs to no tab.
+  { path:"/tr/yok-boyle-sayfa", back:null, tab:null },
 ];
 
 test("reused pages keep one heading and one main inside the shell", async () => {
@@ -233,7 +238,7 @@ test("reused pages keep one heading and one main inside the shell", async () => 
         menu:Boolean(document.querySelector('.nav-menu-toggle')),
         footer:Boolean(document.querySelector('footer.site-footer')),
         back:document.querySelector('.m-topbar .m-back')?.getAttribute('href') ?? null,
-        tab:${activeTabHref},
+        tab:${tabCurrent},
       })`);
       assert.deepEqual(state, { h1:1, main:1, menu:false, footer:false, back, tab }, path);
     }

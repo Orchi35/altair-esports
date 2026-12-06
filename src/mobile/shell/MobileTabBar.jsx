@@ -4,7 +4,9 @@ import { ClubIcon, HomeIcon, MatchesIcon, PlayIcon, SquadIcon } from "./MobileIc
 
 const TAB_ICONS = Object.freeze({ home:HomeIcon, matches:MatchesIcon, squad:SquadIcon, play:PlayIcon, club:ClubIcon });
 
-export function MobileTabBar({ active, locale, copy, onSelect }) {
+// `active` is the tab the route belongs to (none on a page outside the tabs, such as the 404). `current` says how
+// it is current: "page" on the tab root itself, "true" on a page inside that tab (a profile, a match, a club view).
+export function MobileTabBar({ active, current = "page", locale, copy, onSelect }) {
   return (
     <nav className="m-tabbar" aria-label={copy.navLabel}>
       {MOBILE_TABS.map((tab) => {
@@ -15,7 +17,7 @@ export function MobileTabBar({ active, locale, copy, onSelect }) {
             key={tab}
             className="m-tab"
             href={getRoutePath(tab, locale)}
-            aria-current={isActive ? "page" : undefined}
+            aria-current={isActive ? current : undefined}
             onClick={onSelect ? (event) => onSelect(tab, event) : undefined}
           >
             <Icon/>
