@@ -374,14 +374,29 @@ test("play hides the leaderboard without entries and links both games", () => {
   assert.match(image, /stadium-v1\.webp/);
   assert.match(image, /width="1536"/);
   assert.match(image, /height="1024"/);
+  // The stadium is the hero under the clear bar, with the game's name in hero type and the one pill.
+  assert.match(empty, /<main class="m-screen m-play m-screen--hero"/);
+  assert.match(empty, /<h1 class="m-hero-title"[^>]*>Oyna<\/h1>/);
+  assert.match(empty, /<h2 class="m-motto m-pl-title"[^>]*>Penalty Arena\.<\/h2>/);
+  assert.match(empty, /<a class="m-btn m-pl-cta" href="\/tr\/penalti">Oyna<\/a>/);
 });
 
 test("play lists the weekly leaders with rank, name and score", () => {
   const markup = renderPlay("en", [{ playerId:"ORC-HI", score:1200 }, { playerId:"Nova", score:900 }]);
   assert.match(markup, /Top this week/);
   assert.match(markup, /ORC-HI/);
-  assert.match(markup, />1200</);
+  assert.match(markup, /class="m-figure m-pl-score">1200</);
   assert.match(markup, /href="\/en\/penalty"/);
+});
+
+test("play builder is a section with its own heading and create link", () => {
+  const markup = renderPlay("tr", []);
+  const builder = markup.match(/<section class="m-pl-builder"[\s\S]*?<\/section>/);
+  assert.ok(builder, "builder section");
+  assert.match(builder[0], /<h2[^>]*>FC27 Builder<\/h2>/);
+  assert.match(builder[0], /FC27 oyuncunu oluştur, kaydet ve paylaş\./);
+  assert.match(builder[0], /<a class="m-link[^"]*" href="\/tr\/builder">Oluştur<span aria-hidden="true">/);
+  assert.match(builder[0], /player-silhouette-192\.webp/);
 });
 
 function renderClub({ locale = "tr", view = null, honours = getVerifiedHonours(), onLanguageChange = () => {} } = {}) {

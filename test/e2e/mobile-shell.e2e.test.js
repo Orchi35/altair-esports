@@ -500,6 +500,21 @@ test("squad has no sideways scroll at 320 with rails", async () => {
   }
 });
 
+test("play's pill sits in the bottom half of the screen, above the tab bar", async () => {
+  await page.setViewport(390, 844);
+  try {
+    await freshLoad(`${server.baseUrl}/tr/oyna`);
+    await page.waitFor("Boolean(document.querySelector('.m-play .m-pl-cta'))", { message:"play screen" });
+    const cta = await page.evaluate(rect(".m-pl-cta"));
+    const innerHeight = await page.evaluate("innerHeight");
+    const tabbar = await page.evaluate("document.querySelector('.m-tabbar').getBoundingClientRect().height");
+    assert.ok(cta.top > innerHeight / 2, `pill top ${cta.top} is above half the screen ${innerHeight / 2}`);
+    assert.ok(cta.bottom < innerHeight - tabbar, `pill bottom ${cta.bottom} is under the tab bar at ${innerHeight - tabbar}`);
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
 test("Matches never shows a clear bar", async () => {
   await page.setViewport(390, 844);
   try {

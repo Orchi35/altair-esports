@@ -9,48 +9,52 @@ export function MobilePlayView({ locale, copy, leaders }) {
   const heroRef = useRef(null);
   useHeroOverlay(heroRef);
   return (
-    <main className="m-screen m-play" id="main-content" tabIndex="-1">
-      <h1 className="m-sr">{copy.tabs.play}</h1>
-      <section className="m-pl-hero" aria-labelledby="m-pl-penalty" ref={heroRef}>
-        <div className="m-pl-media">
-          <img
-            className="m-pl-img"
-            src="/games/penalty/stadium-v1.webp"
-            alt=""
-            width="1536"
-            height="1024"
-            decoding="async"
-          />
-        </div>
-        <div className="m-pl-copy">
-          <h2 className="m-title m-pl-title" id="m-pl-penalty">{play.penaltyTitle}</h2>
+    <main className="m-screen m-play m-screen--hero" id="main-content" tabIndex="-1">
+      {/* The stadium full bleed under the clear bar; the game's name, its line and the one pill sit at its foot. */}
+      <section className="m-hero m-pl-hero" aria-labelledby="m-pl-penalty" ref={heroRef}>
+        <img
+          className="m-hero-img m-pl-img"
+          src="/games/penalty/stadium-v1.webp"
+          alt=""
+          width="1536"
+          height="1024"
+          decoding="async"
+          fetchPriority="high"
+        />
+        <h1 className="m-hero-title">{copy.tabs.play}</h1>
+        <div className="m-hero-copy">
+          <h2 className="m-motto m-pl-title" id="m-pl-penalty">{play.penaltyTitle}</h2>
           <p className="m-pl-tagline">{play.tagline}</p>
           <a className="m-btn m-pl-cta" href={getRoutePath("penalty", locale)}>{play.cta}</a>
         </div>
       </section>
-      <a className="m-row m-pl-builder" href={getRoutePath("builder", locale)}>
-        {/* Builder's own blank-player silhouette, so the row shows what the tool makes. */}
-        <img className="m-pl-figure" src="/builder/player-silhouette-192.webp" alt="" width="192" height="192" decoding="async" loading="lazy"/>
-        <span className="m-pl-who">
-          <span className="m-pl-name">{play.builderTitle}</span>
-          <span className="m-pl-desc">{play.builderText}</span>
-        </span>
-        <span className="m-pl-arrow" aria-hidden="true">→</span>
-      </a>
-      {leaders.length > 0 && (
-        <section className="m-pl-board" aria-labelledby="m-pl-top">
-          <h2 className="m-label" id="m-pl-top">{play.topWeek}</h2>
-          <ol className="m-pl-list">
-            {leaders.map((entry, index) => (
-              <li className="m-pl-leader" key={`${entry.playerId}-${index}`}>
-                <span className="m-pl-rank">{index + 1}</span>
-                <span className="m-pl-player" translate="no">{entry.playerId}</span>
-                <span className="m-pl-score">{entry.score}</span>
-              </li>
-            ))}
-          </ol>
+      <div className="m-pl-body">
+        {/* Builder as an editorial figure: its own blank player in blue light, then what it does and the way in. */}
+        <section className="m-pl-builder" aria-labelledby="m-pl-builder">
+          <span className="m-pl-figure" aria-hidden="true">
+            <img src="/builder/player-silhouette-192.webp" alt="" width="192" height="192" decoding="async" loading="lazy"/>
+          </span>
+          <div className="m-pl-who">
+            <h2 className="m-section-title" id="m-pl-builder">{play.builderTitle}</h2>
+            <p className="m-pl-desc">{play.builderText}</p>
+            <a className="m-link m-pl-create" href={getRoutePath("builder", locale)}>{play.builderLink}<span aria-hidden="true">&nbsp;→</span></a>
+          </div>
         </section>
-      )}
+        {leaders.length > 0 && (
+          <section className="m-pl-board" aria-labelledby="m-pl-top">
+            <h2 className="m-label" id="m-pl-top">{play.topWeek}</h2>
+            <ol className="m-pl-list">
+              {leaders.map((entry, index) => (
+                <li className="m-pl-leader" key={`${entry.playerId}-${index}`}>
+                  <span className="m-pl-rank">{index + 1}</span>
+                  <span className="m-pl-player" translate="no">{entry.playerId}</span>
+                  <span className="m-figure m-pl-score">{entry.score}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
     </main>
   );
 }

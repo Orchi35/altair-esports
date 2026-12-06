@@ -102,6 +102,7 @@ function playCopy(tr) {
     cta:tr ? "Oyna" : "Play",
     builderTitle:"FC27 Builder",
     builderText:tr ? "FC27 oyuncunu oluştur, kaydet ve paylaş." : "Create, save and share your FC27 player.",
+    builderLink:tr ? "Oluştur" : "Create",
     topWeek:tr ? "Bu hafta zirvede" : "Top this week",
   });
 }
