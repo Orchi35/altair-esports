@@ -339,6 +339,17 @@ test("club root lists story, honours, kit, brands, follow, language, legal in or
   assert.equal((markup.match(/rel="noopener noreferrer"/g) || []).length, 6, "four channels and two legal links open outside");
 });
 
+test("club link arrows are decoration, not read aloud", () => {
+  const markup = renderClub();
+  for (const label of ["Hikâyemiz", "Tüm başarılar", "Formayı gör", "Markalar için"]) {
+    assert.match(markup, new RegExp(`>${label}<span aria-hidden="true">.→</span></a>`), label);
+  }
+  // Every arrow on the club root sits inside an aria-hidden span.
+  const arrows = (markup.match(/→/g) || []).length;
+  const hidden = (markup.match(/<span aria-hidden="true">.→<\/span>/g) || []).length;
+  assert.equal(hidden, arrows);
+});
+
 test("club honours rows say what the mark means", () => {
   const markup = renderClub();
   assert.match(markup, /Finalist/);

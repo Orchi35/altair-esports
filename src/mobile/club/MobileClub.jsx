@@ -59,7 +59,7 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
       <section className="m-cl-block" aria-labelledby="m-cl-story">
         <h2 className="m-cl-h" id="m-cl-story">{club.storyTitle}</h2>
         <p className="m-cl-text">{club.storyText}</p>
-        <a className="m-link" href={hashes.story}>{club.storyLink}</a>
+        <a className="m-link" href={hashes.story}>{club.storyLink}<span aria-hidden="true">&nbsp;→</span></a>
       </section>
 
       {topHonours.length > 0 && (
@@ -76,7 +76,7 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
               </li>
             ))}
           </ul>
-          <a className="m-link" href={getRoutePath("honours", locale)}>{club.allHonours}</a>
+          <a className="m-link" href={getRoutePath("honours", locale)}>{club.allHonours}<span aria-hidden="true">&nbsp;→</span></a>
         </section>
       )}
 
@@ -93,13 +93,13 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
         <div className="m-cl-kit-copy">
           <h2 className="m-cl-h" id="m-cl-kit">{club.kitTitle}</h2>
           <p className="m-cl-text">{club.kitColours}</p>
-          <a className="m-link" href={hashes.kit}>{club.kitLink}</a>
+          <a className="m-link" href={hashes.kit}>{club.kitLink}<span aria-hidden="true">&nbsp;→</span></a>
         </div>
       </section>
 
       <section className="m-cl-block" aria-labelledby="m-cl-brands">
         <h2 className="m-cl-h" id="m-cl-brands">{club.brandsTitle}</h2>
-        <a className="m-link" href={getRoutePath("partnerships", locale)}>{club.brandsLink}</a>
+        <a className="m-link" href={getRoutePath("partnerships", locale)}>{club.brandsLink}<span aria-hidden="true">&nbsp;→</span></a>
       </section>
 
       <section className="m-cl-block m-cl-follow" id={hashes.follow.slice(1)} aria-labelledby="m-cl-follow">
