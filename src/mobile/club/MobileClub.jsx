@@ -38,11 +38,12 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
   const messages = getMessages(locale.toUpperCase());
   const hashes = CLUB_VIEWS[locale] || CLUB_VIEWS.tr;
   const year = new Date().getFullYear();
-  // The opening block is the root's hero; the story and kit views have none, so the ref stays empty there.
+  // The crest is the root's hero; the story and kit views have none, so the bar stays solid there.
+  const legacyView = view === "story" || view === "kit";
   const heroRef = useRef(null);
-  useHeroOverlay(heroRef);
+  useHeroOverlay(heroRef, !legacyView);
 
-  if (view === "story" || view === "kit") {
+  if (legacyView) {
     return (
       <main className="m-screen m-club-view" id="main-content" tabIndex="-1">
         <h1 className="m-sr">{view === "story" ? club.storyTitle : club.kitTitle}</h1>
@@ -57,94 +58,106 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
 
   const topHonours = honours.slice(0, HONOURS_SHOWN);
   return (
-    <main className="m-screen m-club" id="main-content" tabIndex="-1">
+    <main className="m-screen m-club m-screen--hero" id="main-content" tabIndex="-1">
       <h1 className="m-sr">{copy.tabs.club}</h1>
 
-      <section className="m-cl-block" aria-labelledby="m-cl-story" ref={heroRef}>
-        <h2 className="m-cl-h" id="m-cl-story">{club.storyTitle}</h2>
-        <p className="m-cl-text">{club.storyText}</p>
-        <a className="m-link" href={hashes.story}>{club.storyLink}<span aria-hidden="true">&nbsp;→</span></a>
+      {/* The current crest large in the desktop's ray light, with the club's line in hero type at its foot. */}
+      <section className="m-hero m-cl-hero" aria-labelledby="m-cl-story" ref={heroRef}>
+        <span className="m-cl-rays" aria-hidden="true"/>
+        <img className="m-cl-crest" src="/altair-crest-384.webp" alt="" width="384" height="384" decoding="async" fetchPriority="high"/>
+        <div className="m-hero-copy">
+          <h2 className="m-motto m-cl-title" id="m-cl-story">{club.storyTitle}</h2>
+          <p className="m-cl-text m-cl-lede">{club.storyText}</p>
+          <a className="m-link" href={hashes.story}>{club.storyLink}<span aria-hidden="true">&nbsp;→</span></a>
+        </div>
       </section>
 
-      {topHonours.length > 0 && (
-        <section className="m-cl-block" aria-labelledby="m-cl-honours">
-          <h2 className="m-cl-h" id="m-cl-honours">{club.honoursTitle}</h2>
-          <ul className="m-cl-honours">
-            {topHonours.map((honour) => (
-              <li className="m-cl-honour" key={honour.id}>
-                <span className="m-cl-mark">{honour.mark}</span>
-                <span className="m-cl-who">
-                  <span className="m-cl-comp">{(honour.locales[locale] || honour.locales.tr).competition}</span>
-                  <span className="m-cl-result">{(honour.locales[locale] || honour.locales.tr).result}</span>
-                </span>
+      <div className="m-cl-body">
+
+        {topHonours.length > 0 && (
+          <section className="m-cl-block" aria-labelledby="m-cl-honours">
+            <h2 className="m-cl-h" id="m-cl-honours">{club.honoursTitle}</h2>
+            <ul className="m-cl-honours">
+              {topHonours.map((honour) => (
+                <li className="m-cl-honour" key={honour.id}>
+                  {/* A count reads as a figure ("10×"); a mark with no number is a final, said as a word. */}
+                  <span className="m-figure m-cl-mark">{/\d/.test(honour.mark) ? honour.mark : club.finalMark}</span>
+                  <span className="m-cl-who">
+                    <span className="m-cl-comp">{(honour.locales[locale] || honour.locales.tr).competition}</span>
+                    <span className="m-cl-result">{(honour.locales[locale] || honour.locales.tr).result}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <a className="m-link" href={getRoutePath("honours", locale)}>{club.allHonours}<span aria-hidden="true">&nbsp;→</span></a>
+          </section>
+        )}
+
+        <section className="m-cl-block m-cl-kit" aria-labelledby="m-cl-kit">
+          <figure className="m-cl-figure">
+            <img
+              src="/jersey/altair-jersey-front-480.webp"
+              srcSet="/jersey/altair-jersey-front-480.webp 480w, /jersey/altair-jersey-front-800.webp 800w"
+              sizes="100vw"
+              alt={club.kitAlt}
+              width="1122"
+              height="1402"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <div className="m-cl-kit-copy">
+            <h2 className="m-cl-h" id="m-cl-kit">{club.kitTitle}</h2>
+            <p className="m-cl-text">{club.kitColours}</p>
+            <a className="m-link" href={hashes.kit}>{club.kitLink}<span aria-hidden="true">&nbsp;→</span></a>
+          </div>
+        </section>
+
+        <section className="m-cl-block" aria-labelledby="m-cl-brands">
+          <h2 className="m-cl-h" id="m-cl-brands">{club.brandsTitle}</h2>
+          <a className="m-link" href={getRoutePath("partnerships", locale)}>{club.brandsLink}<span aria-hidden="true">&nbsp;→</span></a>
+        </section>
+
+        <section className="m-cl-block m-cl-follow" id={hashes.follow.slice(1)} aria-labelledby="m-cl-follow">
+          <h2 className="m-cl-h" id="m-cl-follow">{club.followTitle}</h2>
+          <ul className="m-cl-channels">
+            {SOCIAL_CHANNELS.map((channel) => (
+              <li key={channel.cls}>
+                <ExternalLink className="m-link m-cl-channel" href={channel.url} copy={club} onClick={() => trackSocialOpen(CHANNEL_KEY[channel.cls], locale)}>
+                  {channel.platform}
+                </ExternalLink>
               </li>
             ))}
           </ul>
-          <a className="m-link" href={getRoutePath("honours", locale)}>{club.allHonours}<span aria-hidden="true">&nbsp;→</span></a>
         </section>
-      )}
 
-      <section className="m-cl-block m-cl-kit" aria-labelledby="m-cl-kit">
-        <figure className="m-cl-figure">
-          <img
-            src="/jersey/altair-jersey-front-480.webp"
-            alt={club.kitAlt}
-            width="1122"
-            height="1402"
-            decoding="async"
-          />
-        </figure>
-        <div className="m-cl-kit-copy">
-          <h2 className="m-cl-h" id="m-cl-kit">{club.kitTitle}</h2>
-          <p className="m-cl-text">{club.kitColours}</p>
-          <a className="m-link" href={hashes.kit}>{club.kitLink}<span aria-hidden="true">&nbsp;→</span></a>
-        </div>
-      </section>
+        <section className="m-cl-block" aria-labelledby="m-cl-language">
+          <h2 className="m-cl-h" id="m-cl-language">{club.languageTitle}</h2>
+          <div className="m-seg m-cl-lang" role="group" aria-labelledby="m-cl-language">
+            {["tr", "en"].map((code) => (
+              <button
+                type="button"
+                key={code}
+                lang={code}
+                aria-label={club.languages[code]}
+                aria-pressed={locale === code}
+                onClick={() => onLanguageChange(code)}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </section>
 
-      <section className="m-cl-block" aria-labelledby="m-cl-brands">
-        <h2 className="m-cl-h" id="m-cl-brands">{club.brandsTitle}</h2>
-        <a className="m-link" href={getRoutePath("partnerships", locale)}>{club.brandsLink}<span aria-hidden="true">&nbsp;→</span></a>
-      </section>
-
-      <section className="m-cl-block m-cl-follow" id={hashes.follow.slice(1)} aria-labelledby="m-cl-follow">
-        <h2 className="m-cl-h" id="m-cl-follow">{club.followTitle}</h2>
-        <ul className="m-cl-channels">
-          {SOCIAL_CHANNELS.map((channel) => (
-            <li key={channel.cls}>
-              <ExternalLink className="m-link m-cl-channel" href={channel.url} copy={club} onClick={() => trackSocialOpen(CHANNEL_KEY[channel.cls], locale)}>
-                {channel.platform}
-              </ExternalLink>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="m-cl-block" aria-labelledby="m-cl-language">
-        <h2 className="m-cl-h" id="m-cl-language">{club.languageTitle}</h2>
-        <div className="m-seg m-cl-lang" role="group" aria-labelledby="m-cl-language">
-          {["tr", "en"].map((code) => (
-            <button
-              type="button"
-              key={code}
-              lang={code}
-              aria-label={club.languages[code]}
-              aria-pressed={locale === code}
-              onClick={() => onLanguageChange(code)}
-            >
-              {code.toUpperCase()}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="m-cl-block m-cl-legal" aria-labelledby="m-cl-legal">
-        <h2 className="m-sr" id="m-cl-legal">{club.legalTitle}</h2>
-        <ul className="m-cl-legal-links">
-          <li><ExternalLink className="m-link" href={SITE_LINKS.privacy} copy={club}>{club.privacy}</ExternalLink></li>
-          <li><ExternalLink className="m-link" href={SITE_LINKS.terms} copy={club}>{club.terms}</ExternalLink></li>
-        </ul>
-        <p className="m-cl-copy">© {year} <span translate="no">ALTAIR eSports</span>. {club.rights}</p>
-      </section>
+        <section className="m-cl-block m-cl-legal" aria-labelledby="m-cl-legal">
+          <h2 className="m-sr" id="m-cl-legal">{club.legalTitle}</h2>
+          <ul className="m-cl-legal-links">
+            <li><ExternalLink className="m-link" href={SITE_LINKS.privacy} copy={club}>{club.privacy}</ExternalLink></li>
+            <li><ExternalLink className="m-link" href={SITE_LINKS.terms} copy={club}>{club.terms}</ExternalLink></li>
+          </ul>
+          <p className="m-cl-copy">© {year} <span translate="no">ALTAIR eSports</span>. {club.rights}</p>
+        </section>
+      </div>
     </main>
   );
 }

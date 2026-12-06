@@ -355,6 +355,8 @@ test("Home's full table link opens the Elite B standings, whatever Matches showe
     await page.clickTrusted('.m-seg button:nth-child(3)');
     await page.clickTrusted('.m-tabbar a[href="/tr"]');
     await page.waitFor("Boolean(document.querySelector('.m-home .m-home-more'))", { message:"home league row" });
+    // With nothing scheduled the status block moves above the match once data arrives, so tap after it settles.
+    await page.waitFor(SCREEN_READY, { message:"home ready" });
     await page.clickTrusted(".m-home .m-home-more");
     await page.waitFor("location.pathname === '/tr/maclar' && Boolean(document.querySelector('.m-picker'))", { message:"matches from home" });
     assert.equal(await page.evaluate("location.hash"), "#standings");

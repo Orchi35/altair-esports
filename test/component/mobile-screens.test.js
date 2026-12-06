@@ -440,6 +440,32 @@ test("club honours rows say what the mark means", () => {
   assert.match(renderClub({ locale:"en" }), /10 Championships/);
 });
 
+test("club shows a word, not a lone letter, for a final", () => {
+  const markup = renderClub();
+  const honours = markup.slice(markup.indexOf('class="m-cl-honours"'), markup.indexOf("</ul>", markup.indexOf('class="m-cl-honours"')));
+  assert.match(honours, /class="m-figure m-cl-mark"[^>]*>Final</);
+  assert.doesNotMatch(honours, />F</);
+  assert.match(honours, /class="m-figure m-cl-mark"[^>]*>10×</);
+});
+
+test("club kit figure offers 480 and 800 sources", () => {
+  const markup = renderClub();
+  const image = markup.match(/<img[^>]*altair-jersey-front[^>]*>/)[0];
+  assert.match(image, /srcSet="\/jersey\/altair-jersey-front-480\.webp 480w, \/jersey\/altair-jersey-front-800\.webp 800w"|srcset="\/jersey\/altair-jersey-front-480\.webp 480w, \/jersey\/altair-jersey-front-800\.webp 800w"/);
+  assert.match(image, /sizes="100vw"/);
+  assert.match(image, /alt="[^"]+"/);
+});
+
+test("club opens on the crest in ray light under the clear bar", () => {
+  const markup = renderClub();
+  assert.match(markup, /<main class="m-screen m-club m-screen--hero"/);
+  const hero = markup.match(/<section class="m-hero m-cl-hero"[\s\S]*?<\/section>/);
+  assert.ok(hero, "club hero");
+  assert.match(hero[0], /src="\/altair-crest-384\.webp"/);
+  assert.match(hero[0], /<h2 class="m-motto m-cl-title" id="m-cl-story">/);
+  assert.match(markup, /<h1 class="m-sr">Kulüp<\/h1>/);
+});
+
 test("club story and kit views are one legacy page with no root blocks", () => {
   for (const view of ["story", "kit"]) {
     const markup = renderClub({ view });

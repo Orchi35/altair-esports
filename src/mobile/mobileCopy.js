@@ -118,6 +118,7 @@ function clubCopy(langCode, tr) {
     storyLink:tr ? "Hikâyemiz" : "Our story",
     honoursTitle:pages.common.honours,
     allHonours:tr ? "Tüm başarılar" : "All honours",
+    finalMark:"Final",
     kitTitle:jersey.title.join(" "),
     kitColours:`${jersey.details[0].label}: ${jersey.details[0].value}`,
     kitAlt:jersey.frontAlt,

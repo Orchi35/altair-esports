@@ -337,8 +337,7 @@
 .m-picker,
 .m-table .m-col-points,
 .m-mx-goals,
-.m-cl-h,
-.m-cl-mark{ font-stretch:var(--a-wide); }
+.m-cl-h{ font-stretch:var(--a-wide); }
 
 /* Home: the day's player full bleed under the clear bar, then what is happening, then the squad. */
 .m-screen.m-home{ overflow-x:clip; padding-inline:0; }
@@ -1050,8 +1049,39 @@
 .m-pl-player{ flex:1 1 auto; min-width:0; color:var(--a-text); font-size:var(--m-t-row); font-stretch:var(--a-wide); font-weight:700; overflow-wrap:anywhere; }
 .m-pl-leader .m-pl-score{ flex:none; color:var(--a-star); font-size:1.375rem; }
 
-/* Club: short editorial blocks, each one heading, a line or two and one link, separated by hairlines. */
-.m-club{ padding-top:8px; }
+/* Club: the crest in ray light, then short editorial blocks, each one heading, a line or two and one link. */
+.m-screen.m-club{ overflow-x:clip; padding-inline:0; }
+.m-cl-body{ padding:0 var(--m-side); }
+.m-hero.m-cl-hero{ height:auto; min-height:min(64svh, 500px); padding-top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 200px); }
+.m-cl-hero::after{ display:none; }
+/* The desktop's ray light: fine conic rays and a blue glow, fading out at the edge. */
+.m-cl-rays{
+  position:absolute;
+  z-index:-2;
+  top:-60px;
+  right:-200px;
+  width:560px;
+  height:560px;
+  border-radius:50%;
+  background:
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--a-ice) 10%, transparent) 0 2deg, transparent 2deg 9deg),
+    radial-gradient(closest-side, color-mix(in srgb, var(--a-star) 40%, transparent), color-mix(in srgb, var(--a-star) 8%, transparent) 55%, transparent);
+  -webkit-mask:radial-gradient(closest-side, var(--a-night) 40%, transparent);
+  mask:radial-gradient(closest-side, var(--a-night) 40%, transparent);
+  pointer-events:none;
+}
+.m-cl-crest{
+  position:absolute;
+  z-index:-1;
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 4px);
+  right:-24px;
+  width:clamp(180px, 56vw, 240px);
+  height:auto;
+  aspect-ratio:1;
+  filter:drop-shadow(0 16px 40px color-mix(in srgb, var(--a-star) 50%, transparent));
+}
+.m-cl-title{ max-width:13ch; color:var(--a-text); }
+.m-cl-lede{ max-width:34ch; margin:12px 0 4px; color:var(--a-text-2); font-size:var(--m-t-body); }
 .m-cl-block{
   padding:24px 0;
   border-bottom:1px solid var(--a-rule);
@@ -1062,30 +1092,36 @@
   margin:0 0 8px;
   color:var(--a-text);
   font-family:var(--a-font);
-  font-size:1.35rem;
-  font-weight:700;
-  line-height:1.2;
-  letter-spacing:-.015em;
-}
-.m-cl-text{ margin:0 0 4px; color:var(--a-muted); font-size:.95rem; line-height:1.5; }
-.m-cl-honours{ margin:0 0 4px; padding:0; list-style:none; }
-.m-cl-honour{ display:flex; align-items:center; gap:16px; min-height:44px; padding:8px 0; }
-.m-cl-mark{
-  flex:none;
-  min-width:3.6rem;
-  color:var(--a-star);
-  font-size:1.5rem;
+  font-size:var(--m-t-section);
   font-weight:800;
-  line-height:1;
-  font-variant-numeric:tabular-nums;
+  line-height:1.15;
+  letter-spacing:-.02em;
 }
+.m-cl-text{ margin:0 0 4px; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.5; }
+.m-cl-honours{ margin:0 0 4px; padding:0; list-style:none; }
+.m-cl-honour{ display:flex; align-items:center; gap:16px; min-height:56px; padding:10px 0; }
+/* Big wide figures, as on the desktop honours band; a final reads as the word. */
+.m-cl-mark{ flex:none; min-width:5.75rem; color:var(--a-star); font-size:clamp(1.75rem, 8vw, 2.25rem); }
 .m-cl-who{ min-width:0; display:flex; flex-direction:column; gap:2px; }
 .m-cl-comp{ color:var(--a-text); font-size:1rem; font-weight:600; overflow-wrap:anywhere; }
 .m-cl-result{ color:var(--a-muted); font-size:.85rem; line-height:1.3; }
-.m-cl-kit{ display:flex; align-items:center; gap:20px; }
-.m-cl-figure{ flex:none; width:36%; max-width:140px; margin:0; }
-.m-cl-figure img{ display:block; width:100%; height:auto; aspect-ratio:1122 / 1402; }
-.m-cl-kit-copy{ flex:1 1 auto; min-width:0; }
+/* The kit full bleed, large, in a pool of light; its line and link under it. */
+.m-cl-kit{ padding-top:8px; }
+.m-cl-figure{
+  margin:0 calc(var(--m-side) * -1) 16px;
+  padding:0;
+}
+/* The studio photo fades into the night at top and foot, so it reads as a figure, not a grey panel. */
+.m-cl-figure img{
+  display:block;
+  width:min(100%, 520px);
+  height:auto;
+  margin:0 auto;
+  aspect-ratio:1122 / 1402;
+  -webkit-mask:linear-gradient(180deg, transparent, var(--a-night) 14%, var(--a-night) 72%, transparent);
+  mask:linear-gradient(180deg, transparent, var(--a-night) 14%, var(--a-night) 72%, transparent);
+}
+.m-cl-kit-copy{ min-width:0; }
 .m-cl-channels{ display:flex; flex-wrap:wrap; gap:0 16px; margin:0; padding:0; list-style:none; }
 .m-cl-channel{ min-width:44px; }
 .m-cl-lang{ margin:0; border-bottom:0; }
