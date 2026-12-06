@@ -373,20 +373,21 @@ test("the back arrow steps back through history when it came from its tab, and l
     await page.clickTrusted("a.m-sq-row[href^='/tr/oyuncular/']");
     await page.waitFor("location.pathname.startsWith('/tr/oyuncular/') && Boolean(document.querySelector('.m-topbar .m-back'))", { message:"profile" });
     const profile = await page.evaluate("location.pathname + location.hash");
-    const length = await page.evaluate("history.length");
     await page.clickTrusted(".m-topbar .m-back");
     await page.waitFor("location.pathname === '/tr/kadro' && Boolean(document.querySelector('.m-squad'))", { message:"back to squad" });
-    assert.equal(await page.evaluate("history.length"), length, "no new history entry");
+    // history.length is capped (50 in Chrome), so the Navigation API says whether the arrow stepped back.
+    assert.equal(await page.evaluate("navigation.canGoForward"), true, "the arrow stepped back instead of adding an entry");
     await page.evaluate("history.forward(), true");
     await page.waitFor(`location.pathname + location.hash === ${JSON.stringify(profile)}`, { message:"forward returns to the profile" });
 
     // Opened directly: there is no squad entry behind it, so the arrow is a plain link to the squad.
     await freshLoad(`${server.baseUrl}/tr/oyuncular/vpg-1`);
     await page.waitFor("Boolean(document.querySelector('.m-topbar .m-back'))", { message:"deep-linked profile" });
-    const deepLength = await page.evaluate("history.length");
     await page.clickTrusted(".m-topbar .m-back");
     await page.waitFor("location.pathname === '/tr/kadro' && Boolean(document.querySelector('.m-squad'))", { message:"squad from deep link" });
-    assert.equal(await page.evaluate("history.length"), deepLength + 1, "the link adds the squad entry");
+    assert.equal(await page.evaluate("navigation.canGoForward"), false, "the link added the squad entry");
+    await page.evaluate("history.back(), true");
+    await page.waitFor("location.pathname === '/tr/oyuncular/vpg-1'", { message:"back returns to the deep-linked profile" });
   } finally {
     await page.setViewport(1280, 900);
   }
