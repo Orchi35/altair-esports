@@ -312,8 +312,6 @@
 .m-picker,
 .m-table .m-col-points,
 .m-mx-goals,
-.m-sq-name,
-.m-sq-num,
 .m-pl-title,
 .m-pl-name,
 .m-pl-score,
@@ -389,6 +387,23 @@
 }
 .m-hero-caption-meta{ color:var(--a-text-2); font-size:.75rem; font-weight:600; line-height:1.35; }
 .m-hero-copy{ position:relative; }
+/* A tab root's own name: the screen's h1, small, top left under the bar. The hero says the rest. */
+.m-hero-title{
+  margin:0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:var(--m-t-row);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.2;
+  letter-spacing:-.01em;
+}
+.m-hero > .m-hero-title{
+  position:absolute;
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  left:var(--m-side);
+  text-shadow:0 1px 12px color-mix(in srgb, var(--a-night) 85%, transparent);
+}
 .m-home-motto{ max-width:14ch; text-shadow:none; }
 .m-home-lede{
   max-width:34ch;
@@ -912,66 +927,53 @@
   .m-sheet[open]::backdrop{ animation:none; }
 }
 
-/* Squad: one list grouped by position. Borderless rows on hairlines, small portraits, one number per player. */
-.m-sq-group{ margin:0 0 8px; }
-.m-sq-kicker{ margin:20px 0 0; }
-.m-sq-list{ margin:0; padding:0; list-style:none; }
-.m-sq-item{ margin:0; padding:0; }
-.m-sq-row{
-  display:flex;
-  align-items:center;
-  gap:16px;
-  min-height:64px;
+/* Squad: the most capped VPG player full bleed, then the league switch and each position as portraits. */
+.m-screen.m-squad{ overflow-x:clip; padding-inline:0; }
+.m-sq-content{ padding:0 var(--m-side); }
+.m-hero.m-sq-hero{ height:430px; min-height:0; margin:0 0 20px; }
+/* Without an image (Nex, or no art for the most capped player) the title sits in a band of crest light. */
+.m-sq-band{
+  margin:-20px 0 12px;
+  padding:24px var(--m-side) 16px;
+  background:radial-gradient(110% 150px at 14% 0%, color-mix(in srgb, var(--a-star) 22%, transparent), transparent 72%) no-repeat;
+}
+.m-sq-band .m-hero-title{ font-size:var(--m-t-section); }
+.m-sq-hero-label{ margin:0 0 4px; color:var(--a-text-2); }
+.m-sq-hero-name{
   margin:0;
-  padding:8px 0;
   color:var(--a-text);
-  font-family:var(--a-font);
-  text-decoration:none;
-  border-bottom:1px solid var(--a-rule);
-  -webkit-tap-highlight-color:transparent;
-}
-a.m-sq-row:active{ background:linear-gradient(90deg, var(--a-ice-soft), transparent 85%); }
-a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
-.m-sq-photo,
-.m-sq-mono{
-  flex:none;
-  display:block;
-  width:38px;
-  height:46px;
-  margin:0;
-  object-fit:cover;
-}
-.m-sq-mono{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:var(--a-muted);
-  font-size:.8rem;
-  font-weight:700;
-  letter-spacing:.06em;
-  background:linear-gradient(180deg, var(--a-ice-soft), transparent);
-}
-.m-sq-who{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.m-sq-name{
-  color:var(--a-text);
-  font-size:1rem;
-  font-weight:700;
-  line-height:1.25;
+  font-size:var(--m-t-hero);
+  line-height:1.05;
   overflow-wrap:anywhere;
 }
-.m-sq-pos{ color:var(--a-muted); font-size:.85rem; line-height:1.3; }
-.m-sq-stat{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:1px; }
-.m-sq-num{
-  color:var(--a-star);
-  font-size:1.5rem;
-  font-weight:800;
-  line-height:1;
-  font-variant-numeric:tabular-nums;
+.m-sq-hero-name a{ color:inherit; text-decoration:none; }
+.m-sq-hero-name a:active{ opacity:.75; }
+.m-sq-hero-name a:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+.m-sq-hero-figures{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 20px; margin:12px 0 0; }
+.m-sq-hero-fig{ display:flex; align-items:baseline; gap:6px; }
+.m-sq-hero-fig .m-figure{ color:var(--a-star); }
+.m-sq-hero-unit{ color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; }
+.m-sq-hero-fig--pos{
+  padding:0 0 4px 20px;
+  border-left:1px solid var(--a-rule-2);
+  color:var(--a-text);
+  font-size:var(--m-t-row);
+  font-stretch:var(--a-wide);
+  font-weight:700;
 }
-.m-sq-unit{ color:var(--a-muted); font-size:.75rem; font-weight:600; letter-spacing:.04em; }
-.m-sq-row--skeleton .m-sq-mono{ background:var(--a-rule); opacity:.6; animation:m-sq-pulse 1.4s ease-in-out infinite; }
-@keyframes m-sq-pulse{ 50%{ opacity:.25; } }
-@media (prefers-reduced-motion:reduce){ .m-sq-row--skeleton .m-sq-mono{ animation:none; } }
+.m-sq-group{ margin:24px 0 0; }
+.m-sq-head{ margin:0 0 12px; color:var(--a-text-2); }
+.m-sq-count{ color:var(--a-muted); font-weight:500; }
+/* One or two players: large figures, side by side when there are two. */
+.m-sq-large{ display:grid; gap:12px; margin:0; padding:0; list-style:none; }
+.m-sq-large--2{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.m-sq-large-item{ min-width:0; margin:0; padding:0; }
+/* Two up, each figure is rail-like: the number top right, the name across the foot. */
+.m-sq-large--2 .m-pf--large .m-pf-who{ right:14px; bottom:12px; left:14px; }
+.m-sq-large--2 .m-pf--large .m-pf-stat{ top:12px; right:14px; bottom:auto; }
+.m-sq-large--2 .m-pf--large .m-pf-num{ font-size:1.75rem; }
+.m-sq-large--2 .m-pf--large .m-pf-name{ font-size:var(--m-t-row); }
+.m-sq-large--2 .m-pf--large .m-pf-pos{ font-size:var(--m-t-label); }
 .m-sq-note{ margin:16px 0; color:var(--a-muted); font-size:.95rem; line-height:1.5; }
 /* Loading holds roughly a screenful, so a scroll position restored for this tab is not clamped by a short first frame. */
 .m-sq-body[aria-busy="true"]{ min-height:calc(100dvh - var(--m-topbar-h) - var(--m-tabbar-h) - 120px); }
@@ -1216,7 +1218,8 @@ a.m-sq-row:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
 .m-pf--large .m-pf-name{ font-size:var(--m-t-section); }
 .m-pf--large .m-pf-pos{ font-size:var(--m-t-body); }
 .m-pf--large .m-pf-num{ font-size:var(--m-t-figure); color:var(--a-star); }
-.m-pf--large .m-pf-who{ right:20px; bottom:18px; left:20px; }
+/* The number sits bottom right on a large figure, so the name keeps clear of it. */
+.m-pf--large .m-pf-who{ right:112px; bottom:18px; left:20px; }
 .m-pf--large .m-pf-stat{ top:auto; right:20px; bottom:18px; }
 .m-pf--skeleton .m-pf-silhouette{ opacity:.35; }
 a.m-pf:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }

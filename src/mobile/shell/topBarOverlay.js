@@ -7,10 +7,11 @@ export function useTopBarOverlay() {
 }
 
 // For a hero: clear while any of it is still below the bar's bottom edge, solid once it is all behind the bar.
-export function useHeroOverlay(ref) {
+// enabled says whether the hero is rendered now, so a hero that comes and goes (Squad's, by league) is observed again.
+export function useHeroOverlay(ref, enabled = true) {
   const { setOverlay } = useContext(TopBarOverlayContext);
   useEffect(() => {
-    const element = ref.current;
+    const element = enabled ? ref.current : null;
     if (!element || typeof IntersectionObserver !== "function") return undefined;
     const bar = document.querySelector(".m-topbar");
     const barHeight = Math.round(bar?.getBoundingClientRect().height || 0);
@@ -23,5 +24,5 @@ export function useHeroOverlay(ref) {
       observer.disconnect();
       setOverlay(false);
     };
-  }, [ref, setOverlay]);
+  }, [ref, setOverlay, enabled]);
 }

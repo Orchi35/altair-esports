@@ -79,6 +79,8 @@ function matchesCopy(langCode, own) {
 function squadCopy(tr) {
   return Object.freeze({
     title:tr ? "Kadro" : "Squad",
+    mostApps:tr ? "En çok maç" : "Most appearances",
+    count:(n) => (tr ? `${n} oyuncu` : n === 1 ? "1 player" : `${n} players`),
     leagueLabel:tr ? "Lig seçimi" : "Select league",
     leagues:Object.freeze({ vpg:"VPG", nex:"Nex Leagues" }),
     loading:tr ? "Kadro yükleniyor…" : "Loading squad…",

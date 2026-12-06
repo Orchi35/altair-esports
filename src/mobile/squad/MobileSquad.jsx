@@ -1,82 +1,82 @@
-import { useState } from "react";
-import { getLeaguePlayerImage, smallPortraitSrc } from "../../features/squad/leaguePlayerImages.js";
-import { getPlayerProfileHref, getPositionName, getStandoutStat, getStatBests, groupLeaguePlayers } from "../../features/squad/leagueRosterModel.js";
+import { useRef, useState } from "react";
+import { getLeaguePlayerImage } from "../../features/squad/leaguePlayerImages.js";
+import { getPlayerProfileHref, getPositionName, getStatBests, groupLeaguePlayers } from "../../features/squad/leagueRosterModel.js";
 import { useNexRoster } from "../../hooks/useNexData.js";
 import { useVpgRoster } from "../../hooks/useVpgRoster.js";
 import { getMobileCopy } from "../mobileCopy.js";
-import { initials } from "../shared/portraitModel.js";
+import { PortraitFigure, PortraitRail, RailSkeleton } from "../shared/Portrait.jsx";
+import { mostAppearances } from "../shared/portraitModel.js";
+import { useHeroOverlay } from "../shell/topBarOverlay.js";
 
 const LEAGUES = ["vpg", "nex"];
-const SKELETON_ROWS = [0, 1, 2];
+const SKELETON_RAILS = [0, 1];
+// A group this small reads better as large figures than as a rail with nothing to scroll to.
+const RAIL_FROM = 3;
 
-// A small editorial figure, not a framed card. Players without art, or art that fails, get initials.
-function Portrait({ player, league }) {
-  const [failed, setFailed] = useState(false);
-  const image = getLeaguePlayerImage(league, player.id, player.profileId);
-  if (!image?.src || failed) return <span className="m-sq-mono" aria-hidden="true">{initials(player.name)}</span>;
+// VPG opens on the player with the most appearances, full bleed. The screen's h1 sits small at the top left; the
+// player's name is the section heading, and links to the profile.
+function SquadHero({ player, image, locale, copy, heroRef, title }) {
+  const href = player ? getPlayerProfileHref(player, "vpg", locale) : null;
+  const position = player ? getPositionName(player.position, locale) || copy.noPosition : null;
   return (
-    <img
-      className="m-sq-photo"
-      src={smallPortraitSrc(image.src)}
-      alt=""
-      width="38"
-      height="46"
-      loading="lazy"
-      decoding="async"
-      style={{ objectPosition:image.objectPosition || "50% 0%" }}
-      onError={() => setFailed(true)}
+    <section className="m-hero m-sq-hero" aria-labelledby={player ? "m-sq-hero-name" : undefined} ref={heroRef}>
+      {image && (
+        <img
+          className="m-hero-img"
+          src={image.src}
+          alt=""
+          width="720"
+          height="900"
+          decoding="async"
+          fetchPriority="high"
+          style={{ objectPosition:image.objectPosition || "50% 0%" }}
+        />
+      )}
+      {title}
+      {player && (
+        <div className="m-hero-copy">
+          <p className="m-label m-sq-hero-label">{copy.mostApps} · VPG</p>
+          <h2 className="m-sq-hero-name m-display" id="m-sq-hero-name">
+            {href ? <a href={href} translate="no">{player.name}</a> : <span translate="no">{player.name}</span>}
+          </h2>
+          <p className="m-sq-hero-figures">
+            <span className="m-sq-hero-fig">
+              <span className="m-figure">{player.apps}</span>
+              <span className="m-sq-hero-unit">{copy.stats.apps}</span>
+            </span>
+            <span className="m-sq-hero-fig m-sq-hero-fig--pos">{position}</span>
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Group({ group, league, locale, copy, bests }) {
+  const id = `m-sq-${league}-${group.id}`;
+  const figures = (size) => group.players.map((player, index) => (
+    <PortraitFigure
+      key={player.id || player.profileUrl || `${player.name}-${index}`}
+      player={player}
+      league={league}
+      locale={locale}
+      copy={copy}
+      bests={bests}
+      size={size}
     />
-  );
-}
-
-function PlayerRow({ player, league, locale, copy, bests }) {
-  const href = getPlayerProfileHref(player, league, locale);
-  const external = Boolean(href) && !href.startsWith("/");
-  const { stat, value } = getStandoutStat(player, bests);
-  // getStandoutStat falls back to 0 apps; a number the feed never gave is left blank, not shown as 0.
-  const shown = Number.isFinite(player[stat]) ? value : null;
-  const position = getPositionName(player.position, locale) || copy.noPosition;
-  const content = (
-    <>
-      <Portrait player={player} league={league}/>
-        <span className="m-sq-who">
-          <span className="m-sq-name" translate="no">{player.name}</span>
-          <span className="m-sq-pos">{position}</span>
-        </span>
-        {shown !== null && (
-          <span className="m-sq-stat">
-            <span className="m-sq-num">{shown}</span>
-            <span className="m-sq-unit">{copy.stats[stat]}</span>
-          </span>
-        )}
-        {external && <span className="m-sr">{copy.newTab}</span>}
-    </>
-  );
-  // A player with no profile to open is shown, but is not a link.
-  if (!href) return <li className="m-sq-item"><div className="m-sq-row m-sq-row--static">{content}</div></li>;
+  ));
+  const rail = group.players.length >= RAIL_FROM;
   return (
-    <li className="m-sq-item">
-      <a
-        className="m-sq-row"
-        href={href}
-        target={external ? "_blank" : undefined}
-        rel={external ? "noopener noreferrer" : undefined}
-      >
-        {content}
-      </a>
-    </li>
-  );
-}
-
-function SkeletonRows() {
-  return (
-    <ul className="m-sq-list" aria-hidden="true">
-      {SKELETON_ROWS.map((key) => (
-        <li className="m-sq-item" key={key}>
-          <span className="m-sq-row m-sq-row--skeleton"><span className="m-sq-mono"/></span>
-        </li>
-      ))}
-    </ul>
+    <section className="m-sq-group" aria-labelledby={id}>
+      <h2 className="m-label m-sq-head" id={id}>{group.label}<span className="m-sq-count"> · {copy.count(group.players.length)}</span></h2>
+      {rail ? (
+        <PortraitRail labelledBy={id}>{figures("small-rail")}</PortraitRail>
+      ) : (
+        <ul className={`m-sq-large m-sq-large--${group.players.length}`} aria-labelledby={id}>
+          {figures("large").map((figure) => <li className="m-sq-large-item" key={figure.key}>{figure}</li>)}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -92,29 +92,44 @@ export function MobileSquadView({ locale, copy, league, onLeague, feed }) {
   else if (error) note = data ? squad.stale : squad.unavailable;
   else if (!players.length) note = squad.empty;
 
+  // VPG's hero is the most capped player with art. While VPG loads, the hero's space is held, so the list below
+  // does not jump when the portrait arrives; Nex has no portraits and gets a band of crest light instead.
+  const capped = league === "vpg" ? mostAppearances(players) : null;
+  const cappedImage = capped ? getLeaguePlayerImage("vpg", capped.id, capped.profileId) : null;
+  const heroPlayer = cappedImage?.src ? capped : null;
+  const heroImage = heroPlayer ? cappedImage : null;
+  const showHero = league === "vpg" && (waiting || Boolean(heroPlayer));
+  const heroRef = useRef(null);
+  useHeroOverlay(heroRef, showHero);
+  const title = <h1 className="m-hero-title">{squad.title}</h1>;
+
   return (
-    <main className="m-screen m-squad" id="main-content" tabIndex="-1">
-      <h1 className="m-sr">{squad.title}</h1>
-      <div className="m-seg" role="group" aria-label={squad.leagueLabel}>
-        {LEAGUES.map((id) => (
-          <button type="button" key={id} aria-pressed={id === league} onClick={() => onLeague(id)}>{squad.leagues[id]}</button>
-        ))}
+    <main className={`m-screen m-squad${showHero ? " m-screen--hero" : ""}`} id="main-content" tabIndex="-1">
+      {showHero ? (
+        <SquadHero player={heroPlayer} image={heroImage} locale={locale} copy={squad} heroRef={heroRef} title={title}/>
+      ) : (
+        <div className="m-sq-band">{title}</div>
+      )}
+      <div className="m-sq-content">
+        <div className="m-seg" role="group" aria-label={squad.leagueLabel}>
+          {LEAGUES.map((id) => (
+            <button type="button" key={id} aria-pressed={id === league} onClick={() => onLeague(id)}>{squad.leagues[id]}</button>
+          ))}
+        </div>
+        <div className="m-sq-body" aria-busy={waiting || undefined}>
+          {waiting && SKELETON_RAILS.map((key) => (
+            <div className="m-sq-group" key={key} aria-hidden="true">
+              <p className="m-label m-sq-head">&nbsp;</p>
+              <RailSkeleton size="small-rail"/>
+            </div>
+          ))}
+          {!waiting && groups.map((group) => (
+            <Group key={group.id} group={group} league={league} locale={locale} copy={squad} bests={bests}/>
+          ))}
+        </div>
+        {note && <p className="m-sq-note" role="status">{note}</p>}
+        {error && <button type="button" className="m-btn m-btn--outline" onClick={refetch}>{squad.retry}</button>}
       </div>
-      <div className="m-sq-body" aria-busy={waiting || undefined}>
-        {waiting && <SkeletonRows/>}
-        {!waiting && groups.map((group) => (
-          <section className="m-sq-group" key={group.id} aria-labelledby={`m-sq-${league}-${group.id}`}>
-            <h2 className="m-label m-sq-kicker" id={`m-sq-${league}-${group.id}`}>{group.label}</h2>
-            <ul className="m-sq-list">
-              {group.players.map((player, index) => (
-                <PlayerRow key={player.id || player.profileUrl || `${player.name}-${index}`} player={player} league={league} locale={locale} copy={squad} bests={bests}/>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      {note && <p className="m-sq-note" role="status">{note}</p>}
-      {error && <button type="button" className="m-btn m-btn--outline" onClick={refetch}>{squad.retry}</button>}
     </main>
   );
 }

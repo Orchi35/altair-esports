@@ -270,20 +270,20 @@ test("squad lists players by position with one standout number each", () => {
   assert.match(markup, />Nex Leagues</);
   const labels = ["Kaleciler", "Defans", "Hücum"].map((label) => markup.indexOf(`>${label}<`));
   assert.ok(labels.every((index) => index > -1) && labels[0] < labels[1] && labels[1] < labels[2], "groups in field order");
-  const rows = [...markup.matchAll(/<a\b[^>]*class="m-sq-row"[^>]*>[\s\S]*?<\/a>/g)].map((match) => match[0]);
+  const rows = [...markup.matchAll(/<a\b[^>]*class="m-pf[^"]*"[^>]*>[\s\S]*?<\/a>/g)].map((match) => match[0]);
   assert.equal(rows.length, 5);
   for (const row of rows) assert.match(row, /href="\/tr\/oyuncular\/vpg-/);
   const text = (name) => rows.find((row) => row.includes(name)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  assert.match(text("Kaleci Bir"), /12 maç$/);
-  assert.match(text("Stoper Gol"), /4 gol$/);
-  assert.match(text("Forvet Asist"), /6 asist$/);
+  assert.match(text("Kaleci Bir"), /12 maç Kaleci Bir/);
+  assert.match(text("Stoper Gol"), /4 gol Stoper Gol/);
+  assert.match(text("Forvet Asist"), /6 asist Forvet Asist/);
   assert.doesNotMatch(markup, /undefined|NaN/);
   assert.doesNotMatch(text("Yeni Gelen"), /\d/, "a missing number is not shown as 0");
 });
 
 test("squad keeps its height while loading and offers retry on error", () => {
   const loading = renderSquad({ feed:{ data:null, loading:true, error:false, refetch:() => {} } });
-  assert.equal((loading.match(/class="m-sq-row m-sq-row--skeleton"/g) || []).length, 3);
+  assert.ok((loading.match(/class="m-rail m-rail--skeleton" aria-hidden="true"/g) || []).length >= 2, "rails of empty figures");
   assert.match(loading, /aria-busy="true"/);
   assert.match(loading, /Kadro yükleniyor/);
   const failed = renderSquad({ feed:{ data:null, loading:false, error:true, refetch:() => {} } });
@@ -305,13 +305,56 @@ test("squad shows a player without a profile as plain text, not a dead link", ()
   ];
   const markup = renderSquad({ league:"nex", feed:{ data:{ players }, loading:false, error:false, refetch:() => {} } });
   assert.match(markup, /rel="noopener noreferrer"/);
-  const plain = markup.match(/<div class="m-sq-row m-sq-row--static">[\s\S]*?<\/div>/);
-  assert.ok(plain, "static row");
+  const plain = markup.match(/<div class="m-pf[^"]*">[\s\S]*?<\/div>/);
+  assert.ok(plain, "static figure");
   assert.match(plain[0], /Linksiz/);
   assert.doesNotMatch(plain[0], /<a/);
-  assert.equal((markup.match(/<a\b[^>]*class="m-sq-row"/g) || []).length, 1);
+  assert.equal((markup.match(/<a\b[^>]*class="m-pf[^"]*"/g) || []).length, 1);
   const vpg = renderSquad();
   assert.doesNotMatch(vpg, /target=/);
+});
+
+const ART_PLAYERS = [
+  { id:"893787", name:"mcb06099", position:"GK", apps:29 },
+  { id:"868786", name:"Xwrdodo", position:"ST", apps:30, goals:23 },
+  { id:"860664", name:"creedxzenci", position:"CB", apps:30, goals:2 },
+  { id:"869642", name:"LethalGullit", position:"CB", apps:12 },
+  { id:"845171", name:"egehanski", position:"CB", apps:20 },
+];
+const artFeed = { data:{ players:ART_PLAYERS }, loading:false, error:false, refetch:() => {} };
+
+test("squad VPG hero shows the most capped player with art", () => {
+  const markup = renderSquad({ feed:artFeed });
+  assert.match(markup, /src="\/players\/vpg\/868786-720\.webp"/, "the first of the tied players in roster order");
+  const name = markup.match(/<h2 class="m-sq-hero-name[^"]*"[^>]*>([\s\S]*?)<\/h2>/);
+  assert.ok(name, "hero name heading");
+  assert.match(name[1], /Xwrdodo/);
+  assert.match(markup, /En çok maç · VPG/);
+  assert.match(markup, /<h1 class="m-hero-title"[^>]*>Kadro<\/h1>/);
+  assert.equal((markup.match(/<h1\b/g) || []).length, 1);
+  assert.match(markup, /<main class="m-screen m-squad m-screen--hero"/);
+});
+
+test("a group of one or two shows large figures, three or more a rail", () => {
+  const markup = renderSquad({ feed:artFeed });
+  const section = (label) => {
+    const start = markup.indexOf(`>${label}<`);
+    return markup.slice(start, markup.indexOf("</section>", start));
+  };
+  assert.match(section("Defans"), /class="m-rail"/);
+  assert.match(section("Defans"), /m-pf--small-rail/);
+  assert.match(section("Defans"), /3 oyuncu/);
+  assert.doesNotMatch(section("Kaleciler"), /class="m-rail"/);
+  assert.match(section("Kaleciler"), /m-pf--large/);
+});
+
+test("Nex has no image hero and keeps one h1", () => {
+  const nex = renderSquad({ league:"nex", feed:{ data:{ players:[{ id:"n1", name:"Nex Oyuncu", position:"GK", apps:3 }] }, loading:false, error:false, refetch:() => {} } });
+  assert.doesNotMatch(nex, /m-hero-img/);
+  assert.doesNotMatch(nex, /m-screen--hero/);
+  assert.match(nex, /class="m-sq-band"/);
+  assert.equal((nex.match(/<h1\b/g) || []).length, 1);
+  assert.match(nex, /<h1 class="m-hero-title"[^>]*>Kadro<\/h1>/);
 });
 
 function renderPlay(locale = "tr", leaders = []) {

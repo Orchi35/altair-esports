@@ -296,7 +296,7 @@ test("a Nex profile opened from a scrolled squad list starts at the top", async 
     await page.waitFor("Boolean(document.querySelector('.m-squad'))", { message:"squad screen" });
     await page.waitFor(SCREEN_READY, { message:"squad ready" });
     await page.clickTrusted(".m-squad .m-seg button:nth-child(2)");
-    const nexRows = "[...document.querySelectorAll('a.m-sq-row')].filter((row) => row.getAttribute('href').endsWith('#nex'))";
+    const nexRows = "[...document.querySelectorAll('.m-squad a.m-pf')].filter((row) => row.getAttribute('href').endsWith('#nex'))";
     await page.waitFor(`${nexRows}.length > 3`, { message:"Nex rows" });
     // The last profile row; tapping it first brings it to the middle of a scrolled list.
     await page.evaluate(`${nexRows}.at(-1).setAttribute('data-e2e-target', ''), true`);
@@ -390,7 +390,7 @@ test("the back arrow steps back through history when it came from its tab, and l
     // Reached from the squad list: the arrow steps back, so the system back gesture never returns to the profile.
     await freshLoad(`${server.baseUrl}/tr/kadro`);
     await page.waitFor(SCREEN_READY, { message:"squad ready" });
-    await page.clickTrusted("a.m-sq-row[href^='/tr/oyuncular/']");
+    await page.clickTrusted(".m-squad a.m-pf[href^='/tr/oyuncular/']");
     await page.waitFor("location.pathname.startsWith('/tr/oyuncular/') && Boolean(document.querySelector('.m-topbar .m-back'))", { message:"profile" });
     const profile = await page.evaluate("location.pathname + location.hash");
     await page.clickTrusted(".m-topbar .m-back");
@@ -479,6 +479,22 @@ test("home never scrolls sideways at 320 with the longest names", async () => {
     await page.evaluate(nextFrames);
     const widths = await page.evaluate("({ scroll:document.documentElement.scrollWidth, inner:innerWidth })");
     assert.ok(widths.scroll <= widths.inner, `page is ${widths.scroll}px wide at ${widths.inner}px`);
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("squad has no sideways scroll at 320 with rails", async () => {
+  await page.setViewport(320, 640);
+  try {
+    await freshLoad(`${server.baseUrl}/tr/kadro`);
+    await page.waitFor("Boolean(document.querySelector('.m-squad .m-sq-body:not([aria-busy])'))", { message:"squad ready" });
+    for (const league of [1, 2]) {
+      await page.clickTrusted(`.m-squad .m-seg button:nth-child(${league})`);
+      await page.waitFor("Boolean(document.querySelector('.m-squad .m-pf'))", { message:"squad figures" });
+      const widths = await page.evaluate("({ scroll:document.documentElement.scrollWidth, inner:innerWidth })");
+      assert.ok(widths.scroll <= widths.inner, `league ${league}: page is ${widths.scroll}px wide at ${widths.inner}px`);
+    }
   } finally {
     await page.setViewport(1280, 900);
   }
