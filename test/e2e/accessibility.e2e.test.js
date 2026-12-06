@@ -85,3 +85,26 @@ for (const [label, route, selector] of routes) {
 }
 
 
+
+// The phone shell (≤ 900 px) is a separate tree: audit each tab root and the club kit view at a phone width.
+const phoneRoutes = [
+  ["phone home", "/tr", ".m-home"],
+  ["phone matches", "/tr/maclar", ".m-matches .m-mx-body > *"],
+  ["phone squad", "/tr/kadro", ".m-squad .m-sq-body:not([aria-busy])"],
+  ["phone play", "/tr/oyna", ".m-play"],
+  ["phone club", "/tr/kulup", ".m-club"],
+  ["phone club kit", "/tr/kulup#forma", ".m-club-view h1"],
+];
+
+for (const [label, route, selector] of phoneRoutes) {
+  test(`${label} passes the accessibility smoke audit at 390 px`, async () => {
+    await page.setViewport(390, 844);
+    try {
+      await page.navigate(`${baseUrl}${route}`);
+      await page.waitFor(`Boolean(document.querySelector('.m-app .m-tabbar')) && Boolean(document.querySelector(${JSON.stringify(selector)})) && !document.querySelector('.m-legacy-loading')`, { message:`${label} content` });
+      await auditCurrentPage(label);
+    } finally {
+      await page.setViewport(1280, 900);
+    }
+  });
+}
