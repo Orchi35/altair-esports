@@ -576,3 +576,25 @@ test("home form reads in words", () => {
 test("home drops the form row without results", () => {
   assert.doesNotMatch(renderHome({ ...homeBase, form:[] }), /m-form-letter/);
 });
+
+const faceOff = (markup) => markup.match(/<div class="m-vs">[\s\S]*?<\/div>/)?.[0] || "";
+
+test("home's next match is a face-off: the club crest against the opponent's mark, kick-off between", () => {
+  const markup = renderHome({ ...homeBase, hero:{ kind:"countdown", match:HOME_MATCH, startsAt:HOME_MATCH.startsAt, parts:{ days:1, hours:2, minutes:3, seconds:0 } } });
+  const stage = faceOff(markup);
+  assert.ok(stage, "face-off stage");
+  const altair = stage.indexOf("m-vs-side--altair");
+  const time = stage.indexOf("m-next-time");
+  const away = stage.indexOf("TSV Buchbach");
+  assert.ok(altair >= 0 && altair < time && time < away, "home side, kick-off, away side");
+  assert.match(stage, /<img[^>]*src="\/altair-crest-96\.webp"[^>]*alt=""/);
+  assert.match(stage, /<span class="m-vs-mono" aria-hidden="true">TB<\/span>/);
+  assert.match(stage, /<span class="m-sr">vs <\/span>/, "a screen reader hears home vs away");
+});
+
+test("an opponent with a logo shows its logo instead of a monogram", () => {
+  const match = { ...HOME_MATCH, awayTeam:{ ...HOME_MATCH.awayTeam, logo:"/teams/tsv.png" } };
+  const stage = faceOff(renderHome({ ...homeBase, hero:{ kind:"countdown", match, startsAt:match.startsAt, parts:{ days:1, hours:2, minutes:3, seconds:0 } } }));
+  assert.match(stage, /<img[^>]*src="\/teams\/tsv\.png"[^>]*alt=""/);
+  assert.doesNotMatch(stage, /m-vs-mono/);
+});

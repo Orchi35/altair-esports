@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { selectForm } from "../src/mobile/home/homeModel.js";
+import { selectForm, teamMonogram } from "../src/mobile/home/homeModel.js";
 
 const ALTAIR = { slug:"ALTAIR-eSports", name:"ALTAIR eSports" };
 const other = (n) => ({ slug:`team-${n}`, name:`Team ${n}` });
@@ -25,4 +25,14 @@ test("form ignores other teams' matches and matches without a score", () => {
   ];
   assert.deepEqual(selectForm({ results }), ["W"]);
   assert.deepEqual(selectForm(null), []);
+});
+
+test("a team's monogram is a short name as written, or the first letters of two words", () => {
+  assert.equal(teamMonogram({ name:"TSV Buchbach", shortName:"TSV Buchbach" }), "TB");
+  assert.equal(teamMonogram({ name:"MBK FOLD", shortName:"MBK" }), "MBK");
+  assert.equal(teamMonogram({ name:"Valkirias JAM" }), "VJ");
+  assert.equal(teamMonogram({ name:"ARKHAM" }), "AR");
+  assert.equal(teamMonogram({ name:"R4P Rising" }), "RR");
+  assert.equal(teamMonogram({ name:"çağ spor" }), "ÇS");
+  assert.equal(teamMonogram(null), "?");
 });

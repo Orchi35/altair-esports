@@ -43,3 +43,14 @@ export function selectForm(vpgData) {
     })
     .reverse();
 }
+
+// An opponent's mark when the feed has no logo: a short name as written ("MBK"), otherwise the first letters of the
+// first two words ("TSV Buchbach" → "TB"), or the first two letters of a one-word name.
+export function teamMonogram(team) {
+  const short = String(team?.shortName || "").trim();
+  if (short && !/\s/.test(short) && short.length <= 3) return short.toLocaleUpperCase("tr");
+  const words = String(team?.name || short).match(/[\p{L}\p{N}]+/gu) || [];
+  if (!words.length) return "?";
+  const mark = words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[1][0];
+  return mark.toLocaleUpperCase("tr");
+}

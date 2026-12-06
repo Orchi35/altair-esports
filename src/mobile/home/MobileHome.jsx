@@ -9,7 +9,7 @@ import { formatLastUpdated, formatMatchDate, formatMatchTime, formatTimezoneLabe
 import { DEFAULT_COMPETITION, rememberCompetition } from "../matches/competitionModel.js";
 import { getMobileCopy } from "../mobileCopy.js";
 import { useHeroOverlay } from "../shell/topBarOverlay.js";
-import { selectForm, selectLastResult, selectStanding } from "./homeModel.js";
+import { selectForm, selectLastResult, selectStanding, teamMonogram } from "./homeModel.js";
 
 const WEEK_MS = 6 * 24 * 60 * 60 * 1000;
 const UNAVAILABLE_STATUSES = new Set(["error", "unavailable"]);
@@ -31,22 +31,48 @@ function formatKickoff(match, startsAt, remainingMs, lang) {
   return { day, time, zone:formatTimezoneLabel(timezone, lang) };
 }
 
-function Teams({ match, versus }) {
-  const altairHome = match.homeTeam?.id === ALTAIR_TEAM.id;
-  const name = (team, altair) => (
-    <span className={altair ? "m-next-team m-next-team--altair" : "m-next-team"} translate={altair ? "no" : undefined}>
-      {altair ? ALTAIR_TEAM.name : team?.name}
-    </span>
-  );
-  // "vs" belongs to the away side, so a wrapped line reads "vs Away" instead of leaving "vs" behind.
+// Each side's mark: the club crest for ALTAIR, the opponent's logo when the feed has one, otherwise its monogram.
+function Badge({ team, altair }) {
+  if (altair) {
+    return <span className="m-vs-badge m-vs-badge--crest"><img src="/altair-crest-96.webp" alt="" width="96" height="96" decoding="async"/></span>;
+  }
+  if (team?.logo) {
+    return <span className="m-vs-badge"><img src={team.logo} alt="" width="96" height="96" decoding="async" loading="lazy"/></span>;
+  }
+  return <span className="m-vs-badge"><span className="m-vs-mono" aria-hidden="true">{teamMonogram(team)}</span></span>;
+}
+
+function Side({ team, altair, away, versus }) {
   return (
-    <p className="m-next-teams">
-      {name(match.homeTeam, altairHome)}
-      <span className="m-next-away">
-        <span className="m-next-vs">{versus} </span>
-        {name(match.awayTeam, !altairHome)}
+    <p className={altair ? "m-vs-side m-vs-side--altair" : "m-vs-side"}>
+      <Badge team={team} altair={altair}/>
+      <span className={altair ? "m-vs-name m-next-team m-next-team--altair" : "m-vs-name m-next-team"} translate={altair ? "no" : undefined}>
+        {away && <span className="m-sr">{versus} </span>}
+        {altair ? ALTAIR_TEAM.name : team?.name}
       </span>
     </p>
+  );
+}
+
+// The match as a face-off: home on the left, away on the right, the kick-off between them.
+function FaceOff({ match, kickoff, startsAt, versus }) {
+  const altairHome = match.homeTeam?.id === ALTAIR_TEAM.id;
+  return (
+    <div className="m-vs">
+      <Side team={match.homeTeam} altair={altairHome} versus={versus}/>
+      <p className="m-vs-mid">
+        {kickoff ? (
+          <>
+            <time className="m-next-time" dateTime={startsAt || undefined}>{kickoff.time}</time>
+            <span className="m-next-day">{kickoff.day}</span>
+            <span className="m-next-zone">{kickoff.zone}</span>
+          </>
+        ) : (
+          <span className="m-vs-word" aria-hidden="true">{versus}</span>
+        )}
+      </p>
+      <Side team={match.awayTeam} altair={!altairHome} away versus={versus}/>
+    </div>
   );
 }
 
@@ -86,23 +112,12 @@ function NextMatch({ hero, status, copy, lang }) {
       <h2 className="m-label m-home-head" id="m-next-title">{copy.nextMatch} · <span lang="en">{competition}</span></h2>
       {match && !loading ? (
         <>
-          <Teams match={match} versus={copy.versus}/>
-          {(kickoff || counting || now) && (
-            // The kick-off and the time left read as one line: when, a hairline, how long.
-            <div className="m-next-row">
-              {kickoff && (
-                <p className="m-next-when">
-                  <time className="m-next-time" dateTime={hero.startsAt || undefined}>{kickoff.time}</time>
-                  <span className="m-next-day">{kickoff.day} · {kickoff.zone}</span>
-                </p>
-              )}
-              {counting ? (
-                <Countdown parts={hero.parts} copy={copy}/>
-              ) : now ? (
-                <p className="m-next-now">{copy.matchTime}</p>
-              ) : null}
-            </div>
-          )}
+          <FaceOff match={match} kickoff={kickoff} startsAt={hero.startsAt || match.startsAt} versus={copy.versus}/>
+          {counting ? (
+            <Countdown parts={hero.parts} copy={copy}/>
+          ) : now ? (
+            <p className="m-next-now">{copy.matchTime}</p>
+          ) : null}
         </>
       ) : (
         <p className="m-next-message" role="status">{message}</p>
