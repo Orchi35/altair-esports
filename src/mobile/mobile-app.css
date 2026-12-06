@@ -134,11 +134,12 @@
   box-sizing:border-box;
   height:64px;
   padding:0 6px;
-  border:1px solid color-mix(in srgb, var(--a-text) 12%, transparent);
+  border:1px solid color-mix(in srgb, var(--a-ice) 20%, transparent);
   border-radius:999px;
+  /* A lighter sheet of the club's panel blue than the sky, so the bar stands off whatever scrolls under it. */
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--a-text) 9%, transparent), transparent 55%),
-    color-mix(in srgb, var(--a-night) 58%, transparent);
+    linear-gradient(180deg, color-mix(in srgb, var(--a-text) 13%, transparent), transparent 60%),
+    color-mix(in srgb, var(--a-panel-3) 82%, transparent);
   -webkit-backdrop-filter:blur(22px) saturate(170%);
   backdrop-filter:blur(22px) saturate(170%);
   box-shadow:
@@ -1528,6 +1529,88 @@
 .m-table-wrap--all .is-altair .m-col-position::before,
 .m-table-wrap--all .is-altair .m-col-position::after{ display:none; }
 
+/* Play's entry: the game's ball on the spot at the right of the pitch, in a pool of floodlight with its shadow on
+   the grass; it rolls onto the spot once as the screen opens. The play button carries a play mark, the device's
+   best sits beside it, and the rules follow under the stadium as three figures. */
+.m-hero.m-pl-hero{ margin-bottom:12px; }
+.m-pl-spot{
+  position:absolute;
+  right:max(24px, 12vw);
+  bottom:192px;
+  z-index:-1;
+  width:clamp(92px, 27vw, 136px);
+  aspect-ratio:1;
+}
+.m-pl-spot::before{
+  content:"";
+  position:absolute;
+  left:-70%;
+  right:-70%;
+  bottom:-22%;
+  height:52%;
+  z-index:-1;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-text) 26%, transparent), color-mix(in srgb, var(--a-ice) 10%, transparent) 55%, transparent);
+  pointer-events:none;
+}
+.m-pl-spot::after{
+  content:"";
+  position:absolute;
+  left:2%;
+  right:-6%;
+  bottom:-7%;
+  height:18%;
+  z-index:-1;
+  border-radius:50%;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-night) 92%, transparent), color-mix(in srgb, var(--a-night) 40%, transparent) 60%, transparent);
+  filter:blur(1.5px);
+  pointer-events:none;
+}
+.m-pl-ball{
+  display:block;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 0 22px color-mix(in srgb, var(--a-ice) 38%, transparent));
+  animation:m-pl-roll 1.1s cubic-bezier(.16, .84, .3, 1) both .15s;
+}
+@keyframes m-pl-roll{
+  from{ transform:translateX(70vw) rotate(320deg); opacity:0; }
+  30%{ opacity:1; }
+}
+.m-pl-go{ display:flex; align-items:center; flex-wrap:wrap; gap:12px 20px; }
+.m-pl-cta{ gap:10px; min-width:164px; min-height:52px; font-size:1.05rem; }
+.m-pl-cta svg{ flex:none; margin-left:-4px; }
+.m-pl-best{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin:0;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:var(--m-t-label);
+  font-weight:600;
+}
+.m-pl-best .m-figure{ color:var(--a-star); font-size:1.5rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.m-pl-facts{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+  margin:0 var(--m-side) 36px;
+  padding:16px 0 0;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 80%, transparent) 30%, color-mix(in srgb, var(--a-rule-2) 80%, transparent) 70%, transparent) top / 100% 1px no-repeat;
+  font-family:var(--a-font);
+}
+.m-pl-fact{ margin:0; }
+.m-pl-fact dt{
+  margin:0;
+  color:var(--a-text);
+  font-size:1.75rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.m-pl-fact dd{ margin:4px 0 0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; line-height:1.3; }
+
 @media (prefers-reduced-motion: reduce){
   .m-tab,
   .m-tab svg,
@@ -1550,7 +1633,8 @@
   .m-home-hero .m-home-lede,
   .m-home-hero .m-home-actions,
   .m-rail-item,
-  .m-table-wrap:not(.m-table-wrap--all) tbody{ animation:none; }
+  .m-table-wrap:not(.m-table-wrap--all) tbody,
+  .m-pl-ball{ animation:none; }
 }
 
 /* Squad opens on its own name, no player singled out: the title large and lit in a pool of crest light that

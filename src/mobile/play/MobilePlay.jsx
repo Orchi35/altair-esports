@@ -1,13 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import { getRoutePath } from "../../app/routes.js";
+import { MAX_ROUND_POINTS } from "../../pages/penalty/shotModel.js";
 import { getMobileCopy } from "../mobileCopy.js";
 import { useHeroOverlay } from "../shell/topBarOverlay.js";
 import { loadWeeklyLeaders } from "./leaderboardModel.js";
 
-export function MobilePlayView({ locale, copy, leaders }) {
+// The game's rules as the entry states them: ten penalties a game (the tagline says it too), a Panenka scores
+// double, and the most a game can score.
+const SHOTS = 10;
+const BEST_KEY = "altair.penalty.best";
+
+function readDeviceBest() {
+  try {
+    return Number(window.localStorage.getItem(BEST_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function MobilePlayView({ locale, copy, leaders, best = 0 }) {
   const play = copy.play;
   const heroRef = useRef(null);
   useHeroOverlay(heroRef);
+  const facts = [
+    [SHOTS, play.facts.shots],
+    ["×2", play.facts.panenka],
+    [MAX_ROUND_POINTS, play.facts.top],
+  ];
   return (
     <main className="m-screen m-play m-screen--hero" id="main-content" tabIndex="-1">
       {/* The stadium full bleed under the clear bar; the game's name, its line and the one pill sit at its foot. */}
@@ -21,13 +40,29 @@ export function MobilePlayView({ locale, copy, leaders }) {
           decoding="async"
           fetchPriority="high"
         />
+        {/* The game's own ball on the spot, in a pool of floodlight: the screen says "penalty" before any word. */}
+        <span className="m-pl-spot" aria-hidden="true">
+          <img className="m-pl-ball" src="/games/penalty/ball-v1.webp" alt="" width="512" height="512" decoding="async"/>
+        </span>
         <h1 className="m-hero-title">{copy.tabs.play}</h1>
         <div className="m-hero-copy">
           <h2 className="m-motto m-pl-title" id="m-pl-penalty">{play.penaltyTitle}</h2>
           <p className="m-pl-tagline">{play.tagline}</p>
-          <a className="m-btn m-pl-cta" href={getRoutePath("penalty", locale)}>{play.cta}</a>
+          <div className="m-pl-go">
+            <a className="m-btn m-pl-cta" href={getRoutePath("penalty", locale)}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>
+              {play.cta}
+            </a>
+            {best > 0 && <p className="m-pl-best">{play.best} <strong className="m-figure">{best}</strong></p>}
+          </div>
         </div>
       </section>
+      {/* How the game is played, as three figures on one line under the stadium. */}
+      <dl className="m-pl-facts">
+        {facts.map(([figure, label]) => (
+          <div className="m-pl-fact" key={label}><dt className="m-figure">{figure}</dt><dd>{label}</dd></div>
+        ))}
+      </dl>
       <div className="m-pl-body">
         {/* Builder as an editorial figure: its own blank player in blue light, then what it does and the way in. */}
         <section className="m-pl-builder" aria-labelledby="m-pl-builder">
@@ -74,5 +109,7 @@ export function MobilePlay({ locale }) {
       controller.abort();
     };
   }, []);
-  return <MobilePlayView locale={locale} copy={getMobileCopy(locale)} leaders={leaders}/>;
+  // The best score Penalty Arena kept on this device, read once when the screen opens.
+  const [best] = useState(readDeviceBest);
+  return <MobilePlayView locale={locale} copy={getMobileCopy(locale)} leaders={leaders} best={best}/>;
 }

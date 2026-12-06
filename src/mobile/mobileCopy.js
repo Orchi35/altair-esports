@@ -127,6 +127,11 @@ function playCopy(tr) {
     penaltyTitle:"Penalty Arena.",
     tagline:tr ? "On penaltı. Tek hedef: zirve." : "Ten penalties. One goal: the top.",
     cta:tr ? "Oyna" : "Play",
+    // How the game is played, said with the game's own numbers (passed in from its rules).
+    facts:Object.freeze(tr
+      ? { shots:"penaltı", panenka:"Panenka puanı", top:"tavan skor" }
+      : { shots:"penalties", panenka:"Panenka points", top:"top score" }),
+    best:tr ? "Rekorun" : "Your best",
     builderTitle:"FC27 Builder",
     builderText:tr ? "FC27 oyuncunu oluştur, kaydet ve paylaş." : "Create, save and share your FC27 player.",
     builderLink:tr ? "Oluştur" : "Create",

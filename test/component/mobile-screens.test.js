@@ -437,8 +437,8 @@ test("Nex opens on the same title band and keeps one h1", () => {
   assert.equal((nex.match(/<h1\b/g) || []).length, 1);
 });
 
-function renderPlay(locale = "tr", leaders = []) {
-  return renderToStaticMarkup(React.createElement(MobilePlayView, { locale, copy:getMobileCopy(locale), leaders }));
+function renderPlay(locale = "tr", leaders = [], best = 0) {
+  return renderToStaticMarkup(React.createElement(MobilePlayView, { locale, copy:getMobileCopy(locale), leaders, best }));
 }
 
 test("play hides the leaderboard without entries and links both games", () => {
@@ -456,7 +456,26 @@ test("play hides the leaderboard without entries and links both games", () => {
   assert.match(empty, /<main class="m-screen m-play m-screen--hero"/);
   assert.match(empty, /<h1 class="m-hero-title"[^>]*>Oyna<\/h1>/);
   assert.match(empty, /<h2 class="m-motto m-pl-title"[^>]*>Penalty Arena\.<\/h2>/);
-  assert.match(empty, /<a class="m-btn m-pl-cta" href="\/tr\/penalti">Oyna<\/a>/);
+  assert.match(empty, /<a class="m-btn m-pl-cta" href="\/tr\/penalti"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Oyna<\/a>/);
+});
+
+test("play's entry puts the ball on the pitch and says how the game is played, from the game's own rules", () => {
+  const markup = renderPlay("tr", []);
+  assert.match(markup, /<img class="m-pl-ball" src="\/games\/penalty\/ball-v1\.webp" alt=""/);
+  const facts = markup.match(/<dl class="m-pl-facts">[\s\S]*?<\/dl>/);
+  assert.ok(facts, "the rules as figures");
+  assert.match(facts[0], /<dt[^>]*>10<\/dt><dd>penaltı<\/dd>/);
+  assert.match(facts[0], /<dt[^>]*>×2<\/dt><dd>Panenka puanı<\/dd>/);
+  assert.match(facts[0], /<dt[^>]*>1800<\/dt><dd>tavan skor<\/dd>/);
+  const en = renderPlay("en", []);
+  assert.match(en, /<dt[^>]*>10<\/dt><dd>penalties<\/dd>/);
+  assert.match(en, /<dt[^>]*>1800<\/dt><dd>top score<\/dd>/);
+});
+
+test("play shows this device's best beside the play button only once there is one", () => {
+  assert.doesNotMatch(renderPlay("tr", [], 0), /m-pl-best/);
+  assert.match(renderPlay("tr", [], 1240), /<p class="m-pl-best">Rekorun <strong class="m-figure">1240<\/strong><\/p>/);
+  assert.match(renderPlay("en", [], 1240), /<p class="m-pl-best">Your best <strong class="m-figure">1240<\/strong><\/p>/);
 });
 
 test("play lists the weekly leaders with rank, name and score", () => {
