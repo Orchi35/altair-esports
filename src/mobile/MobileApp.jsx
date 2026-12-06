@@ -22,6 +22,9 @@ import { isKeyboardOpen } from "./shell/keyboard.js";
 
 const TAB_ROOTS = new Set(["home", "matches", "squad", "play", "club"]);
 
+// A route key is path, query and hash; the part before the hash says which page it is.
+const pathOf = (key) => String(key).split("#")[0];
+
 // Every route that is not a tab root opens its desktop page through the shared RoutePage, so it gets the same props
 // as on the desktop site. None of these pages renders its own <main>, so the screen supplies it; each page brings its
 // own h1. The site--<lang> class carries the letter-spacing the legacy styles read for that language.
@@ -53,6 +56,7 @@ export default function MobileApp() {
   const scrollByTab = useRef(new Map());
   const scrollContext = useRef({ tab, isTabRoot });
   const previousRouteKey = useRef(route.key);
+  const pendingRestore = useRef(null);
 
   const matchDetailIsLoading = route.name === "match-detail" && matchCenter?.meta?.status === "loading";
   const routeSeo = useMemo(
@@ -66,27 +70,60 @@ export default function MobileApp() {
     if (target) navigate(target, { replace:true });
   }, [navigate, route]);
 
-  // Remember where each tab root was scrolled; detail pages are not remembered.
+  // Remember where each tab root was scrolled; detail pages are not remembered. While a restore is still waiting
+  // for its screen to grow, the scroll events it causes are not recorded, so a clamped position never replaces
+  // the remembered one.
   useEffect(() => {
     const onScroll = () => {
       const current = scrollContext.current;
-      if (current.isTabRoot) scrollByTab.current.set(current.tab, window.scrollY);
+      if (current.isTabRoot && !pendingRestore.current) scrollByTab.current.set(current.tab, window.scrollY);
     };
     window.addEventListener("scroll", onScroll, { passive:true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // A restore that the screen was too short for is applied again as the screen grows (data arriving), until it
+  // fits. Anything the reader does first (scroll, tap, key) takes over and the restore is dropped.
+  useEffect(() => {
+    const dropRestore = () => { pendingRestore.current = null; };
+    const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+    inputs.forEach((type) => window.addEventListener(type, dropRestore, { capture:true, passive:true }));
+    let observer = null;
+    if (typeof ResizeObserver === "function") {
+      observer = new ResizeObserver(() => {
+        const pending = pendingRestore.current;
+        const current = scrollContext.current;
+        if (!pending || !current.isTabRoot || current.tab !== pending.tab) return;
+        window.scrollTo({ top:pending.top, behavior:"instant" });
+        if (window.scrollY >= pending.top - 1) pendingRestore.current = null;
+      });
+      observer.observe(document.body);
+    }
+    return () => {
+      inputs.forEach((type) => window.removeEventListener(type, dropRestore, { capture:true }));
+      observer?.disconnect();
+    };
+  }, []);
+
   useLayoutEffect(() => {
     scrollContext.current = { tab, isTabRoot };
-    if (previousRouteKey.current === route.key) return;
+    const previousKey = previousRouteKey.current;
+    if (previousKey === route.key) return;
     previousRouteKey.current = route.key;
-    // A hash is an anchor and keeps its own position, except the matches and club view hashes, which only pick a view.
-    if (route.hash && !viewHash) return;
+    pendingRestore.current = null;
+    // A hash is an anchor, except the matches and club view hashes, which only pick a view. On a tab root an anchor
+    // keeps its own position (club #takip scrolls to its block). On any other route an anchor within the same page
+    // is left to useHashAnchorScroll; arriving on a new page always starts at the top, and useHashAnchorScroll then
+    // moves to the anchor if the page has one (the profile #nex hash only picks a league and names no element).
+    const anchor = Boolean(route.hash) && !viewHash;
+    if (anchor && TAB_ROOTS.has(route.name)) return;
+    if (anchor && pathOf(previousKey) === pathOf(route.key)) return;
     const top = isTabRoot ? scrollByTab.current.get(tab) ?? 0 : 0;
     // "instant", not "auto": global.css sets html{scroll-behavior:smooth}, which "auto" would follow, and a
     // restored position must be in place before the screen reads it.
     window.scrollTo({ top, behavior:"instant" });
-  }, [isTabRoot, route.hash, route.key, tab, viewHash]);
+    if (window.scrollY < top - 1) pendingRestore.current = { tab, top };
+  }, [isTabRoot, route.hash, route.key, route.name, tab, viewHash]);
 
   useEffect(() => {
     const viewport = window.visualViewport;

@@ -257,3 +257,63 @@ test("a matches view hash opens at the top", async () => {
     await page.setViewport(1280, 900);
   }
 });
+
+const pause = (ms) => `new Promise((resolve) => setTimeout(() => resolve(true), ${ms}))`;
+
+test("a Nex profile opened from a scrolled squad list starts at the top", async () => {
+  // A short screen, so even the profile's loading state is taller than the viewport and could stay scrolled.
+  await page.setViewport(390, 360);
+  try {
+    // Open a profile once first, so its page chunk is loaded and the profile renders as soon as it is tapped.
+    await freshLoad(`${server.baseUrl}/tr/oyuncular/vpg-1`);
+    await page.waitFor("Boolean(document.querySelector('#main-content h1')) && !document.querySelector('.m-legacy-loading')", { message:"profile chunk" });
+    await page.clickTrusted('.m-tabbar a[href="/tr/kadro"]');
+    await page.waitFor("Boolean(document.querySelector('.m-squad'))", { message:"squad screen" });
+    await page.waitFor(SCREEN_READY, { message:"squad ready" });
+    await page.clickTrusted(".m-squad .m-seg button:nth-child(2)");
+    const nexRows = "[...document.querySelectorAll('a.m-sq-row')].filter((row) => row.getAttribute('href').endsWith('#nex'))";
+    await page.waitFor(`${nexRows}.length > 3`, { message:"Nex rows" });
+    // The last profile row; tapping it first brings it to the middle of a scrolled list.
+    await page.evaluate(`${nexRows}.at(-1).setAttribute('data-e2e-target', ''), true`);
+    await page.evaluate("scrollTo({ top:document.documentElement.scrollHeight, behavior:'instant' }), true");
+    await page.waitFor("scrollY > 200", { message:"squad list scrolled down" });
+    await page.clickTrusted("[data-e2e-target]");
+    await page.waitFor("location.pathname.startsWith('/tr/oyuncular/') && location.hash === '#nex'", { message:"Nex profile route" });
+    await page.waitFor("Boolean(document.querySelector('#main-content h1')) && !document.querySelector('.m-legacy-loading')", { message:"profile heading" });
+    // Past the hash-anchor settle timer, which must not move the profile either.
+    await page.waitFor(pause(300));
+    assert.equal(await page.evaluate("scrollY"), 0);
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("the squad tab keeps its scroll position across a trip to Matches", async () => {
+  // A short screen, so the five-player VPG test roster is taller than the viewport.
+  await page.setViewport(390, 360);
+  try {
+    await freshLoad(`${server.baseUrl}/tr/kadro`);
+    await page.waitFor("Boolean(document.querySelector('.m-squad'))", { message:"squad screen" });
+    await page.waitFor(SCREEN_READY, { message:"squad ready" });
+    const room = await page.evaluate("document.documentElement.scrollHeight - innerHeight");
+    assert.ok(room > 150, `the squad list must be able to scroll: ${room}`);
+    const target = Math.floor(room * 0.8);
+    await page.evaluate(`scrollTo({ top:${target}, behavior:'instant' }), true`);
+    await page.evaluate(nextFrames);
+    await page.waitFor(pause(100));
+    const before = await page.evaluate("scrollY");
+    assert.ok(before > 100, `squad scrolled: ${before}`);
+    await page.clickTrusted('.m-tabbar a[href="/tr/maclar"]');
+    await page.waitFor("Boolean(document.querySelector('.m-matches'))", { message:"matches screen" });
+    await page.waitFor(SCREEN_READY, { message:"matches ready" });
+    await page.clickTrusted('.m-tabbar a[href="/tr/kadro"]');
+    await page.waitFor("Boolean(document.querySelector('.m-squad'))", { message:"squad screen again" });
+    await page.waitFor(SCREEN_READY, { message:"squad ready again" });
+    await page.evaluate(nextFrames);
+    await page.waitFor(pause(300));
+    const after = await page.evaluate("scrollY");
+    assert.ok(Math.abs(after - before) <= 3, `squad scroll ${before} → ${after}`);
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
