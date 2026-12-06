@@ -41,10 +41,17 @@ export function CompetitionSheet({ open, locale, title, current, onSelect, onClo
     }
   }, [open]);
 
-  // Reached from dismiss() and from the native close event (Esc); safe to run twice.
+  // Reached from dismiss() and from the native close event (Esc). dialog.close() queues a close event
+  // that arrives after dismiss() already ran, possibly after the sheet was opened again; handleNativeClose
+  // ignores it then, so a late event cannot shut the reopened sheet.
   const handleClose = () => {
     onClose();
     returnFocusRef?.current?.focus();
+  };
+
+  const handleNativeClose = (event) => {
+    if (event.currentTarget.hasAttribute("open")) return;
+    handleClose();
   };
 
   // Close now and tell the screen in the same update, rather than waiting for the queued close event.
@@ -88,7 +95,7 @@ export function CompetitionSheet({ open, locale, title, current, onSelect, onClo
   };
 
   return (
-    <dialog ref={dialogRef} className="m-sheet" aria-labelledby={titleId} onClose={handleClose} onClick={handleClick} onKeyDown={handleDialogKeyDown}>
+    <dialog ref={dialogRef} className="m-sheet" aria-labelledby={titleId} onClose={handleNativeClose} onClick={handleClick} onKeyDown={handleDialogKeyDown}>
       <div className="m-sheet-body">
         <h2 className="m-kicker m-sheet-title" id={titleId}>{title}</h2>
         <div className="m-sheet-list" role="radiogroup" aria-labelledby={titleId} onKeyDown={handleKeyDown}>

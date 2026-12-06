@@ -140,6 +140,26 @@ test("competition picker switches to the cup and back with focus restored", asyn
   }
 });
 
+test("a close event queued by choosing a row does not shut the sheet when the picker reopens it at once", async () => {
+  await page.setViewport(390, 844);
+  try {
+    await openMobile(`${server.baseUrl}/tr/maclar`);
+    await page.waitFor("Boolean(document.querySelector('.m-picker'))", { message:"competition picker" });
+    await page.clickTrusted(".m-picker");
+    await page.waitFor(sheetOpen, { message:"competition sheet open" });
+    // Pick a row (dialog.close() queues a close event), let React render, then reopen before that event is delivered (microtasks only).
+    await page.evaluate(`(async () => {
+      [...document.querySelectorAll('.m-sheet-option')].find((option) => option.textContent.includes('European Pro Series HT')).click();
+      await Promise.resolve();
+      document.querySelector('.m-picker').click();
+    })()`);
+    await page.waitFor("new Promise((resolve) => setTimeout(() => resolve(true), 150))");
+    assert.equal(await page.evaluate(sheetOpen), true, "sheet stays open after the late close event");
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
 // Old one-page home hashes on a phone: the club sections open their club view or anchor (mobileRoutes
 // LEGACY_HOME_VIEW), the rest follow the startup redirect (routes LEGACY_HASH_TARGETS).
 const LEGACY_HASHES = [
