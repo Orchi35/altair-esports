@@ -78,7 +78,7 @@
 .m-screen{
   display:block;
   margin:0;
-  padding:20px 16px calc(var(--m-tabbar-h) + 24px);
+  padding:20px var(--m-side) calc(var(--m-tabbar-h) + 24px);
   color:var(--a-text);
   font-family:var(--a-font);
 }
@@ -284,6 +284,31 @@
   -webkit-tap-highlight-color:transparent;
 }
 .m-seg > :focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+/* The pill variant: one rounded track, the current option filled. Used where the views are peers (Matches). */
+.m-seg--pills{
+  gap:4px;
+  padding:4px;
+  border:0;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-panel-2) 70%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+}
+.m-seg--pills > *{
+  flex:1 1 0;
+  justify-content:center;
+  min-height:44px;
+  padding:0 12px;
+  border-radius:999px;
+  transition:background-color .15s ease, color .15s ease;
+}
+.m-seg--pills > button{ padding:0 12px; }
+.m-seg--pills > [aria-current],
+.m-seg--pills > [aria-pressed="true"]{
+  color:var(--a-text);
+  background:var(--a-panel-3);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 14%, transparent);
+}
+.m-seg--pills > :active{ background:color-mix(in srgb, var(--a-panel-3) 60%, transparent); }
 
 /* Screen-reader-only text, owned here so the legacy utility layer is not needed. clip and clip-path hide
    it, but Chrome still counts the 1px box at its static position as page overflow, so a label left inside a
@@ -599,7 +624,12 @@
   border-radius:50%;
 }
 
-/* Matches: one competition picker, one view switch, then a borderless table or list on hairlines. */
+/* Matches: the competition as the title in a band of crest light, one view switch, then a borderless table or list. */
+.m-mx-head{
+  margin:-20px calc(var(--m-side) * -1) 16px;
+  padding:20px var(--m-side) 8px;
+  background:radial-gradient(110% 150px at 14% 0%, color-mix(in srgb, var(--a-star) 22%, transparent), transparent 72%) no-repeat;
+}
 .m-picker{
   display:inline-flex;
   align-items:center;
@@ -612,10 +642,10 @@
   background:none;
   color:var(--a-text);
   font-family:var(--a-font);
-  font-size:1.35rem;
+  font-size:var(--m-t-section);
   font-weight:800;
-  line-height:1.2;
-  letter-spacing:-.01em;
+  line-height:1.15;
+  letter-spacing:-.02em;
   text-align:left;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
@@ -739,7 +769,7 @@
   overflow-wrap:anywhere;
   font-weight:600;
 }
-.m-table .m-col-points{ padding-right:0; font-weight:800; }
+.m-table .m-col-points{ padding-right:0; font-size:var(--m-t-row); font-weight:800; }
 .m-table thead .m-col-points{ font-weight:700; }
 .m-table .is-altair{ background:linear-gradient(90deg, var(--a-star-soft), transparent 85%); }
 .m-table .is-altair th,
@@ -811,9 +841,10 @@
   line-height:1.3;
 }
 .m-mx-name{ min-width:0; overflow-wrap:anywhere; }
-.m-mx-goals{ flex:none; font-weight:700; font-variant-numeric:tabular-nums; }
+/* The score: a figure at row size, so the numbers are what the eye finds first. */
+.m-mx-side .m-mx-goals{ flex:none; color:var(--a-text-2); font-size:1.375rem; letter-spacing:-.02em; }
+.m-mx-side--altair .m-mx-goals{ color:var(--a-star); }
 .m-mx-side--altair{ color:var(--a-star); font-weight:700; }
-.m-mx-side--altair .m-mx-goals{ font-weight:800; }
 .m-mx-outcome{
   min-width:1.25em;
   margin:0;

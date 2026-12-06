@@ -140,7 +140,7 @@ function Side({ name, goals, altair }) {
   return (
     <span className={`m-mx-side${altair ? " m-mx-side--altair" : ""}`}>
       <span className="m-mx-name" translate={altair ? "no" : undefined}>{name}</span>
-      {goals !== null && <span className="m-mx-goals">{goals}</span>}
+      {goals !== null && <span className="m-figure m-mx-goals">{goals}</span>}
     </span>
   );
 }
@@ -222,19 +222,22 @@ export function MobileMatchesView({ locale, copy, competition, view, data, onCom
   return (
     <main className="m-screen m-matches" id="main-content" tabIndex="-1">
       <h1 className="m-sr">{matchesCopy.title}</h1>
-      <button
-        ref={pickerRef}
-        type="button"
-        className="m-picker"
-        aria-haspopup="dialog"
-        aria-expanded={sheetOpen}
-        onClick={() => setSheetOpen(true)}
-      >
-        <span className="m-sr">{matchesCopy.competition}: </span>
-        <span className="m-picker-label">{label}</span>
-        <span className="m-picker-caret" aria-hidden="true">▾</span>
-      </button>
-      <div className="m-seg" role="group" aria-label={matchesCopy.viewsLabel}>
+      {/* The competition is the screen's title: wide type in a band of crest light, and it opens the sheet. */}
+      <div className="m-mx-head">
+        <button
+          ref={pickerRef}
+          type="button"
+          className="m-picker"
+          aria-haspopup="dialog"
+          aria-expanded={sheetOpen}
+          onClick={() => setSheetOpen(true)}
+        >
+          <span className="m-sr">{matchesCopy.competition}: </span>
+          <span className="m-picker-label">{label}</span>
+          <span className="m-picker-caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div className="m-seg m-seg--pills" role="group" aria-label={matchesCopy.viewsLabel}>
         {MATCH_VIEWS.map((item) => (
           <button type="button" key={item} aria-pressed={item === view} onClick={() => onView(item)}>{matchesCopy.views[item]}</button>
         ))}

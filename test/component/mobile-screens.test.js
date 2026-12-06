@@ -206,7 +206,9 @@ function renderMatches(props) {
 test("matches shows one picker and one segmented control", () => {
   const markup = renderMatches();
   assert.equal((markup.match(/class="m-picker"/g) || []).length, 1);
-  assert.equal((markup.match(/class="m-seg"/g) || []).length, 1);
+  assert.equal((markup.match(/class="m-seg m-seg--pills"/g) || []).length, 1, "the view switch is one pill track");
+  // The picker is the screen's title, in a band of crest light.
+  assert.match(markup, /class="m-mx-head"[^>]*>[\s\S]*?class="m-picker"/);
   assert.match(markup, /class="m-picker"[^>]*>[\s\S]*?VPG · Elite B/);
   assert.equal((markup.match(/<h1\b/g) || []).length, 1);
   assert.match(markup, /<main class="m-screen[^"]*" id="main-content" tabindex="-1"/i);
