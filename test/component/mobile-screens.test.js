@@ -93,11 +93,10 @@ test("top bar and home use the current club crest and the metallic wordmark, not
   const heroRoot = renderToStaticMarkup(React.createElement(MobileTopBar, { title:null, wordmark:false, locale:"tr", copy }));
   assert.match(heroRoot, /src="\/altair-crest-96\.webp"/);
   assert.doesNotMatch(heroRoot, /altair-wordmark/, "only Home names the club in the bar");
-  // The Home hero is a player portrait now; the crest lives in the bar, and the old 3D logo is gone.
-  const screen = renderHome({ hero:null, lastResult:null, standing:null, status:"loading", heroImage:{ id:"868786", src:"/players/vpg/868786-720.webp", objectPosition:"50% 0%" } });
+  // The Home hero is the current crest in light, not the old 3D logo.
+  const screen = renderHome({ hero:null, lastResult:null, standing:null, status:"loading" });
   assert.doesNotMatch(screen, /logo-3d/);
-  // Decoration only: the motto is the heading, so the portrait is silent for screen readers.
-  assert.match(screen, /<img[^>]*class="m-hero-img"[^>]*alt=""|<img[^>]*alt=""[^>]*class="m-hero-img"/);
+  assert.match(screen, /src="\/altair-crest-384\.webp"/);
 });
 
 const HOME_MATCH = {
@@ -130,10 +129,10 @@ test("home shows intro, join and meet actions before the match", () => {
   assert.match(markup, /<a[^>]*href="https:\/\/discord\.gg\/UdpZVu8FK"[^>]*target="_blank"|<a[^>]*target="_blank"[^>]*href="https:\/\/discord\.gg\/UdpZVu8FK"/);
   const buttons = [...markup.matchAll(/<a\b[^>]*class="([^"]*)"[^>]*>/g)]
     .filter((match) => /(^|\s)m-btn(\s|$)/.test(match[1]) && !/m-btn--outline/.test(match[1]));
-  // One filled button per section: joining in the hero, watching in the match block.
-  assert.equal(buttons.length, 2, "one filled button in the hero and one in the match block");
+  // One filled button on the first screen: joining, in the cover. Watching is the outline button in the match block.
+  assert.equal(buttons.length, 1, "one filled button, in the cover");
   assert.match(buttons[0][0], /href="https:\/\/discord\.gg\/UdpZVu8FK"/);
-  assert.match(buttons[1][0], /href="https:\/\/www\.twitch\.tv\/altairespor"/);
+  assert.match(markup, /<a[^>]*class="m-btn m-btn--outline m-next-watch"[^>]*href="https:\/\/www\.twitch\.tv\/altairespor"/);
   assert.match(markup, /Twitch’te izle|Twitch'te izle/);
   assert.equal((markup.match(/<h1\b/g) || []).length, 1);
   assert.match(markup, /<main class="m-screen[^"]*" id="main-content" tabindex="-1"/i);
@@ -541,32 +540,30 @@ test("top bar is clear when asked and keeps the crest", () => {
   assert.match(solid, /class="m-topbar"/);
 });
 
-const HERO_IMAGE = { id:"868786", src:"/players/vpg/868786-720.webp", objectPosition:"50% 0%" };
 const HERO_ROSTER = [
   { id:"893787", name:"mcb06099", position:"GK", apps:29 },
   { id:"868786", name:"Xwrdodo", position:"ST", apps:30, goals:23 },
 ];
 const homeBase = { hero:{ kind:"no-match" }, lastResult:null, standing:null, status:"live" };
 
-test("home hero paints the daily portrait before data", () => {
-  const markup = renderHome({ ...homeBase, heroImage:HERO_IMAGE, roster:{ players:[], loading:true, error:false } });
-  assert.match(markup, /src="\/players\/vpg\/868786-720\.webp"/);
-  assert.match(markup, /fetchPriority="high"|fetchpriority="high"/);
-  assert.match(markup, /<p class="m-hero-caption"><\/p>/, "the caption slot is reserved and empty");
-  assert.match(markup, /class="m-rail m-rail--skeleton" aria-hidden="true"/);
-  assert.match(markup, /<h1 class="m-motto/);
+test("home shows no player images", () => {
+  // Even when a portrait and a roster are offered, Home is about the club and the match, not one player.
+  const markup = renderHome({
+    ...homeBase,
+    heroImage:{ id:"868786", src:"/players/vpg/868786-720.webp", objectPosition:"50% 0%" },
+    roster:{ players:HERO_ROSTER, loading:false, error:false },
+  });
+  assert.doesNotMatch(markup, /\/players\//);
+  assert.doesNotMatch(markup, /class="m-rail|class="m-pf|m-hero-caption/);
 });
 
-test("home hero names the player once the roster has them", () => {
-  const markup = renderHome({ ...homeBase, heroImage:HERO_IMAGE, roster:{ players:HERO_ROSTER, loading:false, error:false } });
-  const caption = markup.match(/<p class="m-hero-caption">(.*?)<\/p>/)[1];
-  assert.match(caption, /Xwrdodo/);
-  assert.match(caption, /href="\/tr\/[^"]*vpg-868786"/);
-});
-
-test("home leaves out the caption for a player not in the roster", () => {
-  const markup = renderHome({ ...homeBase, heroImage:HERO_IMAGE, roster:{ players:[HERO_ROSTER[0]], loading:false, error:false } });
-  assert.match(markup, /<p class="m-hero-caption"><\/p>/);
+test("home opens on the crest and the motto", () => {
+  const markup = renderHome(homeBase);
+  const hero = markup.match(/<section class="m-hero m-home-hero"[\s\S]*?<\/section>/);
+  assert.ok(hero, "home hero");
+  assert.match(hero[0], /<img[^>]*class="m-home-crest"[^>]*src="\/altair-crest-384\.webp"/);
+  assert.match(hero[0], /<img[^>]*class="m-home-crest"[^>]*alt=""/);
+  assert.match(hero[0], /<h1 class="m-motto/);
 });
 
 test("home form reads in words", () => {
@@ -578,16 +575,4 @@ test("home form reads in words", () => {
 
 test("home drops the form row without results", () => {
   assert.doesNotMatch(renderHome({ ...homeBase, form:[] }), /m-form-letter/);
-});
-
-test("home drops the rail when the roster fails, keeping the squad link", () => {
-  const markup = renderHome({ ...homeBase, roster:{ players:[], loading:false, error:true } });
-  assert.doesNotMatch(markup, /class="m-rail/);
-  assert.match(markup, /href="\/tr\/kadro"/);
-});
-
-test("home squad rail follows squad order with portraits only", () => {
-  const markup = renderHome({ ...homeBase, roster:{ players:[...HERO_ROSTER].reverse(), loading:false, error:false } });
-  const ids = [...markup.matchAll(/\/players\/vpg\/(\d+)-360\.webp/g)].map((match) => match[1]);
-  assert.deepEqual(ids, ["893787", "868786"]);
 });

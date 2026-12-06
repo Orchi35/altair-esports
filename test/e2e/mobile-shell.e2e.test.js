@@ -431,6 +431,23 @@ test("top bar is clear over the home hero and solid after it", async () => {
   }
 });
 
+test("home's bar turns solid before the motto slides under it", async () => {
+  // The cover has no picture, so the clear bar is only for the crest: type never runs under the wordmark.
+  await page.setViewport(390, 844);
+  try {
+    await freshLoad(`${server.baseUrl}/tr`);
+    await page.waitFor(SCREEN_READY, { message:"home ready" });
+    await page.waitFor(overlayBar, { message:"clear bar over the crest" });
+    const bar = await page.evaluate("document.querySelector('.m-topbar').getBoundingClientRect().height");
+    await page.evaluate(`scrollTo({ top:document.querySelector('.m-home-motto').getBoundingClientRect().top + scrollY - ${bar} - 2, behavior:'instant' }), true`);
+    await page.evaluate(nextFrames);
+    await page.waitFor(pause(150));
+    assert.equal(await page.evaluate(overlayBar), false, "the bar is solid when the motto reaches it");
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
 test("a restored scroll below the hero arrives with a solid bar", async () => {
   // A short screen, so Home scrolls its hero fully behind the bar even when the test roster has no portraits.
   await page.setViewport(390, 560);
@@ -457,7 +474,7 @@ test("a restored scroll below the hero arrives with a solid bar", async () => {
   }
 });
 
-test("home shows the next match above the fold under its portrait hero", async () => {
+test("home shows the next match above the fold under its cover", async () => {
   await page.setViewport(390, 844);
   try {
     await freshLoad(`${server.baseUrl}/tr`);
@@ -517,23 +534,24 @@ test("play's pill sits in the bottom half of the screen, above the tab bar", asy
   }
 });
 
-test("on a tablet the home hero puts the portrait on the right of the copy", async () => {
+test("on a tablet the home cover stays one centred column with no player image", async () => {
   await page.setViewport(820, 1180);
   try {
-    // The test roster has no portraits, so Squad shows no image hero here; its split shares these rules.
-    for (const [path, hero] of [["/tr", ".m-home-hero"]]) {
-      await freshLoad(`${server.baseUrl}${path}`);
-      await page.waitFor(`Boolean(document.querySelector('${hero} .m-hero-copy'))`, { message:`${path} hero` });
-      const layout = await page.evaluate(`(() => {
-        const hero = document.querySelector('${hero}').getBoundingClientRect();
-        const image = document.querySelector('${hero} .m-hero-img')?.getBoundingClientRect();
-        const copy = document.querySelector('${hero} .m-hero-copy').getBoundingClientRect();
-        return { height:hero.height, imageLeft:image ? image.left : null, copyRight:copy.right, inner:innerWidth };
-      })()`);
-      assert.ok(layout.height <= 520, `${path} hero is ${layout.height}px tall`);
-      if (layout.imageLeft !== null) assert.ok(layout.imageLeft >= layout.inner * 0.4, `${path} portrait starts at ${layout.imageLeft}`);
-      assert.ok(layout.copyRight <= layout.inner * 0.6, `${path} copy runs to ${layout.copyRight}`);
-    }
+    await freshLoad(`${server.baseUrl}/tr`);
+    await page.waitFor("Boolean(document.querySelector('.m-home-hero .m-hero-copy'))", { message:"home cover" });
+    const layout = await page.evaluate(`(() => {
+      const crest = document.querySelector('.m-home-hero .m-home-crest').getBoundingClientRect();
+      const copy = document.querySelector('.m-home-hero .m-hero-copy').getBoundingClientRect();
+      return {
+        crestMid:crest.left + crest.width / 2,
+        copyMid:copy.left + copy.width / 2,
+        images:document.querySelectorAll('.m-home img[src*="/players/"], .m-home .m-hero-img').length,
+        inner:innerWidth,
+      };
+    })()`);
+    assert.equal(layout.images, 0, "no player image on Home");
+    assert.ok(Math.abs(layout.crestMid - layout.inner / 2) <= 2, `crest centre at ${layout.crestMid} of ${layout.inner}`);
+    assert.ok(Math.abs(layout.copyMid - layout.inner / 2) <= 2, `copy centre at ${layout.copyMid} of ${layout.inner}`);
   } finally {
     await page.setViewport(1280, 900);
   }

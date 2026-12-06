@@ -10,11 +10,36 @@
   --m-t-figure:clamp(2.125rem, 10vw, 2.75rem);
   --m-t-hero:clamp(2.125rem, 9.6vw, 2.5rem);
   --m-side:20px;
+  position:relative;
+  isolation:isolate;
   min-height:100vh;
   min-height:100dvh;
   background:var(--a-night);
   color:var(--a-text);
   font-family:var(--a-font);
+}
+/* The night is never flat: the crest's blue light pools at the top, a cooler haze sits on the right and a low glow
+   holds the foot, fixed behind every screen so they share one sky. A fine grain keeps the gradients from banding. */
+.m-app::before,
+.m-app::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+}
+.m-app::before{
+  background:
+    radial-gradient(120% 52% at 50% -8%, color-mix(in srgb, var(--a-star) 30%, transparent), transparent 70%),
+    radial-gradient(70% 46% at 112% 34%, color-mix(in srgb, var(--a-ice-2) 12%, transparent), transparent 72%),
+    radial-gradient(80% 40% at -18% 96%, color-mix(in srgb, var(--a-star) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--a-night) 92%, var(--a-star)), var(--a-night) 42%, color-mix(in srgb, var(--a-night) 94%, var(--a-ice-2)));
+}
+.m-app::after{
+  opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:160px 160px;
+  mix-blend-mode:soft-light;
 }
 .m-app--keyboard .m-tabbar{ display:none; }
 /* Game mode (Penalty Arena): no tab bar, so the screen keeps no room for one. */
@@ -191,9 +216,29 @@
   color:transparent;
   -webkit-text-fill-color:transparent;
 }
+/* Headings are lit from above like the motto, white at the top of the letters settling into a cool grey, so the
+   type has the same depth as the sky behind it. */
+.m-section-title,
+.m-cl-h,
+.m-hero-title,
+.m-picker-label,
+.m-sq-hero-name{
+  background:linear-gradient(180deg, var(--a-text) 35%, color-mix(in srgb, var(--a-text-2) 78%, var(--a-ice)) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+/* Figures carry a soft glow of their own colour, as lit numerals on a scoreboard. */
+.m-figure{ text-shadow:0 0 28px color-mix(in srgb, currentColor 32%, transparent); }
 @media (forced-colors:active){
   .m-motto > span,
-  .m-motto strong{ background:none; color:CanvasText; -webkit-text-fill-color:CanvasText; }
+  .m-motto strong,
+  .m-section-title,
+  .m-cl-h,
+  .m-hero-title,
+  .m-picker-label,
+  .m-sq-hero-name{ background:none; color:CanvasText; -webkit-text-fill-color:CanvasText; }
 }
 .m-title{
   margin:0 0 12px;
@@ -339,7 +384,7 @@
 .m-mx-goals,
 .m-cl-h{ font-stretch:var(--a-wide); }
 
-/* Home: the day's player full bleed under the clear bar, then what is happening, then the squad. */
+/* Home: the club's cover under the clear bar, then the next match, then where the team stands. */
 .m-screen.m-home{ overflow-x:clip; padding-inline:0; }
 .m-home-body{ padding:0 var(--m-side); }
 .m-hero{
@@ -356,7 +401,7 @@
   overflow:hidden;
   color:var(--a-text);
   font-family:var(--a-font);
-  background:var(--a-night);
+  background:transparent;
 }
 .m-hero-img{
   position:absolute;
@@ -367,46 +412,11 @@
   height:100%;
   margin:0;
   object-fit:cover;
+  /* The picture melts into the sky behind it, with no edge: full at the top, gone at the foot, so the copy
+     always sits on dark ground and the page's light runs on under it. */
+  -webkit-mask:linear-gradient(180deg, var(--a-night) 30%, color-mix(in srgb, var(--a-night) 40%, transparent) 64%, transparent 92%);
+  mask:linear-gradient(180deg, var(--a-night) 30%, color-mix(in srgb, var(--a-night) 40%, transparent) 64%, transparent 92%);
 }
-/* The portrait fades into the night behind the copy, so the motto always sits on dark ground. */
-.m-hero::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  background:linear-gradient(180deg, transparent 28%, color-mix(in srgb, var(--a-night) 62%, transparent) 58%, var(--a-night) 100%);
-  pointer-events:none;
-}
-/* Who the player is, top right under the bar. Its box is always there, so filling it in moves nothing. */
-.m-hero-caption{
-  position:absolute;
-  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 8px);
-  right:var(--m-side);
-  max-width:55%;
-  min-height:40px;
-  margin:0;
-  text-align:right;
-  text-shadow:0 1px 12px color-mix(in srgb, var(--a-night) 85%, transparent);
-}
-.m-hero-caption-link{
-  display:inline-flex;
-  flex-direction:column;
-  align-items:flex-end;
-  min-height:44px;
-  justify-content:center;
-  color:var(--a-text);
-  text-decoration:none;
-}
-.m-hero-caption-link:active{ opacity:.7; }
-.m-hero-caption-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
-.m-hero-caption-name{
-  font-size:var(--m-t-body);
-  font-stretch:var(--a-wide);
-  font-weight:800;
-  line-height:1.2;
-  overflow-wrap:anywhere;
-}
-.m-hero-caption-meta{ color:var(--a-text-2); font-size:.75rem; font-weight:600; line-height:1.35; }
 .m-hero-copy{ position:relative; }
 /* A tab root's own name: the screen's h1, small, top left under the bar. The hero says the rest. */
 .m-hero-title{
@@ -425,10 +435,39 @@
   left:var(--m-side);
   text-shadow:0 1px 12px color-mix(in srgb, var(--a-night) 85%, transparent);
 }
-.m-home-motto{ max-width:14ch; text-shadow:none; }
+/* Home's cover: the crest in its ray light, centred, the motto under it and the two ways in. No image behind,
+   so the hero is only as tall as what it holds and the next match follows on the first screen. */
+.m-hero.m-home-hero{
+  height:auto;
+  min-height:0;
+  justify-content:flex-start;
+  align-items:center;
+  margin:0 0 40px;
+  padding:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 20px) var(--m-side) 0;
+  overflow:visible;
+  text-align:center;
+}
+.m-home-hero .m-hero-copy{ display:flex; flex-direction:column; align-items:center; }
+.m-home-rays{
+  top:calc(var(--m-topbar-h) - 150px);
+  left:50%;
+  right:auto;
+  width:640px;
+  height:640px;
+  transform:translateX(-50%);
+}
+.m-home-crest{
+  display:block;
+  width:clamp(112px, 34vw, 144px);
+  height:auto;
+  aspect-ratio:1;
+  margin:0 0 24px;
+  filter:drop-shadow(0 18px 44px color-mix(in srgb, var(--a-star) 55%, transparent));
+}
+.m-home-motto{ max-width:none; font-size:clamp(2.25rem, 10.4vw, 2.75rem); text-shadow:none; }
 .m-home-lede{
-  max-width:34ch;
-  margin:12px 0 0;
+  max-width:32ch;
+  margin:16px 0 0;
   color:var(--a-text-2);
   font-family:var(--a-font);
   font-size:var(--m-t-body);
@@ -438,14 +477,15 @@
   display:flex;
   flex-wrap:wrap;
   align-items:center;
+  justify-content:center;
   gap:8px 24px;
-  margin:20px 0 0;
+  margin:24px 0 0;
 }
 .m-home-meet{ white-space:nowrap; }
-/* Home's one entrance: the portrait fades in, then the motto, the line and the actions rise 12px into place,
+/* Home's one entrance: the crest fades in, then the motto, the line and the actions rise 12px into place,
    60ms apart, all done within 450ms. Nothing else on the phone moves on its own. */
 @keyframes m-rise{ from{ opacity:0; transform:translateY(12px); } }
-.m-home-hero .m-hero-img{ animation:m-fade-in .45s ease-out both; }
+.m-home-hero .m-home-crest{ animation:m-fade-in .45s ease-out both; }
 .m-home-hero .m-home-motto{ animation:m-rise .27s ease-out .06s both; }
 .m-home-hero .m-home-lede{ animation:m-rise .27s ease-out .12s both; }
 .m-home-hero .m-home-actions{ animation:m-rise .27s ease-out .18s both; }
@@ -545,14 +585,12 @@
 .m-next-watch{ width:100%; margin:auto 0 0; }
 .m-next > :nth-last-child(2){ margin-bottom:24px; }
 
-/* Status: last result and league place side by side on one hairline, then the form. */
-.m-home-status{ margin:0 0 8px; color:var(--a-text); font-family:var(--a-font); }
+/* Status: last result and league place side by side, then the form. Space separates the blocks, not rules. */
+.m-home-status{ margin:0 0 40px; color:var(--a-text); font-family:var(--a-font); }
 .m-home-stats{
   display:grid;
   grid-template-columns:repeat(2, minmax(0, 1fr));
   gap:20px;
-  padding:20px 0 0;
-  background:linear-gradient(90deg, var(--a-rule-2), transparent 92%) top left / 100% 1px no-repeat;
 }
 .m-home-stat{ min-width:0; margin:0; }
 .m-home-figure{ margin:4px 0 0; color:var(--a-text-2); }
@@ -590,9 +628,6 @@
 .m-form-letter--d{ color:var(--a-draw); background:color-mix(in srgb, var(--a-draw) 16%, transparent); }
 .m-home-more{ margin:8px 0 0; }
 
-/* Squad rail: the players as portraits; the rail runs to the screen edges so it is plain that it scrolls. */
-.m-home-squad{ margin:32px 0 0; }
-.m-home-squad-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 12px; }
 .m-section-title{
   margin:0;
   color:var(--a-text);
@@ -962,7 +997,7 @@
   a.m-pf:active{ transform:none; }
   .m-sheet[open],
   .m-sheet[open]::backdrop,
-  .m-home-hero .m-hero-img,
+  .m-home-hero .m-home-crest,
   .m-home-hero .m-home-motto,
   .m-home-hero .m-home-lede,
   .m-home-hero .m-home-actions{ animation:none; }
@@ -1067,8 +1102,8 @@
 .m-screen.m-club{ overflow-x:clip; padding-inline:0; }
 .m-cl-body{ padding:0 var(--m-side); }
 .m-hero.m-cl-hero{ height:auto; min-height:min(64svh, 500px); padding-top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 200px); }
-.m-cl-hero::after{ display:none; }
-/* The desktop's ray light: fine conic rays and a blue glow, fading out at the edge. */
+/* The desktop's ray light: fine conic rays and a blue glow, fading out at the edge. Home and Club share it. */
+.m-rays,
 .m-cl-rays{
   position:absolute;
   z-index:-2;
@@ -1097,11 +1132,9 @@
 .m-cl-title{ max-width:13ch; color:var(--a-text); }
 .m-cl-lede{ max-width:34ch; margin:12px 0 4px; color:var(--a-text-2); font-size:var(--m-t-body); }
 .m-cl-block{
-  padding:24px 0;
-  border-bottom:1px solid var(--a-rule);
+  padding:28px 0;
   scroll-margin-top:calc(var(--m-topbar-h) + 8px);
 }
-.m-cl-block:last-child{ border-bottom:0; }
 .m-cl-h{
   margin:0 0 8px;
   color:var(--a-text);
@@ -1125,15 +1158,15 @@
   margin:0 calc(var(--m-side) * -1) 16px;
   padding:0;
 }
-/* The studio photo fades into the night at top and foot, so it reads as a figure, not a grey panel. */
+/* The studio photo fades out on every side, so it reads as a figure in the night, not a grey panel. */
 .m-cl-figure img{
   display:block;
   width:min(100%, 520px);
   height:auto;
   margin:0 auto;
   aspect-ratio:1122 / 1402;
-  -webkit-mask:linear-gradient(180deg, transparent, var(--a-night) 14%, var(--a-night) 72%, transparent);
-  mask:linear-gradient(180deg, transparent, var(--a-night) 14%, var(--a-night) 72%, transparent);
+  -webkit-mask:radial-gradient(62% 56% at 50% 46%, var(--a-night) 58%, transparent 100%);
+  mask:radial-gradient(62% 56% at 50% 46%, var(--a-night) 58%, transparent 100%);
 }
 .m-cl-kit-copy{ min-width:0; }
 .m-cl-channels{ display:flex; flex-wrap:wrap; gap:0 16px; margin:0; padding:0; list-style:none; }
@@ -1189,8 +1222,8 @@
   .m-app .m-legacy .builder-page .builder-ap-bar{ top:calc(var(--a-nav-h) + 8px); }
 }
 
-/* Portrait figures: the player's photo with a fade into the night carrying name, position and one number.
-   A soft corner, no border, no panel. The rail scrolls inside itself and snaps figure by figure. */
+/* Portrait figures: the player standing in a pool of crest light, the photo fading out at the sides and foot, with
+   name, position and one number over the fade. No border, no panel, no corner. The rail scrolls inside itself and snaps figure by figure. */
 .m-rail{
   display:flex;
   gap:12px;
@@ -1213,8 +1246,7 @@
   width:150px;
   aspect-ratio:5 / 7;
   margin:0;
-  border-radius:var(--a-r3);
-  background:radial-gradient(90% 70% at 50% 30%, var(--a-panel-3), var(--a-night));
+  background:radial-gradient(closest-side at 50% 40%, color-mix(in srgb, var(--a-star) 26%, transparent), transparent);
   color:var(--a-text);
   font-family:var(--a-font);
   text-decoration:none;
@@ -1222,16 +1254,21 @@
 }
 .m-pf--small-rail{ width:132px; }
 .m-pf--large{ width:100%; aspect-ratio:4 / 5; max-height:480px; }
-.m-pf::after{
-  content:"";
+.m-pf-img,
+.m-pf-fallback{
   position:absolute;
   inset:0;
-  z-index:0;
-  background:linear-gradient(180deg, transparent 42%, color-mix(in srgb, var(--a-night) 70%, transparent) 70%, var(--a-night));
-  pointer-events:none;
+  display:block;
+  width:100%;
+  height:100%;
+  margin:0;
+  object-fit:cover;
+  /* Zero at every edge, so the photo's own backdrop never shows as a rectangle. */
+  -webkit-mask:linear-gradient(180deg, transparent, var(--a-night) 12%, var(--a-night) 52%, transparent 96%), linear-gradient(90deg, transparent, var(--a-night) 26%, var(--a-night) 74%, transparent);
+  -webkit-mask-composite:source-in;
+  mask:linear-gradient(180deg, transparent, var(--a-night) 12%, var(--a-night) 52%, transparent 96%), linear-gradient(90deg, transparent, var(--a-night) 26%, var(--a-night) 74%, transparent);
+  mask-composite:intersect;
 }
-.m-pf-img,
-.m-pf-fallback{ position:absolute; inset:0; display:block; width:100%; height:100%; margin:0; object-fit:cover; }
 .m-pf-fallback{ display:grid; place-items:center; }
 .m-pf-silhouette{ width:86%; height:auto; opacity:.9; }
 .m-pf-initials{
@@ -1266,7 +1303,7 @@
 .m-pf-stat{
   position:absolute;
   top:10px;
-  right:12px;
+  right:10px;
   z-index:1;
   display:flex;
   flex-direction:column;
@@ -1287,26 +1324,23 @@ a.m-pf:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
 .m-pf{ transition:transform .12s ease, filter .12s ease; }
 a.m-pf:active{ transform:scale(.98); filter:brightness(.94); }
 
-/* Tablet widths inside the shell: the portrait heroes split, copy on the left and the player on the right,
+/* Tablet widths inside the shell: the squad hero splits, copy on the left and the player on the right,
    capped in height; rails simply show more figures at the same size. */
 @media (min-width:768px){
-  .m-hero.m-home-hero,
   .m-hero.m-sq-hero{
     display:grid;
     grid-template-columns:minmax(0, 45fr) minmax(0, 55fr);
     align-content:end;
     max-height:520px;
   }
-  .m-hero.m-home-hero{ height:520px; min-height:0; }
-  .m-home-hero .m-hero-img,
-  .m-sq-hero .m-hero-img{ left:45%; width:55%; }
-  .m-home-hero::after,
-  .m-sq-hero::after{
-    background:
-      linear-gradient(90deg, var(--a-night) 44%, transparent 64%),
-      linear-gradient(180deg, transparent 62%, var(--a-night));
+  .m-sq-hero .m-hero-img{
+    left:45%;
+    width:55%;
+    -webkit-mask:linear-gradient(90deg, transparent, var(--a-night) 36%), linear-gradient(180deg, var(--a-night) 55%, transparent);
+    -webkit-mask-composite:source-in;
+    mask:linear-gradient(90deg, transparent, var(--a-night) 36%), linear-gradient(180deg, var(--a-night) 55%, transparent);
+    mask-composite:intersect;
   }
-  .m-home-hero .m-hero-copy,
   .m-sq-hero .m-hero-copy{ grid-column:1; }
   /* Large squad figures keep a portrait's size instead of stretching across a tablet. */
   .m-sq-large--1{ grid-template-columns:minmax(0, 340px); }
