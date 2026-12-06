@@ -15,6 +15,7 @@ import { MobileClub } from "./club/MobileClub.jsx";
 import { MobileHome } from "./home/MobileHome.jsx";
 import { MobileMatches } from "./matches/MobileMatches.jsx";
 import { MobilePlay } from "./play/MobilePlay.jsx";
+import { MobilePlayer } from "./player/MobilePlayer.jsx";
 import { MobileSquad } from "./squad/MobileSquad.jsx";
 import { MobileTabBar } from "./shell/MobileTabBar.jsx";
 import { MobileTopBar } from "./shell/MobileTopBar.jsx";
@@ -34,6 +35,9 @@ function ShellTopBar(props) {
 
 // A route key is path, query and hash; the part before the hash says which page it is.
 const pathOf = (key) => String(key).split("#")[0];
+
+// A VPG player opens the phone's own profile; archive players keep the reused desktop page.
+const VPG_PLAYER = /^vpg-[1-9]\d{0,9}$/;
 
 // Every route that is not a tab root opens its desktop page through the shared RoutePage, so it gets the same props
 // as on the desktop site. None of these pages renders its own <main>, so the screen supplies it; each page brings its
@@ -172,6 +176,7 @@ export default function MobileApp() {
           : route.name === "squad" ? <MobileSquad locale={locale}/>
             : route.name === "play" ? <MobilePlay locale={locale}/>
               : route.name === "club" ? <MobileClub locale={locale} hash={route.hash} onLanguageChange={switchLocale}/>
+                : route.name === "player-detail" && VPG_PLAYER.test(route.slug || "") ? <MobilePlayer key={route.slug} locale={locale} id={route.slug.slice(4)}/>
                 : <ReusedPage route={route} matchCenter={matchCenter} refetch={refetchMatchCenter}/>}
       </TopBarOverlayProvider>
       <MobileTabBar

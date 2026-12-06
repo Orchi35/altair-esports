@@ -448,6 +448,47 @@ test("home's bar turns solid before the motto slides under it", async () => {
   }
 });
 
+test("a player profile's bar turns solid before the name slides under it", async () => {
+  // The bar carries the back arrow and a title, so the profile's large name must never run under a clear bar.
+  await page.setViewport(390, 844);
+  try {
+    await freshLoad(`${server.baseUrl}/tr/oyuncular/vpg-1`);
+    await page.waitFor("document.querySelector('.m-pp-name')?.textContent === 'VPG Player 1'", { message:"profile loaded" });
+    await page.waitFor(overlayBar, { message:"clear bar over the portrait" });
+    const bar = await page.evaluate("document.querySelector('.m-topbar').getBoundingClientRect().height");
+    await page.evaluate(`scrollTo({ top:document.querySelector('.m-pp-hero .m-hero-copy').getBoundingClientRect().top + scrollY - ${bar} + 2, behavior:'instant' }), true`);
+    await page.evaluate(nextFrames);
+    await page.waitFor(pause(150));
+    assert.equal(await page.evaluate(overlayBar), false, "the bar is solid when the name block reaches it");
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("a player's name is sized to its own length: a long handle shrinks onto one line, a short one keeps the full size", async () => {
+  const name = (expected) => `document.querySelector('.m-pp-name')?.textContent === ${JSON.stringify(expected)}`;
+  const fit = "(() => { const h = document.querySelector('.m-pp-name'); const lines = Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)); return { fits:h.scrollWidth <= h.clientWidth + 1, lines, size:parseFloat(getComputedStyle(h).fontSize), page:document.documentElement.scrollWidth <= innerWidth }; })()";
+  try {
+    for (const width of [320, 360, 390]) {
+      await page.setViewport(width, 760);
+      await freshLoad(`${server.baseUrl}/tr/oyuncular/vpg-3`);
+      await page.waitFor(name("Longhandleplayer99"), { message:"long-named profile" });
+      await page.evaluate(nextFrames);
+      const long = await page.evaluate(fit);
+      assert.equal(long.fits, true, `the long name fits the line at ${width}`);
+      assert.equal(long.lines, 1, `the long name stays one word on one line at ${width}`);
+      assert.equal(long.page, true, `no sideways scroll at ${width}`);
+    }
+    await page.setViewport(390, 760);
+    await freshLoad(`${server.baseUrl}/tr/oyuncular/vpg-1`);
+    await page.waitFor(name("VPG Player 1"), { message:"short-named profile" });
+    await page.evaluate(nextFrames);
+    assert.ok((await page.evaluate(fit)).size >= 44, "a short name keeps the full display size");
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
 test("a restored scroll below the hero arrives with a solid bar", async () => {
   // A short screen, so Home scrolls its hero fully behind the bar even when the test roster has no portraits.
   await page.setViewport(390, 560);

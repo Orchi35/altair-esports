@@ -1611,6 +1611,282 @@
 }
 .m-pl-fact dd{ margin:4px 0 0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; line-height:1.3; }
 
+/* Player profile. The portrait full bleed under the clear bar with the name large over its foot; the league switch
+   in the sticky glass band; then the season as a rating ring out of ten beside three figures, the form as ten bars in
+   their results' colours, the season detail with per-match figures, the matches with the edge lights of Matches,
+   and the facts. No panels: sections are set apart by space and a fading rule. */
+.m-screen.m-player{ overflow-x:clip; padding-inline:0; }
+.m-hero.m-pp-hero{ height:min(76svh, 620px); min-height:470px; margin-bottom:0; }
+.m-pp-img{
+  object-position:50% 0%;
+  -webkit-mask:linear-gradient(180deg, var(--a-night) 46%, color-mix(in srgb, var(--a-night) 45%, transparent) 74%, transparent 96%);
+  mask:linear-gradient(180deg, var(--a-night) 46%, color-mix(in srgb, var(--a-night) 45%, transparent) 74%, transparent 96%);
+}
+/* Light behind the player, in the club blue, so a cut-out portrait stands in a glow rather than on flat night. */
+.m-pp-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-3;
+  background:radial-gradient(70% 55% at 50% 34%, color-mix(in srgb, var(--a-star) 26%, transparent), transparent 72%);
+  pointer-events:none;
+}
+/* The top bar's watch line: everything in the hero above the name. The hero clips it to its own top; once all of it is
+   behind the bar, the bar turns solid, before the name can run under the clear bar. */
+.m-pp-art-edge{ position:absolute; bottom:100%; left:0; width:1px; height:200svh; visibility:hidden; pointer-events:none; }
+.m-pp-ghost{
+  position:absolute;
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 24px);
+  left:50%;
+  z-index:-1;
+  display:grid;
+  place-items:center;
+  width:min(64vw, 260px);
+  aspect-ratio:1;
+  border-radius:50%;
+  transform:translateX(-50%);
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-star) 34%, transparent), color-mix(in srgb, var(--a-star) 8%, transparent) 64%, transparent);
+}
+.m-pp-ghost img{ grid-area:1 / 1; display:block; width:92%; height:auto; }
+.m-pp-initials{
+  grid-area:1 / 1;
+  align-self:end;
+  margin-bottom:18%;
+  color:var(--a-ice);
+  font-family:var(--a-font);
+  font-size:1.5rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+}
+.m-pp-role{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin:0 0 6px;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:var(--m-t-body);
+  font-weight:600;
+}
+.m-pp-role abbr{ color:var(--a-star); font-weight:800; text-decoration:none; letter-spacing:.02em; }
+.m-pp-name{
+  margin:0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:clamp(2.75rem, 14vw, 4.25rem);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:.98;
+  letter-spacing:-.03em;
+  overflow-wrap:normal;
+  text-wrap:balance;
+  text-shadow:0 2px 24px color-mix(in srgb, var(--a-night) 70%, transparent);
+}
+.m-pp-meta{ margin:10px 0 0; color:var(--a-text-2); font-family:var(--a-font); font-size:var(--m-t-body); font-weight:600; }
+
+/* The league switch in the sticky band under the top bar, as on Matches. */
+.m-pp-bar{
+  position:sticky;
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px));
+  z-index:30;
+  box-sizing:border-box;
+  margin:16px 0 0;
+  padding:8px var(--m-side);
+  background:color-mix(in srgb, var(--a-night) 62%, transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  border-bottom:1px solid color-mix(in srgb, var(--a-text) 8%, transparent);
+}
+.m-pp-bar .m-seg{ margin:0; }
+.m-app:has(.m-pp-bar) .m-topbar:not(.m-topbar--overlay){ border-bottom-color:transparent; }
+.m-pp-body{ padding:0 var(--m-side) 24px; font-family:var(--a-font); }
+.m-pp-section{
+  margin:0;
+  padding:28px 0 4px;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--a-rule-2) 75%, transparent), transparent 85%) top / 100% 1px no-repeat;
+}
+.m-pp-section:first-child,
+.m-pp-state + .m-pp-section,
+.m-pp-account + .m-pp-section{ background:none; }
+.m-pp-h{ margin:0; color:var(--a-text); font-size:var(--m-t-section); font-stretch:var(--a-wide); font-weight:800; letter-spacing:-.01em; }
+.m-pp-note{ margin:6px 0 0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; line-height:1.4; }
+.m-pp-state{ margin:20px 0 12px; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.5; }
+.m-pp-footnote{ margin:12px 0 0; color:var(--a-muted); font-size:var(--m-t-label); line-height:1.45; }
+
+/* The season: the average rating as a lit ring out of ten, its arc drawn once; three figures beside it. */
+.m-pp-score{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:24px; margin:18px 0 0; }
+.m-pp-ring{ position:relative; width:136px; height:136px; }
+.m-pp-ring svg{ display:block; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+.m-pp-ring circle{ fill:none; stroke-width:9; }
+.m-pp-ring-track{ stroke:color-mix(in srgb, var(--a-rule-2) 80%, transparent); }
+.m-pp-ring-arc{
+  stroke:var(--a-star);
+  stroke-linecap:round;
+  stroke-dasharray:var(--m-ring, 0) 100;
+  filter:drop-shadow(0 0 8px color-mix(in srgb, var(--a-star) 55%, transparent));
+  animation:m-pp-ring-draw 1s cubic-bezier(.2, .7, .2, 1) both .2s;
+}
+@keyframes m-pp-ring-draw{ from{ stroke-dasharray:0 100; } }
+.m-pp-ring-copy{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  margin:0;
+  text-align:center;
+}
+.m-pp-ring-value{ color:var(--a-text); font-size:2.125rem; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.m-pp-ring-copy > span:not(.m-sr){ color:var(--a-text-2); font-size:.75rem; font-weight:600; }
+.m-pp-figures{ display:flex; flex-direction:column; gap:10px; margin:0; }
+.m-pp-figures > div{ display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:baseline; gap:10px; }
+.m-pp-figures dd{ min-width:2.4ch; margin:0; color:var(--a-text); font-size:1.875rem; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.m-pp-figures dt{ color:var(--a-text-2); font-size:var(--m-t-body); font-weight:600; }
+
+/* Form: ten bars on a common floor, each as tall as its rating out of ten and in its result's colour, the rating
+   over it; a match with no rating is a flat stub. The bars rise once when the section arrives. */
+.m-pp-form-bars{
+  display:grid;
+  grid-template-columns:repeat(10, minmax(0, 1fr));
+  align-items:end;
+  gap:6px;
+  height:150px;
+  margin:18px 0 0;
+  padding:22px 0 0;
+  list-style:none;
+  background:linear-gradient(color-mix(in srgb, var(--a-rule-2) 90%, transparent), color-mix(in srgb, var(--a-rule-2) 90%, transparent)) bottom / 100% 1px no-repeat;
+}
+.m-pp-form-bar{ --m-tone:var(--a-ice); position:relative; height:100%; margin:0; }
+.m-pp-form-bar--win{ --m-tone:var(--a-win); }
+.m-pp-form-bar--draw{ --m-tone:var(--a-draw); }
+.m-pp-form-bar--loss{ --m-tone:var(--a-loss); }
+.m-pp-form-bar::before{
+  content:"";
+  position:absolute;
+  right:0;
+  bottom:0;
+  left:0;
+  height:calc(var(--m-rating, 0) * 100%);
+  min-height:4px;
+  border-radius:6px 6px 2px 2px;
+  background:linear-gradient(180deg, var(--m-tone), color-mix(in srgb, var(--m-tone) 30%, transparent));
+  box-shadow:0 0 14px -4px color-mix(in srgb, var(--m-tone) 70%, transparent);
+  transform-origin:bottom;
+  animation:m-pp-rise .8s cubic-bezier(.2, .7, .2, 1) both .15s;
+}
+@keyframes m-pp-rise{ from{ transform:scaleY(0); } }
+.m-pp-form-bar--none::before{ height:4px; background:color-mix(in srgb, var(--m-tone) 35%, transparent); box-shadow:none; }
+.m-pp-form-value{
+  position:absolute;
+  bottom:calc(var(--m-rating, 0) * 100% + 4px);
+  left:50%;
+  color:var(--a-text);
+  font-size:.6875rem;
+  font-weight:700;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  transform:translateX(-50%);
+}
+.m-pp-form-bar--none .m-pp-form-value{ bottom:8px; color:var(--a-muted); }
+
+/* Season detail: two columns of totals, the per-match figure under each; zeros step back. */
+.m-pp-ledger{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:24px; margin:10px 0 0; }
+.m-pp-stat{ padding:12px 0; border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-pp-stat dt{ color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; }
+.m-pp-stat dd{ display:flex; flex-direction:column; gap:2px; margin:4px 0 0; }
+.m-pp-stat strong{ color:var(--a-text); font-size:1.375rem; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+.m-pp-stat dd span{ color:var(--a-muted); font-size:.75rem; font-weight:600; }
+.m-pp-stat .is-zero strong{ color:var(--a-muted); font-weight:700; }
+
+/* Matches: one row each, an edge light and wash in the result's colour from the screen edge, the opponent and the
+   day, ALTAIR's score, what the player did, and the rating in a lit pill. */
+.m-pp-matches{ margin:12px 0 0; padding:0; list-style:none; }
+.m-pp-match{ --m-tone:transparent; position:relative; margin:0; border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-pp-match--win{ --m-tone:var(--a-win); }
+.m-pp-match--draw{ --m-tone:var(--a-draw); }
+.m-pp-match--loss{ --m-tone:var(--a-loss); }
+.m-pp-match-link{
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto auto;
+  grid-template-areas:"main score rating" "did did rating";
+  align-items:center;
+  column-gap:14px;
+  min-height:64px;
+  padding:12px 0;
+  color:inherit;
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-pp-match-link::before{
+  content:"";
+  position:absolute;
+  inset:0 40% 0 calc(var(--m-side) * -1);
+  z-index:-1;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--m-tone) 11%, transparent), transparent);
+  pointer-events:none;
+}
+.m-pp-match-link::after{
+  content:"";
+  position:absolute;
+  top:14px;
+  bottom:14px;
+  left:calc(var(--m-side) * -1);
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background:var(--m-tone);
+  box-shadow:0 0 12px var(--m-tone);
+}
+a.m-pp-match-link:active{ background:color-mix(in srgb, var(--a-text) 5%, transparent); }
+a.m-pp-match-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+.m-pp-match-main{ grid-area:main; display:flex; flex-direction:column; gap:3px; min-width:0; }
+.m-pp-match-opp{ color:var(--a-text); font-size:var(--m-t-row); font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+.m-pp-match-sub{ color:var(--a-muted); font-size:var(--m-t-label); font-weight:600; }
+.m-pp-match-score{ grid-area:score; color:var(--a-text); font-size:1.125rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.m-pp-match-did{ grid-area:did; margin-top:4px; color:var(--a-ice); font-size:var(--m-t-label); font-weight:700; }
+.m-pp-match-rating{
+  grid-area:rating;
+  display:grid;
+  place-items:center;
+  min-width:46px;
+  height:32px;
+  padding:0 8px;
+  border-radius:999px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 22%, transparent), color-mix(in srgb, var(--a-ice) 8%, transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 18%, transparent);
+  color:var(--a-text);
+  font-size:.9375rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.m-pp-match-rating.is-none{ background:none; box-shadow:inset 0 0 0 1px var(--a-rule); color:var(--a-muted); }
+.m-pp-more{ width:100%; min-height:48px; margin:16px 0 0; }
+
+/* About: the facts as label and value rows, the bio above them. */
+.m-pp-bio{ margin:10px 0 0; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.55; }
+.m-pp-facts{ margin:8px 0 0; }
+.m-pp-facts > div{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:12px 0; border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-pp-facts dt{ color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; }
+.m-pp-facts dd{ margin:0; color:var(--a-text); font-size:var(--m-t-body); font-weight:700; text-align:right; overflow-wrap:anywhere; }
+
+/* Nex: the account and its profile link above the season. */
+.m-pp-account{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:4px 16px;
+  margin:20px 0 0;
+  color:var(--a-text-2);
+  font-size:var(--m-t-label);
+  font-weight:600;
+}
+.m-pp-account strong{ color:var(--a-text); }
+.m-pp-account .m-link{ min-height:44px; display:inline-flex; align-items:center; }
+
 @media (prefers-reduced-motion: reduce){
   .m-tab,
   .m-tab svg,
@@ -1634,7 +1910,9 @@
   .m-home-hero .m-home-actions,
   .m-rail-item,
   .m-table-wrap:not(.m-table-wrap--all) tbody,
-  .m-pl-ball{ animation:none; }
+  .m-pl-ball,
+  .m-pp-ring-arc,
+  .m-pp-form-bar::before{ animation:none; }
 }
 
 /* Squad opens on its own name, no player singled out: the title large and lit in a pool of crest light that

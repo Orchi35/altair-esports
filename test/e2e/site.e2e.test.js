@@ -233,23 +233,26 @@ test("player league selection isolates stats and matches and survives refresh on
   await page.navigate(`${baseUrl}/en/players/vpg-2#nex`);
   await page.waitFor("Boolean(document.querySelector('.site')) && document.querySelector('.nex-player-performance')?.textContent.includes('No verified Nex account')",{message:"desktop unlinked Nex profile"});
   assert.equal(await page.evaluate("document.querySelectorAll('.vpg-profile-metrics').length"),0);
-  // On a phone the profile opens inside the Squad tab of the mobile shell, and survives a refresh there.
+  // On a phone the profile is the shell's own screen inside the Squad tab, and survives a refresh there.
+  const figure="document.querySelector('.m-player .m-pp-figures dd')?.textContent";
   await page.navigate(`${baseUrl}/tr/oyuncular/vpg-1#nex`);
   await page.setViewport(390,844);
   try{
     await page.reload();
-    await page.waitFor("Boolean(document.querySelector('.m-app .nex-player-performance .vpg-match'))",{message:"Nex profile in the mobile shell after refresh"});
+    await page.waitFor("Boolean(document.querySelector('.m-app .m-player .m-pp-match')) && document.querySelector('.m-pp-matches').textContent.includes('Nex Opponent')",{message:"Nex profile in the mobile shell after refresh"});
     assert.equal(await page.evaluate("location.pathname+location.hash"),"/tr/oyuncular/vpg-1#nex");
     assert.equal(await page.evaluate("document.querySelector('.m-topbar .m-back')?.getAttribute('href')"),"/tr/kadro");
     assert.equal(await page.evaluate("document.querySelector('.m-tabbar a[aria-current=\"true\"]').getAttribute('href')"),"/tr/kadro");
-    assert.equal(await page.evaluate("document.querySelector('.vpg-profile-metrics dd').textContent"),"3");
+    assert.equal(await page.evaluate(figure),"3");
+    assert.equal(await page.evaluate("document.querySelectorAll('.m-player .m-pp-figures').length"),1);
     assert.equal(await page.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
-    await page.click('.player-league-switch button:nth-child(1)');
-    await page.waitFor("!document.querySelector('.nex-player-performance')");
-    assert.equal(await page.evaluate("document.querySelector('.vpg-profile-metrics dd').textContent"),"10");
+    await page.click('.m-pp-bar .m-seg button:nth-child(1)');
+    await page.waitFor(`${figure}==="10"`,{message:"VPG figures on the phone"});
+    assert.equal(await page.evaluate("location.hash"),"#vpg");
+    assert.equal(await page.evaluate("Boolean(document.querySelector('.m-pp-matches')?.textContent.includes('Nex Opponent'))"),false);
     await page.navigate(`${baseUrl}/en/players/vpg-2#nex`);
-    await page.waitFor("Boolean(document.querySelector('.m-app')) && document.querySelector('.nex-player-performance')?.textContent.includes('No verified Nex account')");
-    assert.equal(await page.evaluate("document.querySelectorAll('.vpg-profile-metrics').length"),0);
+    await page.waitFor("Boolean(document.querySelector('.m-app')) && document.querySelector('.m-pp-state')?.textContent.includes('No verified Nex account')",{message:"unlinked Nex profile on the phone"});
+    assert.equal(await page.evaluate("document.querySelectorAll('.m-pp-figures').length"),0);
   }finally{
     await page.setViewport(1280,900);
   }

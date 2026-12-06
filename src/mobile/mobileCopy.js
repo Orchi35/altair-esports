@@ -122,6 +122,66 @@ function squadCopy(tr) {
 }
 
 // Play reuses the Penalty page heading and tagline and the Builder name from the desktop navigation.
+// A player's profile: the VPG season (the desktop profile's own wording) and the Nex League season.
+function playerCopy(tr) {
+  return Object.freeze({
+    loadingTitle:tr ? "Oyuncu profili" : "Player profile",
+    loading:tr ? "Profil yükleniyor…" : "Loading the profile…",
+    notFound:tr ? "Oyuncu güncel VPG kadrosunda bulunamadı." : "Player not found in the current VPG squad.",
+    unavailable:tr ? "Profil bilgilerine şu anda ulaşılamıyor." : "The profile is unavailable right now.",
+    stale:tr ? "Son doğrulanmış profil bilgileri gösteriliyor." : "Showing the last verified profile details.",
+    partial:tr ? "Bazı profil bilgilerine şu anda ulaşılamıyor." : "Some profile information is currently unavailable.",
+    retry:tr ? "Tekrar dene" : "Retry",
+    leagueLabel:tr ? "Maç ve istatistik ligi" : "League for matches and statistics",
+    leagues:Object.freeze({ vpg:"VPG", nex:"Nex League" }),
+    seasonTitle:tr ? "Sezon" : "Season",
+    vpgSeason:(season) => (tr ? `Sezon ${season} · ALTAIR formasıyla tüm VPG organizasyonları` : `Season ${season} · every VPG competition with ALTAIR`),
+    nexSeason:(season) => `Nex Süper Lig · ${season}`,
+    rating:tr ? "ortalama puan" : "average rating",
+    ratingOutOf:tr ? "10 üzerinden" : "out of 10",
+    figures:Object.freeze(tr ? { apps:"maç", goals:"gol", assists:"asist" } : { apps:"played", goals:"goals", assists:"assists" }),
+    formTitle:tr ? "Form" : "Form",
+    formCaption:(count) => (tr ? `Son ${count} maçın puanı, en yenisi sağda` : `Rating in the last ${count} matches, newest at the right`),
+    noRating:tr ? "puan yok" : "no rating",
+    detailTitle:tr ? "Sezon detayı" : "Season detail",
+    perMatch:(value) => (tr ? `maç başına ${value}` : `${value} per match`),
+    stats:Object.freeze(tr
+      ? { shots:"Şut", passes:"Pas", tackles:"Müdahale", saves:"Kurtarış", cleanSheets:"Gol yenmeyen maç", yellow:"Sarı kart", red:"Kırmızı kart", nexPasses:"Başarılı pas", nexTackles:"Başarılı müdahale", motm:"Maçın oyuncusu" }
+      : { shots:"Shots", passes:"Passes", tackles:"Tackles", saves:"Saves", cleanSheets:"Clean sheets", yellow:"Yellow cards", red:"Red cards", nexPasses:"Completed passes", nexTackles:"Successful tackles", motm:"Player of the match" }),
+    matchesTitle:tr ? "Maç maç" : "Match by match",
+    matchesCount:(count) => (tr ? `${count} maç, en yenisi üstte` : `${count} matches, latest first`),
+    showAll:(count) => (tr ? `Tüm sezonu göster (${count} maç)` : `Show the whole season (${count} matches)`),
+    showLess:tr ? "Son 10 maçı göster" : "Show the last 10 matches",
+    contribution:Object.freeze(tr
+      ? { goals:(n) => `${n} gol`, assists:(n) => `${n} asist` }
+      : { goals:(n) => (n === 1 ? "1 goal" : `${n} goals`), assists:(n) => (n === 1 ? "1 assist" : `${n} assists`) }),
+    ratingLabel:tr ? "Maç puanı" : "Match rating",
+    unknownMatch:tr ? "VPG karşılaşması" : "VPG match",
+    noMatches:tr ? "Maç performansı henüz mevcut değil." : "Match performance is not yet available.",
+    aboutTitle:tr ? "Hakkında" : "About",
+    country:tr ? "Ülke / bölge" : "Country / region",
+    joined:tr ? "VPG’ye katılım" : "Joined VPG",
+    matchday:(round) => (tr ? `${round}. hafta` : `Matchday ${round}`),
+    nex:Object.freeze({
+      loading:tr ? "Nex oyuncu verileri yükleniyor…" : "Loading Nex player data…",
+      unavailable:tr ? "Nex oyuncu verilerine şu anda ulaşılamıyor." : "Nex player data is currently unavailable.",
+      staleFailed:tr ? "Nex bağlantısı kesildi. Son alınan kayıt gösteriliyor." : "Nex is unavailable. Showing the last available record.",
+      stale:tr ? "Son doğrulanmış Nex kaydı gösteriliyor." : "Showing the last verified Nex record.",
+      unlinked:tr ? "Bu oyuncu için doğrulanmış bir Nex hesabı eşleşmesi bulunmuyor." : "No verified Nex account is linked to this player.",
+      notInRoster:tr ? "Bu oyuncu güncel ALTAIR Nex kadrosunda bulunmuyor." : "This player is not in the current ALTAIR Nex squad.",
+      account:tr ? "Nex hesabı" : "Nex account",
+      profile:tr ? "Nex profili" : "Nex profile",
+      matchesTitle:tr ? "Son maçlar" : "Recent matches",
+      matchesUnverified:tr ? "Nex maç geçmişi şu anda doğrulanamıyor. Resmî oyuncu profilinden kontrol edebilirsiniz." : "Nex match history could not be verified. Please check the official player profile.",
+      noMatches:tr ? "Bu oyuncunun güncel Nex sezonunda yayımlanmış maç kaydı bulunmuyor." : "No published match record for this player in the current Nex season.",
+      missing:tr ? "—: Nex tarafından henüz yayımlanmayan veri." : "—: Not yet published by Nex.",
+      partial:tr ? " Bazı istatistikler yalnızca doğrulanmış maçları kapsar." : " Some statistics cover verified matches only.",
+      matchesNote:tr ? "Oyuncunun Nex profilindeki son maçlardan ALTAIR’ın güncel lig sezonuna ait karşılaşmalar gösterilir." : "Recent matches from the player's Nex profile are limited to ALTAIR's current league season.",
+    }),
+    newTab:tr ? " (yeni sekmede açılır)" : " (opens in a new tab)",
+  });
+}
+
 function playCopy(tr) {
   return Object.freeze({
     penaltyTitle:"Penalty Arena.",
@@ -225,6 +285,7 @@ const COPY = Object.freeze({
     }),
     squad:squadCopy(true),
     play:playCopy(true),
+    player:playerCopy(true),
     club:clubCopy("TR", true),
   }),
   en:Object.freeze({
@@ -269,6 +330,7 @@ const COPY = Object.freeze({
     }),
     squad:squadCopy(false),
     play:playCopy(false),
+    player:playerCopy(false),
     club:clubCopy("EN", false),
   }),
 });

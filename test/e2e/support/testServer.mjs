@@ -178,7 +178,7 @@ export async function startTestServer({builderHandler,penaltyHandler}={}) {
         return;
       }
       if (url.pathname === "/api/vpg-player") {
-        const payload=json({status:"fresh",season:20,partial:false,player:{id:1,name:"VPG Player 1",position:"GK",apps:10,goals:0,assists:5,fullName:null,nationality:"TR",bio:null,joinedAt:null,accounts:{playstation:null,xbox:null,ea:null},totals:{},averageRating:null,matches:[]}});
+        const payload=json({status:"fresh",season:20,partial:false,player:{id:url.searchParams.get("id")==="3"?3:1,name:url.searchParams.get("id")==="3"?"Longhandleplayer99":"VPG Player 1",position:"GK",apps:10,goals:0,assists:5,fullName:null,nationality:"TR",bio:null,joinedAt:null,accounts:{playstation:null,xbox:null,ea:null},totals:{},averageRating:null,matches:[]}});
         response.writeHead(payload.statusCode,payload.headers).end(payload.body);
         return;
       }
