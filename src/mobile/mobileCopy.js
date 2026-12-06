@@ -124,20 +124,29 @@ function playCopy(tr) {
 function clubCopy(langCode, tr) {
   const { identity, jersey, sponsors, footer, nav, pages } = getMessages(langCode);
   return Object.freeze({
-    storyTitle:identity.title.join(" "),
-    // The identity subtitle and the first sentence of the club story: two sentences for the root.
-    storyText:`${identity.sub} ${identity.storyText.split(/(?<=[.!?])\s/)[0]}`,
+    // The club's page on a phone speaks for itself: the founding year, one short line and the promise behind it,
+    // then what holds the team together, in the desktop identity's own words.
+    founded:`${identity.foundedLabel} ${identity.founded.match(/\d{4}/)?.[0] || ""}`.trim(),
+    storyTitle:tr ? "Tek arma. Tek takım." : "One badge. One team.",
+    storyText:tr
+      ? "ALTAIR’de kimse sahaya yalnız çıkmaz. Armayı, emeği ve yanındaki takım arkadaşını aynı özenle taşırız."
+      : "At ALTAIR no one takes the field alone. We carry the badge, the work and the teammate beside us with the same care.",
     storyLink:tr ? "Hikâyemiz" : "Our story",
-    honoursTitle:pages.common.honours,
+    valuesTitle:identity.mottoLabel,
+    values:Object.freeze(identity.cards.map(({ title, text }) => Object.freeze({ title, text }))),
+    honoursTitle:tr ? "Kupa dolabı" : "Trophy cabinet",
     allHonours:tr ? "Tüm başarılar" : "All honours",
     finalMark:"Final",
     kitTitle:jersey.title.join(" "),
-    kitColours:`${jersey.details[0].label}: ${jersey.details[0].value}`,
+    kitDetails:Object.freeze(jersey.details.map(({ label, value }) => Object.freeze({ label, value }))),
     kitAlt:jersey.frontAlt,
     kitLink:tr ? "Formayı gör" : "See the kit",
-    brandsTitle:sponsors.eyebrow,
+    brandsTitle:sponsors.title.join(" "),
+    brandsText:tr
+      ? "Markanızı ALTAIR’in maç günlerine, yayınlarına ve topluluğuna birlikte taşıyalım."
+      : "Let’s bring your brand into ALTAIR’s matchdays, streams and community, together.",
     brandsLink:tr ? "Markalar için" : "For brands",
-    followTitle:tr ? "Takip et" : "Follow",
+    followTitle:tr ? "Bizi takip et" : "Follow us",
     languageTitle:nav.langHead,
     languages:Object.freeze({ tr:"Türkçe", en:"English" }),
     legalTitle:tr ? "Yasal" : "Legal",

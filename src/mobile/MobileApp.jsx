@@ -158,7 +158,8 @@ export default function MobileApp() {
   // Penalty Arena is game mode: the tab bar steps aside so the game keeps its own phone layout; the back arrow stays.
   const gameMode = route.name === "penalty";
   const heroRoot = isTabRoot && HERO_ROOTS.has(route.name);
-  // Squad starts solid: only its VPG list has a hero, and that hero reports itself.
+  // Squad has no picture hero, only its own title band, so its bar starts and stays solid; it is a hero root only so
+  // the bar does not repeat the title the band already shows.
   const overlayGuess = heroRoot && route.name !== "squad";
 
   return (

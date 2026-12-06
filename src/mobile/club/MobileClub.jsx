@@ -61,11 +61,13 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
     <main className="m-screen m-club m-screen--hero" id="main-content" tabIndex="-1">
       <h1 className="m-sr">{copy.tabs.club}</h1>
 
-      {/* The current crest large in the desktop's ray light, with the club's line in hero type at its foot. */}
+      {/* The crest centred in the desktop's ray light like a trophy on a plinth of light; the founding year under it,
+          then the club's line in hero type and its promise. */}
       <section className="m-hero m-cl-hero" aria-labelledby="m-cl-story" ref={heroRef}>
         <span className="m-cl-rays" aria-hidden="true"/>
         <img className="m-cl-crest" src="/altair-crest-384.webp" alt="" width="384" height="384" decoding="async" fetchPriority="high"/>
         <div className="m-hero-copy">
+          {club.founded && <p className="m-cl-founded">{club.founded}</p>}
           <h2 className="m-motto m-cl-title" id="m-cl-story">{club.storyTitle}</h2>
           <p className="m-cl-text m-cl-lede">{club.storyText}</p>
           <a className="m-link" href={hashes.story}>{club.storyLink}<span aria-hidden="true">&nbsp;→</span></a>
@@ -73,6 +75,19 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
       </section>
 
       <div className="m-cl-body">
+
+        {/* What holds the team together: three words in display type, one line each, no numbering. */}
+        <section className="m-cl-block m-cl-values" aria-labelledby="m-cl-values">
+          <h2 className="m-cl-h" id="m-cl-values">{club.valuesTitle}</h2>
+          <ul className="m-cl-values-list">
+            {club.values.map((value) => (
+              <li className="m-cl-value" key={value.title}>
+                <span className="m-cl-value-name">{value.title}</span>
+                <span className="m-cl-value-text">{value.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {topHonours.length > 0 && (
           <section className="m-cl-block" aria-labelledby="m-cl-honours">
@@ -108,13 +123,16 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
           </figure>
           <div className="m-cl-kit-copy">
             <h2 className="m-cl-h" id="m-cl-kit">{club.kitTitle}</h2>
-            <p className="m-cl-text">{club.kitColours}</p>
+            <dl className="m-cl-details">
+              {club.kitDetails.map((detail) => <div key={detail.label}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}
+            </dl>
             <a className="m-link" href={hashes.kit}>{club.kitLink}<span aria-hidden="true">&nbsp;→</span></a>
           </div>
         </section>
 
         <section className="m-cl-block" aria-labelledby="m-cl-brands">
           <h2 className="m-cl-h" id="m-cl-brands">{club.brandsTitle}</h2>
+          <p className="m-cl-text m-cl-brands-text">{club.brandsText}</p>
           <a className="m-link" href={getRoutePath("partnerships", locale)}>{club.brandsLink}<span aria-hidden="true">&nbsp;→</span></a>
         </section>
 
@@ -123,8 +141,9 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
           <ul className="m-cl-channels">
             {SOCIAL_CHANNELS.map((channel) => (
               <li key={channel.cls}>
-                <ExternalLink className="m-link m-cl-channel" href={channel.url} copy={club} onClick={() => trackSocialOpen(CHANNEL_KEY[channel.cls], locale)}>
-                  {channel.platform}
+                <ExternalLink className="m-cl-channel" href={channel.url} copy={club} onClick={() => trackSocialOpen(CHANNEL_KEY[channel.cls], locale)}>
+                  <span className="m-cl-channel-name">{channel.platform}</span><span className="m-cl-channel-handle" translate="no">{channel.handle}</span>
+                  <span className="m-cl-channel-go" aria-hidden="true">↗</span>
                 </ExternalLink>
               </li>
             ))}

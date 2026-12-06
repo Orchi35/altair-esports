@@ -485,6 +485,39 @@ test("club opens on the crest in ray light under the clear bar", () => {
   assert.match(markup, /<h1 class="m-sr">Kulüp<\/h1>/);
 });
 
+test("club opens on the founding year, a new line and the club's promise", () => {
+  const hero = renderClub().match(/<section class="m-hero m-cl-hero"[\s\S]*?<\/section>/)[0];
+  assert.match(hero, /<p class="m-cl-founded">Kuruluş 2025<\/p>/);
+  assert.match(hero, /id="m-cl-story">Tek arma\. Tek takım\.<\/h2>/);
+  assert.match(hero, /kimse sahaya yalnız çıkmaz/);
+  const en = renderClub({ locale:"en" }).match(/<section class="m-hero m-cl-hero"[\s\S]*?<\/section>/)[0];
+  assert.match(en, /Founded 2025/);
+  assert.match(en, /One badge\. One team\./);
+});
+
+test("club names the three values that hold the team together, between the story and the trophies", () => {
+  const markup = renderClub();
+  const values = markup.indexOf('id="m-cl-values"');
+  assert.ok(values > markup.indexOf('id="m-cl-story"') && values < markup.indexOf('id="m-cl-honours"'));
+  assert.match(markup, />Bizi bir arada tutan</);
+  const list = markup.match(/<ul class="m-cl-values-list">[\s\S]*?<\/ul>/)[0];
+  for (const name of ["Aidiyet", "Güven", "Ortak sorumluluk"]) assert.match(list, new RegExp(`class="m-cl-value-name">${name}<`));
+  assert.doesNotMatch(list, />0\d</, "values are not a numbered sequence");
+  assert.match(markup, /id="m-cl-honours">Kupa dolabı</);
+});
+
+test("club kit lists colours, design and detail; brands say what a partnership brings; follow rows show the handle", () => {
+  const markup = renderClub();
+  const details = markup.match(/<dl class="m-cl-details">[\s\S]*?<\/dl>/)[0];
+  for (const pair of [["Renkler", "Beyaz ve ALTAIR mavisi"], ["Tasarım", "Dikey çizgiler"], ["Detay", "Altın dokunuşlar"]]) {
+    assert.match(details, new RegExp(`<dt>${pair[0]}</dt><dd>${pair[1]}</dd>`));
+  }
+  assert.match(markup, /id="m-cl-brands">Birlikte değer üretelim</);
+  assert.match(markup, /class="m-cl-text m-cl-brands-text">[^<]+</);
+  assert.match(markup, /class="m-cl-channel-name">Instagram<\/span><span class="m-cl-channel-handle" translate="no">@altairesports<\/span>/);
+  assert.match(markup, /id="m-cl-follow">Bizi takip et</);
+});
+
 test("club story and kit views are one legacy page with no root blocks", () => {
   for (const view of ["story", "kit"]) {
     const markup = renderClub({ view });
