@@ -1,6 +1,6 @@
 import { Children, useState } from "react";
 import { getLeaguePlayerImage, smallPortraitSrc } from "../../features/squad/leaguePlayerImages.js";
-import { getPlayerProfileHref, getPositionName, getStandoutStat } from "../../features/squad/leagueRosterModel.js";
+import { getPlayerProfileHref, getPositionName } from "../../features/squad/leagueRosterModel.js";
 import { initials } from "./portraitModel.js";
 
 const SILHOUETTE = "/builder/player-silhouette-192.webp";
@@ -32,25 +32,16 @@ function PortraitImage({ player, league }) {
   );
 }
 
-// A photographic figure: the portrait with a fade into the night that carries the name, position and one number.
-// No border and no panel. size is "rail", "small-rail" or "large".
-export function PortraitFigure({ player, league, locale, copy, bests, size = "rail" }) {
+// A photographic figure: the portrait fading into the night, the name and position over the fade. No number: every
+// player is shown the same way. No border and no panel. size is "rail", "small-rail" or "large".
+export function PortraitFigure({ player, league, locale, copy, size = "rail" }) {
   const href = getPlayerProfileHref(player, league, locale);
   const external = Boolean(href) && !href.startsWith("/");
-  const { stat, value } = getStandoutStat(player, bests);
-  // A number the feed never gave is left blank, not shown as 0.
-  const shown = Number.isFinite(player[stat]) ? value : null;
   const position = getPositionName(player.position, locale) || copy.noPosition;
   const className = `m-pf m-pf--${size}`;
   const content = (
     <>
       <PortraitImage player={player} league={league}/>
-      {shown !== null && (
-        <span className="m-pf-stat">
-          <span className="m-pf-num">{shown}</span>
-          <span className="m-pf-unit">{copy.stats[stat]}</span>
-        </span>
-      )}
       <span className="m-pf-who">
         <span className="m-pf-name" translate="no">{player.name}</span>
         <span className="m-pf-pos">{position}</span>

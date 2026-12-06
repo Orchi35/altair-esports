@@ -248,7 +248,7 @@
 .m-cl-h,
 .m-hero-title,
 .m-picker-label,
-.m-sq-hero-name{
+.m-sq-title{
   background:linear-gradient(180deg, var(--a-text) 35%, color-mix(in srgb, var(--a-text-2) 78%, var(--a-ice)) 100%);
   -webkit-background-clip:text;
   background-clip:text;
@@ -261,7 +261,7 @@
 .m-cl-h,
 .m-cl-title,
 .m-hero-title,
-.m-sq-hero-name{ text-wrap:balance; }
+.m-sq-title{ text-wrap:balance; }
 .m-home-lede,
 .m-cl-text,
 .m-pl-desc,
@@ -279,7 +279,7 @@
   .m-picker-label,
   .m-vs-mono,
   .m-next-time,
-  .m-sq-hero-name{ background:none; color:CanvasText; -webkit-text-fill-color:CanvasText; }
+  .m-sq-title{ background:none; color:CanvasText; -webkit-text-fill-color:CanvasText; }
 }
 .m-title{
   margin:0 0 12px;
@@ -573,7 +573,6 @@
 @keyframes m-hero-drift{ to{ transform:translateY(96px) scale(1.04); } }
 @supports (animation-timeline: scroll()){
   .m-home-art{ animation:m-art-settle linear both; animation-timeline:scroll(root); animation-range:0 380px; }
-  .m-sq-hero .m-hero-img,
   .m-pl-hero .m-hero-img{ animation:m-hero-drift linear both; animation-timeline:scroll(root); animation-range:0 480px; }
 }
 .m-home-hero .m-home-crest{ animation:m-fade-in .45s ease-out both; }
@@ -1202,7 +1201,6 @@
   .m-sheet[open],
   .m-sheet[open]::backdrop,
   .m-home-art,
-  .m-sq-hero .m-hero-img,
   .m-pl-hero .m-hero-img,
   .m-home-hero .m-home-crest,
   .m-home-hero .m-home-motto,
@@ -1210,18 +1208,52 @@
   .m-home-hero .m-home-actions{ animation:none; }
 }
 
-/* Squad: the most capped VPG player full bleed, then the league switch and each position as portraits. */
+/* Squad opens on its own name, no player singled out: the title large and lit in a pool of crest light that
+   fades into the sky, the league and its size under it, the league switch below; then each position. */
 .m-screen.m-squad{ overflow-x:clip; padding-inline:0; }
 .m-sq-content{ padding:0 var(--m-side); }
-.m-hero.m-sq-hero{ height:430px; min-height:0; margin:0 0 20px; }
-/* Without an image (Nex, or no art for the most capped player) the title sits in a band of crest light. */
-.m-sq-band{
-  margin:-20px 0 12px;
-  padding:24px var(--m-side) 16px;
-  background:radial-gradient(110% 150px at 14% 0%, color-mix(in srgb, var(--a-star) 22%, transparent), transparent 72%) no-repeat;
+.m-sq-header{
+  position:relative;
+  isolation:isolate;
+  margin:0 0 8px;
+  padding:36px var(--m-side) 24px;
 }
-.m-sq-band .m-hero-title{ font-size:var(--m-t-section); }
-.m-sq-hero-label{ margin:0 0 4px; color:var(--a-text-2); }
+.m-sq-header::before{
+  content:"";
+  position:absolute;
+  inset:-24px 0 0;
+  z-index:-1;
+  background:
+    radial-gradient(72% 180px at 22% 34%, color-mix(in srgb, var(--a-star) 24%, transparent), transparent 74%),
+    radial-gradient(60% 140px at 88% 10%, color-mix(in srgb, var(--a-ice) 12%, transparent), transparent 76%);
+  pointer-events:none;
+}
+/* A horizon under the band: brightest where the light falls, gone at both edges. */
+.m-sq-header::after{
+  content:"";
+  position:absolute;
+  right:var(--m-side);
+  bottom:0;
+  left:var(--m-side);
+  height:1px;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-star) 55%, transparent) 30%, color-mix(in srgb, var(--a-rule-2) 60%, transparent) 70%, transparent);
+}
+.m-sq-title{
+  margin:0;
+  color:var(--a-text);
+  font-size:var(--m-t-hero);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.03em;
+}
+.m-sq-sub{
+  margin:10px 0 20px;
+  color:var(--a-text-2);
+  font-size:var(--m-t-body);
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
 /* Each position is a section: its name in display type, the count quiet beside it. */
 .m-sq-group .m-sq-head{
   font-size:var(--m-t-section);
@@ -1232,28 +1264,6 @@
   color:var(--a-text);
 }
 .m-sq-group .m-sq-count{ color:var(--a-muted); font-size:var(--m-t-label); font-stretch:normal; font-weight:600; letter-spacing:0; }
-.m-sq-hero-name{
-  margin:0;
-  color:var(--a-text);
-  font-size:var(--m-t-hero);
-  line-height:1.05;
-  overflow-wrap:anywhere;
-}
-.m-sq-hero-name a{ color:inherit; text-decoration:none; }
-.m-sq-hero-name a:active{ opacity:.75; }
-.m-sq-hero-name a:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
-.m-sq-hero-figures{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 20px; margin:12px 0 0; }
-.m-sq-hero-fig{ display:flex; align-items:baseline; gap:6px; }
-.m-sq-hero-fig .m-figure{ color:var(--a-star); }
-.m-sq-hero-unit{ color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; }
-.m-sq-hero-fig--pos{
-  padding:0 0 4px 20px;
-  border-left:1px solid var(--a-rule-2);
-  color:var(--a-text);
-  font-size:var(--m-t-row);
-  font-stretch:var(--a-wide);
-  font-weight:700;
-}
 .m-sq-group{ margin:24px 0 0; }
 .m-sq-head{ margin:0 0 12px; color:var(--a-text-2); }
 .m-sq-count{ color:var(--a-muted); font-weight:500; }
@@ -1261,10 +1271,8 @@
 .m-sq-large{ display:grid; gap:12px; margin:0; padding:0; list-style:none; }
 .m-sq-large--2{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
 .m-sq-large-item{ min-width:0; margin:0; padding:0; }
-/* Two up, each figure is rail-like: the number top right, the name across the foot. */
+/* Two up, the name runs across the foot at row size. */
 .m-sq-large--2 .m-pf--large .m-pf-who{ right:14px; bottom:12px; left:14px; }
-.m-sq-large--2 .m-pf--large .m-pf-stat{ top:12px; right:14px; bottom:auto; }
-.m-sq-large--2 .m-pf--large .m-pf-num{ font-size:1.75rem; }
 .m-sq-large--2 .m-pf--large .m-pf-name{ font-size:var(--m-t-row); }
 .m-sq-large--2 .m-pf--large .m-pf-pos{ font-size:var(--m-t-label); }
 .m-sq-note{ margin:16px 0; color:var(--a-muted); font-size:.95rem; line-height:1.5; }
@@ -1516,48 +1524,17 @@
   overflow-wrap:anywhere;
 }
 .m-pf-pos{ color:var(--a-text-2); font-size:.75rem; line-height:1.3; }
-.m-pf-stat{
-  position:absolute;
-  top:10px;
-  right:10px;
-  z-index:1;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-end;
-  text-shadow:0 2px 12px color-mix(in srgb, var(--a-night) 70%, transparent);
-}
-.m-pf-num{ font-size:1.375rem; font-stretch:var(--a-wide); font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
-.m-pf-unit{ color:var(--a-text-2); font-size:.75rem; font-weight:600; }
 .m-pf--large .m-pf-name{ font-size:var(--m-t-section); }
 .m-pf--large .m-pf-pos{ font-size:var(--m-t-body); }
-.m-pf--large .m-pf-num{ font-size:var(--m-t-figure); color:var(--a-star); }
-/* The number sits bottom right on a large figure, so the name keeps clear of it. */
-.m-pf--large .m-pf-who{ right:112px; bottom:18px; left:20px; }
-.m-pf--large .m-pf-stat{ top:auto; right:20px; bottom:18px; }
+.m-pf--large .m-pf-who{ right:20px; bottom:18px; left:20px; }
 .m-pf--skeleton .m-pf-silhouette{ opacity:.35; }
 a.m-pf:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
 /* Press feedback, as on the buttons. */
 .m-pf{ transition:transform .12s ease, filter .12s ease; }
 a.m-pf:active{ transform:scale(.98); filter:brightness(.94); }
 
-/* Tablet widths inside the shell: the squad hero splits, copy on the left and the player on the right,
-   capped in height; rails simply show more figures at the same size. */
+/* Tablet widths inside the shell: rails simply show more figures at the same size. */
 @media (min-width:768px){
-  .m-hero.m-sq-hero{
-    display:grid;
-    grid-template-columns:minmax(0, 45fr) minmax(0, 55fr);
-    align-content:end;
-    max-height:520px;
-  }
-  .m-sq-hero .m-hero-img{
-    left:45%;
-    width:55%;
-    -webkit-mask:linear-gradient(90deg, transparent, var(--a-night) 36%), linear-gradient(180deg, var(--a-night) 55%, transparent);
-    -webkit-mask-composite:source-in;
-    mask:linear-gradient(90deg, transparent, var(--a-night) 36%), linear-gradient(180deg, var(--a-night) 55%, transparent);
-    mask-composite:intersect;
-  }
-  .m-sq-hero .m-hero-copy{ grid-column:1; }
   /* Home stays a column the width of a phone held wide, so the face-off and the figures do not drift apart. */
   .m-home-body{ max-width:560px; margin-inline:auto; }
   /* Large squad figures keep a portrait's size instead of stretching across a tablet. */

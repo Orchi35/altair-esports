@@ -263,10 +263,10 @@ function renderSquad(props = {}) {
   }));
 }
 
-test("squad lists players by position with one standout number each", () => {
+test("squad lists players by position: portrait, name and position, no numbers", () => {
   const markup = renderSquad();
   assert.equal((markup.match(/<h1\b/g) || []).length, 1);
-  assert.equal((markup.match(/class="m-seg"/g) || []).length, 1);
+  assert.equal((markup.match(/class="m-seg[ "]/g) || []).length, 1);
   assert.match(markup, /aria-pressed="true"[^>]*>VPG</);
   assert.match(markup, />Nex Leagues</);
   const labels = ["Kaleciler", "Defans", "Hücum"].map((label) => markup.indexOf(`>${label}<`));
@@ -275,11 +275,10 @@ test("squad lists players by position with one standout number each", () => {
   assert.equal(rows.length, 5);
   for (const row of rows) assert.match(row, /href="\/tr\/oyuncular\/vpg-/);
   const text = (name) => rows.find((row) => row.includes(name)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  assert.match(text("Kaleci Bir"), /12 maç Kaleci Bir/);
-  assert.match(text("Stoper Gol"), /4 gol Stoper Gol/);
-  assert.match(text("Forvet Asist"), /6 asist Forvet Asist/);
+  assert.match(text("Kaleci Bir"), /Kaleci Bir Kaleci$/, "name, then position, and nothing else");
+  assert.doesNotMatch(markup, /m-pf-stat|m-pf-num/);
+  for (const row of rows) assert.doesNotMatch(row.replace(/<[^>]+>/g, " "), /\b(maç|gol|asist)\b/);
   assert.doesNotMatch(markup, /undefined|NaN/);
-  assert.doesNotMatch(text("Yeni Gelen"), /\d/, "a missing number is not shown as 0");
 });
 
 test("squad keeps its height while loading and offers retry on error", () => {
@@ -324,16 +323,13 @@ const ART_PLAYERS = [
 ];
 const artFeed = { data:{ players:ART_PLAYERS }, loading:false, error:false, refetch:() => {} };
 
-test("squad VPG hero shows the most capped player with art", () => {
+test("squad opens on its own title band: no player singled out, the league and its size under the title", () => {
   const markup = renderSquad({ feed:artFeed });
-  assert.match(markup, /src="\/players\/vpg\/868786-720\.webp"/, "the first of the tied players in roster order");
-  const name = markup.match(/<h2 class="m-sq-hero-name[^"]*"[^>]*>([\s\S]*?)<\/h2>/);
-  assert.ok(name, "hero name heading");
-  assert.match(name[1], /Xwrdodo/);
-  assert.match(markup, /En çok maç · VPG/);
-  assert.match(markup, /<h1 class="m-hero-title"[^>]*>Kadro<\/h1>/);
+  assert.doesNotMatch(markup, /m-sq-hero|m-hero-img|En çok maç|-720\.webp/);
+  assert.doesNotMatch(markup, /m-screen--hero/);
+  assert.match(markup, /<header class="m-sq-header"><h1 class="m-sq-title">Kadro<\/h1>/);
+  assert.match(markup, /<p class="m-sq-sub">VPG · 5 oyuncu<\/p>/);
   assert.equal((markup.match(/<h1\b/g) || []).length, 1);
-  assert.match(markup, /<main class="m-screen m-squad m-screen--hero"/);
 });
 
 test("a group of one or two shows large figures, three or more a rail", () => {
@@ -349,13 +345,11 @@ test("a group of one or two shows large figures, three or more a rail", () => {
   assert.match(section("Kaleciler"), /m-pf--large/);
 });
 
-test("Nex has no image hero and keeps one h1", () => {
+test("Nex opens on the same title band and keeps one h1", () => {
   const nex = renderSquad({ league:"nex", feed:{ data:{ players:[{ id:"n1", name:"Nex Oyuncu", position:"GK", apps:3 }] }, loading:false, error:false, refetch:() => {} } });
-  assert.doesNotMatch(nex, /m-hero-img/);
-  assert.doesNotMatch(nex, /m-screen--hero/);
-  assert.match(nex, /class="m-sq-band"/);
+  assert.doesNotMatch(nex, /m-hero-img|m-screen--hero/);
+  assert.match(nex, /<p class="m-sq-sub">Nex Leagues · 1 oyuncu<\/p>/);
   assert.equal((nex.match(/<h1\b/g) || []).length, 1);
-  assert.match(nex, /<h1 class="m-hero-title"[^>]*>Kadro<\/h1>/);
 });
 
 function renderPlay(locale = "tr", leaders = []) {
