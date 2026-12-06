@@ -1477,12 +1477,12 @@
 .m-table-wrap:not(.m-table-wrap--all) tbody{ animation:m-table-grow .9s cubic-bezier(.2, .7, .2, 1) both; }
 .m-table-wrap:not(.m-table-wrap--all) tbody tr{
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--a-ice) 46%, transparent), color-mix(in srgb, var(--a-ice) 16%, transparent)) left bottom / calc(var(--m-share, 0) * var(--m-grow, 1) * 100%) 2px no-repeat,
+    linear-gradient(90deg, color-mix(in srgb, var(--a-ice) 46%, transparent), color-mix(in srgb, var(--a-ice) 18%, transparent) calc(100% - 32px), transparent) left bottom / calc(var(--m-share, 0) * var(--m-grow, 1) * 100%) 2px no-repeat,
     linear-gradient(color-mix(in srgb, var(--a-rule) 45%, transparent), color-mix(in srgb, var(--a-rule) 45%, transparent)) left bottom / 100% 1px no-repeat;
 }
 .m-table-wrap:not(.m-table-wrap--all) tbody tr.is-altair{
   background:
-    linear-gradient(90deg, var(--a-star), color-mix(in srgb, var(--a-star) 45%, transparent)) left bottom / calc(var(--m-share, 0) * var(--m-grow, 1) * 100%) 2px no-repeat,
+    linear-gradient(90deg, var(--a-star), color-mix(in srgb, var(--a-star) 50%, transparent) calc(100% - 40px), transparent) left bottom / calc(var(--m-share, 0) * var(--m-grow, 1) * 100%) 2px no-repeat,
     linear-gradient(color-mix(in srgb, var(--a-rule) 45%, transparent), color-mix(in srgb, var(--a-rule) 45%, transparent)) left bottom / 100% 1px no-repeat,
     linear-gradient(90deg, var(--a-star-soft), transparent 85%);
 }
@@ -1499,7 +1499,19 @@
   background:var(--a-star);
   box-shadow:0 0 14px color-mix(in srgb, var(--a-star) 60%, transparent);
 }
-.m-table-wrap--all .is-altair .m-col-position::before{ display:none; }
+/* The row's wash starts at the screen edge with the edge light, not at the table: the margin is filled with it. */
+.m-table .is-altair .m-col-position::after{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:calc(var(--m-side) * -1);
+  width:var(--m-side);
+  background:var(--a-star-soft);
+  pointer-events:none;
+}
+.m-table-wrap--all .is-altair .m-col-position::before,
+.m-table-wrap--all .is-altair .m-col-position::after{ display:none; }
 
 @media (prefers-reduced-motion: reduce){
   .m-tab,
