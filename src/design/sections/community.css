@@ -99,13 +99,16 @@
 .site .cm-ledger dd{margin:0}
 .site .cm-ledger dd>strong{white-space:nowrap;color:var(--a-text);font:700 clamp(26px,2.6vw,34px)/1 var(--a-font);font-stretch:var(--a-wide);font-variant-numeric:tabular-nums}
 .site .cm-honours,.site .cm-channels{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.site .cm-honours li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:baseline;gap:10px}
+/* Marks share one column sized to the widest ("10×" and "Finalist"), so none is clipped. */
+.site .cm-honours{grid-template-columns:minmax(44px,max-content) minmax(0,1fr);column-gap:12px}
+.site .cm-honours li{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline}
+.site .cm-honours b{white-space:nowrap}
 .site .cm-honours b{color:var(--a-star);font:700 20px/1 var(--a-font);font-stretch:var(--a-wide);font-variant-numeric:tabular-nums}
 .site .cm-honours span{display:grid;color:var(--a-text);font:500 15px/1.35 var(--a-font)}
 .site .cm-honours small{color:var(--a-text-2);font:400 14px/1.4 var(--a-font)}
 .site .cm-channels li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:400 15px/1.4 var(--a-font)}
 .site .cm-channels li>span{color:var(--a-muted)}
-.site .cm-channels a{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--a-text);font-weight:500;text-decoration:none;overflow-wrap:anywhere}
+.site .cm-channels a{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--a-text);font-weight:500;text-decoration:none;overflow-wrap:break-word}
 .site .cm-channels a:hover{color:var(--a-ice);text-decoration:underline}
 .site .cm-channels .cm-ext{color:var(--a-ice)}
 .site .cm-metrics{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1fr);gap:8px 32px;align-items:baseline}
@@ -249,7 +252,7 @@
 .site .cm-follow-lead .cm-follow-icon svg{width:28px;height:28px}
 .site .cm-follow-id>span:last-child{display:grid;gap:4px;min-width:0}
 .site .cm-follow-id strong{color:var(--a-text-2);font:600 15px/1.2 var(--a-font)}
-.site .cm-follow-lead .cm-follow-handle{color:var(--a-text);font:700 clamp(24px,2.4vw,32px)/1.1 var(--a-font);font-stretch:var(--a-wide);letter-spacing:-.01em;overflow-wrap:anywhere}
+.site .cm-follow-lead .cm-follow-handle{color:var(--a-text);font:700 clamp(24px,2.4vw,32px)/1.1 var(--a-font);font-stretch:var(--a-wide);letter-spacing:-.01em;overflow-wrap:break-word}
 .site .cm-follow-desc{max-width:44ch;color:var(--a-text-2);font:400 16px/1.6 var(--a-font)}
 .site .cm-follow-cta{display:inline-flex;align-items:center;gap:10px;margin-top:auto;min-height:46px;padding:11px 20px;border:1px solid var(--a-ice-2);border-radius:var(--a-r1);background:var(--a-ice-2);color:#031024;font:600 15px/1.2 var(--a-font);transition:background-color .18s ease,border-color .18s ease}
 .site .cm-follow-cta svg{width:11px;height:11px}
@@ -264,7 +267,7 @@
 .site .cm-follow-row-main{display:grid;gap:4px;min-width:0}
 .site .cm-follow-row-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .site .cm-follow-row-top strong{color:var(--a-text);font:600 17px/1.3 var(--a-font)}
-.site .cm-follow-row .cm-follow-handle{color:var(--a-text-2);font:500 15px/1.3 var(--a-font);overflow-wrap:anywhere}
+.site .cm-follow-row .cm-follow-handle{color:var(--a-text-2);font:500 15px/1.3 var(--a-font);overflow-wrap:break-word}
 .site .cm-follow-row-get{color:var(--a-muted);font:400 15px/1.45 var(--a-font)}
 .site .cm-follow-row-tag{padding:3px 9px;border:1px solid var(--a-rule-2);border-radius:var(--a-r1);color:var(--a-text-2);font:500 13px/1.4 var(--a-font);white-space:nowrap}
 .site .cm-follow-go{grid-column:4;width:12px;height:12px;color:var(--a-ice);transition:transform .18s ease}

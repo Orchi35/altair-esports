@@ -4,6 +4,8 @@ export const SUPPORTED_LOCALES = Object.freeze(["tr", "en"]);
 
 export const ROUTE_DEFINITIONS = Object.freeze([
   { name:"home", paths:{ tr:[], en:[] }, sectionId:"top" },
+  { name:"club", paths:{ tr:["kulup"], en:["club"] }, sectionId:"identity" },
+  { name:"play", paths:{ tr:["oyna"], en:["play"] }, sectionId:"penalty" },
   { name:"penalty", paths:{ tr:["penalti"], en:["penalty"] }, sectionId:"penalty" },
   { name:"builder", paths:{ tr:["builder"], en:["builder"] }, sectionId:"builder" },
   { name:"matches", paths:{ tr:["maclar"], en:["matches"] }, sectionId:"match-center" },
@@ -13,6 +15,21 @@ export const ROUTE_DEFINITIONS = Object.freeze([
   { name:"honours", paths:{ tr:["basarilar"], en:["honours"] }, sectionId:"honours" },
   { name:"partnerships", paths:{ tr:["partnerlik"], en:["partnerships"] }, sectionId:"sponsors" },
 ]);
+
+export const CLUB_VIEWS = Object.freeze({
+  tr:Object.freeze({ story:"#hikaye", kit:"#forma", follow:"#takip" }),
+  en:Object.freeze({ story:"#story", kit:"#kit", follow:"#follow" }),
+});
+
+export function getClubViewFromHash(hash) {
+  const normalized = String(hash || "").toLowerCase();
+  for (const views of Object.values(CLUB_VIEWS)) {
+    for (const [view, viewHash] of Object.entries(views)) {
+      if (viewHash === normalized) return view;
+    }
+  }
+  return null;
+}
 
 const ROUTE_BY_NAME = new Map(ROUTE_DEFINITIONS.map((route) => [route.name, route]));
 const TAB_HASHES = new Set(["#results", "#fixtures", "#standings"]);
@@ -182,6 +199,10 @@ export function getLocalizedRoutePath(route, targetLocale, currentHash = "") {
   if (route?.shareId) return `${base}#b=${route.shareId}`;
   if (route?.name === "matches" && TAB_HASHES.has(currentHash)) return `${base}${currentHash}`;
   if (route?.name === "builder" && currentHash.startsWith("#build=")) return `${base}${currentHash}`;
+  if (route?.name === "club") {
+    const view = getClubViewFromHash(currentHash);
+    return view ? `${base}${CLUB_VIEWS[locale][view]}` : base;
+  }
   if (route?.name === "home" && HOME_HASHES.has(currentHash)) return `${base}${currentHash}`;
   return base;
 }
@@ -195,8 +216,15 @@ export function getLocalizedSectionHref(locale, sectionOrHash) {
   return `${getRoutePath(target.routeName, locale)}${target.hash}`;
 }
 
+// On desktop the club route is the home page: a club view hash scrolls to the home section that holds that view.
+const CLUB_VIEW_SECTIONS = Object.freeze({ story:"identity", kit:"jersey", follow:"broadcast" });
+
 export function getRouteScrollTarget(route, hash = "") {
   const normalizedHash = String(hash || "").toLowerCase();
+  if (route?.name === "club") {
+    const section = CLUB_VIEW_SECTIONS[getClubViewFromHash(normalizedHash)];
+    if (section) return section;
+  }
   if (TAB_HASHES.has(normalizedHash)) return "match-center";
   if (HOME_HASHES.has(normalizedHash)) return normalizedHash.slice(1);
   return route?.sectionId || null;

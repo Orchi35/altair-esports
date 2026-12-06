@@ -34,6 +34,11 @@ test('goal targeting supports pointer drag, keyboard and mobile touch',{timeout:
   let shot=await page.cdp.send('Page.captureScreenshot',{format:'png'});
   await writeFile('output/penalty-aim-net-desktop.png',Buffer.from(shot.data,'base64'));
   await page.setViewport(390,844);
+  // Crossing 900 px swaps in the mobile shell, which mounts a fresh game: take the field again and pick the Panenka.
+  await page.waitFor("Boolean(document.querySelector('.m-app .pen-start-actions button'))");
+  await page.click('.pen-start-actions button');
+  await page.waitFor("Boolean(document.querySelector('.pen-aim-target'))");
+  await page.click('[data-shot-option="panenka"]');
   await page.cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});
   const edge=await screen(.01,.4);
   await page.cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[edge]});

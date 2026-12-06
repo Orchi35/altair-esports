@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useNexRoster } from "../../hooks/useNexData.js";
 import { useVpgRoster } from "../../hooks/useVpgRoster.js";
-import { groupLeaguePlayers, getLeagueLeaders, getPositionName, getStatBests, sortLeaguePlayers, contribution } from "./leagueRosterModel.js";
+import { groupLeaguePlayers, getLeagueLeaders, getPositionName, getStatBests, sortLeaguePlayers, contribution, getPlayerProfileHref } from "./leagueRosterModel.js";
 import { LeaguePlayerImage } from "./LeaguePlayerImage.jsx";
-import { getRoutePath } from "../../app/routes.js";
 import "./league-squad.css";
 
 export function LeagueSquad({ locale = "tr", compact = false, allPlayers = null }) {
@@ -61,11 +60,7 @@ function SquadContent({ league, locale, compact, view, onViewChange, allPlayers,
   const nex = league === "nex";
   const label = nex ? "Nex" : "VPG";
   const teamUrl = nex ? "https://nexleagues.com/teams/ALT" : "https://virtualprogaming.com/team/ALTAIR-eSports";
-  function profileUrl(player) {
-    if (!nex) return getRoutePath("player-detail",locale,`vpg-${player.id}`);
-    if (!player.profileId) return player.sourceUrl;
-    return getRoutePath("player-detail",locale,`vpg-${player.profileId}`) + "#nex";
-  }
+  const profileUrl = player => getPlayerProfileHref(player, league, locale);
   const official = <a className="league-squad-official" href={teamUrl} target="_blank" rel="noreferrer">{tr ? "Resmî takım sayfası" : "Official team page"} ↗</a>;
   const shared = { league, locale, tr, stats, bests, profileUrl };
   return (

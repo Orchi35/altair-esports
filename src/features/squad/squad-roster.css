@@ -39,7 +39,7 @@
 .squad-roster .pos-group-name{margin:0;color:var(--text);font-size:14px}
 .squad-roster .squad-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .squad-roster .p-card{height:auto;min-height:452px}
-.squad-roster .p-ign{min-height:54px;display:-webkit-box;overflow:hidden;white-space:normal;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.squad-roster .p-ign{min-height:54px;display:-webkit-box;overflow:hidden;white-space:normal;overflow-wrap:break-word;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .squad-roster .p-name--pending{color:var(--muted);font-style:italic;text-transform:none}
 .squad-roster .p-stats{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .squad-roster .p-profile{margin-top:auto}

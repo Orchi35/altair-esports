@@ -26,6 +26,9 @@ test('Panenka selector narrows timing, consumes two attempts and resets on resta
   await page.cdp.send('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('altair.penalty.playerId','Panenka-QA')"});
   await page.navigate(`${server.baseUrl}/tr/penalti`);
   await page.waitFor("Boolean(document.querySelector('.pen-start-actions button'))");
+  // Crossing 900 px swaps in the mobile shell and mounts a fresh game, so the phone width is set before the round.
+  await page.setViewport(390,844);
+  await page.waitFor("Boolean(document.querySelector('.m-app .pen-start-actions button'))");
   await page.click('.pen-start-actions button');
   const ready="document.querySelector('.pen-controls button')?.disabled===false && document.querySelector('.pen-controls button').textContent.includes('ŞUT ÇEK')";
   await page.waitFor(ready);
@@ -34,7 +37,6 @@ test('Panenka selector narrows timing, consumes two attempts and resets on resta
    await page.click('[data-shot-option="panenka"]');
    assert.equal(await page.evaluate("parseFloat(document.querySelector('.pen-sweet').style.width)"),width/2);
    if(i===0){
-    await page.setViewport(390,844);
     await page.evaluate("document.querySelector('.pen-shot-picker').scrollIntoView({block:'center',behavior:'instant'})");
     assert.equal(await page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'),true);
     const screenshot=await page.cdp.send('Page.captureScreenshot',{format:'png'});
@@ -59,5 +61,5 @@ test('Panenka selector narrows timing, consumes two attempts and resets on resta
   await page.click('.pen-restart');await page.waitFor(ready);
   assert.equal(await page.evaluate("document.querySelector('[data-shot-option=panenka]').disabled"),false);
   assert.equal(await page.evaluate("document.querySelector('[data-shot-option=panenka] small').textContent"),'Kalan hak 2/2');
- }finally{await browser?.close();await server.close();}
+ }finally{await browser?.page.setViewport(1280,1000).catch(()=>{});await browser?.close();await server.close();}
 });

@@ -101,7 +101,7 @@
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:16px;
   font:700 clamp(28px,2.6vw,38px)/1.08 var(--a-font);font-stretch:var(--a-wide);letter-spacing:-.015em;color:#fff;
 }
-.site .brand-hero .hero-fixture-name{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+.site .brand-hero .hero-fixture-name{min-width:0;overflow-wrap:break-word;text-wrap:balance}
 .site .brand-hero .hero-fixture-team.is-altair{color:var(--a-star)}
 .site .brand-hero .hero-fixture-goals{min-width:1.2ch;text-align:right;font-variant-numeric:tabular-nums}
 /* Small separator so the two names never read as one long name. */

@@ -10,25 +10,11 @@ import NexPlayerPerformance from "./NexPlayerPerformance.jsx";
 import {getAltairOutcome,OUTCOME_LABELS,OUTCOME_SHORT} from "../../features/match-center/matchOutcome.js";
 import "../../features/match-center/vpg-competition.css";
 import "./vpg-player-profile.css";
+import {countryName,groupAccounts} from "../../features/squad/playerFacts.js";
 
 // The newest matches come first; the rest of the season opens on request (like an artist's
 // "popular" list that shows five and expands), so the page does not end in a 40-row wall.
 const MATCHES_SHOWN=10;
-const SUBDIVISIONS={"GB-ENG":["İngiltere","England"],"GB-SCT":["İskoçya","Scotland"],"GB-WLS":["Galler","Wales"],"GB-NIR":["Kuzey İrlanda","Northern Ireland"]};
-function countryName(code,locale){
-  if(!code)return null;
-  const key=String(code).toUpperCase();
-  if(SUBDIVISIONS[key])return SUBDIVISIONS[key][locale==="tr"?0:1];
-  try{return new Intl.DisplayNames([locale],{type:"region"}).of(key.split("-")[0]) || code;}catch{return code;}
-}
-// A player usually has the same name on every platform. Accounts that share a name are listed
-// once with their platforms, so the facts don't repeat the same handle three times.
-function groupAccounts(accounts,tr){
-  const platforms=[["PlayStation",accounts?.playstation],["Xbox",accounts?.xbox],["EA",accounts?.ea]].filter(([,value])=>value);
-  const byName=new Map();
-  platforms.forEach(([platform,value])=>byName.set(value,[...(byName.get(value)||[]),platform]));
-  return [...byName].map(([value,names])=>[names.length===1 && names[0]==="EA" ? (tr?"EA hesabı":"EA account") : `${names.join(", ")}${tr?" hesabı":" account"}`,value]);
-}
 export default function VpgPlayerProfile({id,locale,copy}){
   const tr=locale==="tr";
   const [data,setData]=useState(null);
@@ -41,7 +27,7 @@ export default function VpgPlayerProfile({id,locale,copy}){
     window.addEventListener("hashchange",update);
     return()=>window.removeEventListener("hashchange",update);
   },[]);
-  function changeLeague(value){setLeague(value);window.history.replaceState(null,"",`#${value}`);}
+  function changeLeague(value){setLeague(value);window.history.replaceState(window.history.state,"",`#${value}`);}
   const {data:competition}=useVpgData();
   const {data:cup}=useVpgCupData();
   useEffect(()=>{

@@ -124,7 +124,7 @@
 
   .results-grid,
   .fix-grid{width:100%}
-  .res-mob-name{overflow-wrap:anywhere}
+  .res-mob-name{overflow-wrap:break-word}
 
   .fix-card{
     width:100%;

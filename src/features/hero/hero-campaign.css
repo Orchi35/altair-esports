@@ -175,13 +175,13 @@
 .hero-match-status--live{border-color:rgba(74,222,128,.5);color:#a7f3d0;background:rgba(74,222,128,.09)}
 .hero-match-status--countdown{border-color:rgba(251,191,36,.4);color:#fde68a}
 .hero-match-opponent{
-  display:block;max-width:100%;overflow-wrap:anywhere;
+  display:block;max-width:100%;overflow-wrap:break-word;
   color:#fff;font-family:var(--f-narrow);font-size:clamp(22px,2vw,30px);font-weight:800;letter-spacing:.035em;line-height:1.05;
 }
 .hero-match-meta{display:grid;grid-template-columns:.8fr .7fr 1.5fr;gap:14px;margin:15px 0 0;padding:13px 0 0;border-top:1px solid rgba(255,255,255,.09)}
 .hero-match-meta div{min-width:0}
 .hero-match-meta dt{margin:0 0 4px;color:#7f9bb0;font-family:var(--f-mono);font-size:7px;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
-.hero-match-meta dd{margin:0;color:#eff7ff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.hero-match-meta dd{margin:0;color:#eff7ff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:break-word}
 .hero-match-meta dd small{color:#ffe39a;font-family:var(--f-mono);font-size:8px;letter-spacing:.08em}
 .hero-match-message{margin:3px 0 0;color:#dbe8f3;font-size:14px;font-weight:600;line-height:1.5}
 .hero-countdown{margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.09)}

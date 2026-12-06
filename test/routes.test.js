@@ -6,6 +6,7 @@ import {
   getLocalizedSectionHref,
   getPreferredLocale,
   getRoutePath,
+  getRouteScrollTarget,
   getStartupRedirect,
   isRouteAvailable,
   readStoredLocale,
@@ -93,6 +94,20 @@ test("legacy homepage hashes redirect to localized routes and tabs", () => {
   assert.equal(getLocalizedSectionHref("en", "broadcast"), "/en#broadcast");
 });
 
+test("desktop club view hashes scroll to the matching home section", () => {
+  for (const locale of ["tr", "en"]) {
+    const club = resolveRoute(getRoutePath("club", locale));
+    assert.equal(getRouteScrollTarget(club, ""), "identity");
+    assert.equal(getRouteScrollTarget(club, locale === "tr" ? "#hikaye" : "#story"), "identity");
+    assert.equal(getRouteScrollTarget(club, locale === "tr" ? "#forma" : "#kit"), "jersey");
+    assert.equal(getRouteScrollTarget(club, locale === "tr" ? "#takip" : "#follow"), "broadcast");
+    assert.equal(getRouteScrollTarget(club, locale === "tr" ? "#FORMA" : "#KIT"), "jersey");
+  }
+  // A club view hash means nothing on other routes.
+  assert.equal(getRouteScrollTarget(resolveRoute("/tr"), "#forma"), "top");
+  assert.equal(getRouteScrollTarget(resolveRoute("/tr/kadro"), "#takip"), "squad");
+});
+
 test("invalid localized paths produce a language-aware 404 route", () => {
   const route = resolveRoute("/en/not-a-page");
   assert.equal(route.isNotFound, true);
@@ -107,9 +122,13 @@ test("message files stay structurally aligned and never expose a missing key", (
 });
 
 test("content-page hash targets are scrolled after lazy route content mounts", () => {
-  const app = fs.readFileSync(new URL("../src/app/App.jsx", import.meta.url), "utf8");
-  assert.match(app, /decodeURIComponent\(route\.hash\.slice\(1\)\)/);
-  assert.match(app, /getElementById\(targetId\)\?\.scrollIntoView/);
+  const hook = fs.readFileSync(new URL("../src/app/useHashAnchorScroll.js", import.meta.url), "utf8");
+  const app = fs.readFileSync(new URL("../src/app/DesktopApp.jsx", import.meta.url), "utf8");
+  const mobile = fs.readFileSync(new URL("../src/mobile/MobileApp.jsx", import.meta.url), "utf8");
+  assert.match(hook, /decodeURIComponent\(route\.hash\.slice\(1\)\)/);
+  assert.match(hook, /getElementById\(targetId\)\?\.scrollIntoView/);
+  assert.match(app, /useHashAnchorScroll\(route, \{ enabled:!showNotFound && !isHomepage \}\)/);
+  assert.match(mobile, /useHashAnchorScroll\(route, \{ enabled:/);
 });
 
 test("deep links are emitted as filesystem prerender routes", () => {

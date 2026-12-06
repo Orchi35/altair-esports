@@ -5,7 +5,7 @@ import test from "node:test";
 const read = (filename) => fs.readFileSync(new URL(filename, import.meta.url), "utf8");
 
 test("home page follows the unified information architecture", () => {
-  const app = read("../src/app/App.jsx");
+  const app = read("../src/app/DesktopApp.jsx");
   const sectionComponents = [
     "<Hero",
     "<QuickTeamStatus",
@@ -39,7 +39,7 @@ test("existing navigation section ids remain registered", async () => {
 });
 
 test("the app uses modular styles instead of the legacy App.css bundle", () => {
-  const app = read("../src/app/App.jsx");
+  const app = read("../src/app/DesktopApp.jsx");
   const styleIndex = read("../src/styles/index.css");
   const squad = read("../src/features/squad/Squad.jsx");
 
@@ -48,7 +48,7 @@ test("the app uses modular styles instead of the legacy App.css bundle", () => {
   assert.match(styleIndex, /features\/navigation\/navigation\.css/);
   assert.match(styleIndex, /features\/match-center\/match-center\.css/);
   assert.match(styleIndex, /features\/match-center\/quick-team-status\.css/);
-  assert.match(app, /lazy\(\(\) => import/);
+  assert.match(read("../src/app/lazyPages.js"), /lazy\(\(\) => import/);
   assert.match(app, /DeferredSection/);
   assert.doesNotMatch(styleIndex, /features\/squad\/squad\.css/);
   assert.match(read("../src/features/squad/LeagueSquad.jsx"), /\.\/league-squad\.css/);

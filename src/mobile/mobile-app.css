@@ -1,0 +1,2758 @@
+/* Mobile app shell. Every class sets its own font, margin and colour so legacy element rules cannot leak in. */
+.m-app{
+  /* The space kept under every screen for the floating tab bar: its height, its gap off the edge, the safe area. */
+  --m-tabbar-h:calc(64px + 12px + env(safe-area-inset-bottom, 0px));
+  --m-topbar-h:52px;
+  /* One type scale for every screen: label, body, row title, section title, figure, hero. */
+  --m-t-label:.8125rem;
+  --m-t-body:.9375rem;
+  --m-t-row:1.0625rem;
+  --m-t-section:1.375rem;
+  --m-t-figure:clamp(2.125rem, 10vw, 2.75rem);
+  --m-t-hero:clamp(2.125rem, 9.6vw, 2.5rem);
+  --m-side:20px;
+  position:relative;
+  isolation:isolate;
+  min-height:100vh;
+  min-height:100dvh;
+  background:var(--a-night);
+  color:var(--a-text);
+  font-family:var(--a-font);
+}
+/* The night is never flat: a scatter of stars (the club is named for one), the crest's blue light pooling at the top, a cooler haze sits on the right and a low glow
+   holds the foot, fixed behind every screen so they share one sky. A fine grain keeps the gradients from banding. */
+.m-app::before,
+.m-app::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+}
+.m-app::before{
+  background:
+    radial-gradient(1px 1px at 12% 8%, color-mix(in srgb, var(--a-text) 80%, transparent), transparent),
+    radial-gradient(1px 1px at 78% 5%, color-mix(in srgb, var(--a-text) 60%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 88% 17%, color-mix(in srgb, var(--a-ice) 85%, transparent), transparent),
+    radial-gradient(1px 1px at 33% 22%, color-mix(in srgb, var(--a-text) 45%, transparent), transparent),
+    radial-gradient(1px 1px at 6% 37%, color-mix(in srgb, var(--a-ice) 55%, transparent), transparent),
+    radial-gradient(1px 1px at 64% 31%, color-mix(in srgb, var(--a-text) 40%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 94% 46%, color-mix(in srgb, var(--a-text) 55%, transparent), transparent),
+    radial-gradient(1px 1px at 22% 58%, color-mix(in srgb, var(--a-text) 30%, transparent), transparent),
+    radial-gradient(1px 1px at 71% 66%, color-mix(in srgb, var(--a-ice) 40%, transparent), transparent),
+    radial-gradient(1px 1px at 46% 81%, color-mix(in srgb, var(--a-text) 25%, transparent), transparent),
+    radial-gradient(1px 1px at 9% 88%, color-mix(in srgb, var(--a-text) 25%, transparent), transparent),
+    radial-gradient(120% 52% at 50% -8%, color-mix(in srgb, var(--a-star) 30%, transparent), transparent 70%),
+    radial-gradient(70% 46% at 112% 34%, color-mix(in srgb, var(--a-ice-2) 12%, transparent), transparent 72%),
+    radial-gradient(80% 40% at -18% 96%, color-mix(in srgb, var(--a-star) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--a-night) 92%, var(--a-star)), var(--a-night) 42%, color-mix(in srgb, var(--a-night) 94%, var(--a-ice-2)));
+}
+.m-app::after{
+  opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:160px 160px;
+  mix-blend-mode:soft-light;
+}
+.m-app--keyboard .m-tabbar{ display:none; }
+/* Game mode (Penalty Arena): no tab bar, so the screen keeps no room for one. */
+.m-app--game .m-tabbar{ display:none; }
+
+.m-topbar{
+  position:sticky;
+  top:0;
+  z-index:40;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  height:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px));
+  padding:env(safe-area-inset-top, 0px) 16px 0;
+  background:color-mix(in srgb, var(--a-night) 62%, transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  border-bottom:1px solid color-mix(in srgb, var(--a-text) 8%, transparent);
+}
+/* Over a hero the bar is clear: only a soft night shade at the top keeps the status bar and crest legible. */
+.m-topbar{ transition:background-color .2s ease, border-color .2s ease; }
+.m-topbar--overlay{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-night) 55%, transparent), transparent);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  border-bottom-color:transparent;
+}
+/* A screen that opens on a hero starts under the bar, so the image runs to the top edge. */
+.m-screen.m-screen--hero{
+  margin-top:calc(-1 * (var(--m-topbar-h) + env(safe-area-inset-top, 0px)));
+  padding-top:0;
+}
+.m-mark,
+.m-back{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  min-width:44px;
+  min-height:44px;
+  margin:0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:.95rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-decoration:none;
+}
+.m-mark-crest{ display:block; width:30px; height:30px; }
+/* The metallic wordmark from the desktop navigation; its 460 x 64 artwork scales by height. */
+.m-mark-wordmark{ display:block; width:auto; height:13px; }
+.m-back{ justify-content:center; margin-left:-10px; }
+/* The site language at the bar's right on every screen, as a light switch: TR and EN on one recessed track, a lit
+   lamp behind the current one (light on) and the other dark (light off). A tap anywhere moves the lamp across. */
+.m-lang{
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  flex:none;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  width:92px;
+  height:44px;
+  margin:0 -4px 0 auto;
+  padding:4px;
+  border:0;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-night) 60%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 18%, transparent),
+    inset 0 2px 6px color-mix(in srgb, var(--a-night) 70%, transparent);
+  font-family:var(--a-font);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+/* The lamp: lit glass with a glow around it, under the current code. */
+.m-lang-light{
+  position:absolute;
+  top:4px;
+  bottom:4px;
+  left:4px;
+  z-index:-1;
+  width:calc(50% - 4px);
+  border-radius:999px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 40%, transparent), color-mix(in srgb, var(--a-star) 22%, transparent));
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--a-star) 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--a-text) 32%, transparent);
+  transition:transform .3s cubic-bezier(.2, .8, .2, 1), filter .15s ease;
+}
+.m-lang--en .m-lang-light{ transform:translateX(100%); }
+.m-lang:active .m-lang-light{ filter:brightness(1.2); }
+/* The codes: the lit one bright with a halo, the dark one dimmed. */
+.m-lang-opt{
+  color:color-mix(in srgb, var(--a-muted) 80%, transparent);
+  font-size:.8125rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  letter-spacing:.04em;
+  text-align:center;
+  transition:color .2s ease, text-shadow .2s ease;
+}
+.m-lang-opt.is-on{ color:var(--a-text); text-shadow:0 0 10px color-mix(in srgb, var(--a-ice) 70%, transparent); }
+.m-lang:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+@media (forced-colors:active){
+  .m-lang{ border:1px solid ButtonText; }
+  .m-lang-light{ border:2px solid Highlight; }
+}
+.m-topbar-title{
+  margin:0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:1.15rem;
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+
+.m-screen{
+  display:block;
+  margin:0;
+  padding:20px var(--m-side) calc(var(--m-tabbar-h) + 24px);
+  color:var(--a-text);
+  font-family:var(--a-font);
+}
+.m-screen:focus{ outline:none; }
+
+/* The tab bar floats: a capsule of glass off the bottom edge, the page visible through it, a light edge on top and
+   a soft shadow under it. On a tablet it keeps a phone's width, centred. */
+.m-tabbar{
+  position:fixed;
+  right:max(12px, calc(50% - 260px));
+  bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+  left:max(12px, calc(50% - 260px));
+  z-index:50;
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  box-sizing:border-box;
+  height:64px;
+  padding:0 6px;
+  border:1px solid color-mix(in srgb, var(--a-ice) 20%, transparent);
+  border-radius:999px;
+  /* A lighter sheet of the club's panel blue than the sky, so the bar stands off whatever scrolls under it. */
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--a-text) 13%, transparent), transparent 60%),
+    color-mix(in srgb, var(--a-panel-3) 82%, transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);
+  backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--a-text) 18%, transparent),
+    0 22px 44px -18px color-mix(in srgb, var(--a-night) 95%, transparent);
+  isolation:isolate;
+}
+.m-tab{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  min-height:44px;
+  margin:0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.75rem;
+  font-weight:600;
+  line-height:1.1;
+  text-decoration:none;
+  transition:color .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-tab{ position:relative; isolation:isolate; }
+.m-tab svg{ transition:transform .18s ease; }
+.m-tab:active svg{ transform:scale(.9); }
+/* The current tab sits in a lens of brighter glass. There is one lens for the bar, moved by the tab's index, so
+   on a tab change it slides across with a little overshoot. The bar's own padding is 6px each side. */
+.m-tab[aria-current]{ color:var(--a-ice); }
+.m-tab{ z-index:1; }
+.m-tab-lens{
+  position:absolute;
+  top:6px;
+  bottom:6px;
+  left:6px;
+  width:calc((100% - 12px) / 5);
+  border-radius:999px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 22%, transparent), color-mix(in srgb, var(--a-ice) 8%, transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 16%, transparent);
+  transform:translateX(calc(var(--m-tab-index, 0) * 100%));
+  transition:transform .36s cubic-bezier(.3, 1.25, .5, 1);
+  pointer-events:none;
+}
+@media (forced-colors:active){ .m-tab-lens{ outline:1px solid CanvasText; background:none; } }
+.m-tab:focus-visible,
+.m-back:focus-visible,
+.m-mark:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
+
+/* Row primitives shared by the tab screens. */
+/* Small labels read like the desktop's: sentence case, muted, never tracked capitals. */
+.m-label{
+  margin:0 0 6px;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:var(--m-t-label);
+  font-weight:600;
+  line-height:1.35;
+  letter-spacing:.01em;
+}
+.m-label em{ color:var(--a-ice); font-style:normal; }
+/* Wide display type for what a reader scans for; figures are the big numbers (scores, places, counts). */
+.m-display{
+  font-family:var(--a-font);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  letter-spacing:-.02em;
+}
+.m-figure{
+  font-family:var(--a-font);
+  font-size:var(--m-t-figure);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+}
+/* The desktop's top-lit motto: each line is brightest at the top of the letters; "BİRLİKTE" settles into ice blue. */
+.m-motto{
+  margin:0;
+  font-family:var(--a-font);
+  font-size:var(--m-t-hero);
+  font-stretch:var(--a-wide);
+  font-weight:700;
+  line-height:1.02;
+  letter-spacing:-.025em;
+}
+.m-motto > span{
+  display:block;
+  background:linear-gradient(180deg, var(--a-text) 0%, color-mix(in srgb, var(--a-text) 88%, var(--a-ice)) 70%, color-mix(in srgb, var(--a-text-2) 85%, var(--a-ice)) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+.m-motto strong{
+  font-weight:800;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 45%, var(--a-text)) 0%, var(--a-ice) 75%, var(--a-ice-2) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+/* Headings are lit from above like the motto, white at the top of the letters settling into a cool grey, so the
+   type has the same depth as the sky behind it. */
+.m-section-title,
+.m-cl-h,
+.m-hero-title,
+.m-picker-label,
+.m-cl-value-name,
+.m-sq-title{
+  background:linear-gradient(180deg, var(--a-text) 35%, color-mix(in srgb, var(--a-text-2) 78%, var(--a-ice)) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+/* Headings break into even lines; paragraphs avoid a lone last word. */
+.m-motto > span,
+.m-section-title,
+.m-cl-h,
+.m-cl-title,
+.m-hero-title,
+.m-sq-title{ text-wrap:balance; }
+.m-home-lede,
+.m-cl-text,
+.m-pl-desc,
+.m-pl-tagline,
+.m-next-message,
+.m-sq-note{ text-wrap:pretty; }
+/* Figures carry a soft glow of their own colour, as lit numerals on a scoreboard. */
+.m-figure{ text-shadow:0 0 28px color-mix(in srgb, currentColor 32%, transparent); }
+@media (forced-colors:active){
+  .m-motto > span,
+  .m-motto strong,
+  .m-section-title,
+  .m-cl-h,
+  .m-hero-title,
+  .m-picker-label,
+  .m-cl-value-name,
+  .m-vs-mono,
+  .m-next-time,
+  .m-sq-title{ background:none; color:CanvasText; -webkit-text-fill-color:CanvasText; }
+}
+.m-title{
+  margin:0 0 12px;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:1.75rem;
+  font-weight:700;
+  line-height:1.15;
+}
+.m-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:56px;
+  margin:0;
+  padding:12px 0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent);
+}
+.m-link{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin:0;
+  color:var(--a-ice);
+  font-family:var(--a-font);
+  font-size:.95rem;
+  font-weight:600;
+  text-decoration:none;
+}
+.m-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+.m-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  margin:0;
+  padding:0 24px;
+  border:0;
+  border-radius:999px;
+  background:var(--a-ice-2);
+  color:var(--a-night);
+  font-family:var(--a-font);
+  font-size:1rem;
+  font-weight:700;
+  text-decoration:none;
+  cursor:pointer;
+  /* A thin light edge on top and a soft glow in the club blue, never a grey drop shadow. */
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 45%, transparent), 0 8px 24px -8px color-mix(in srgb, var(--a-star) 60%, transparent);
+  transition:transform .12s ease, filter .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-btn:active{ transform:scale(.98); filter:brightness(.94); }
+.m-btn--outline{
+  border:1px solid color-mix(in srgb, var(--a-ice) 28%, var(--a-rule-2));
+  background:color-mix(in srgb, var(--a-ice) 5%, transparent);
+  color:var(--a-text);
+  box-shadow:none;
+}
+.m-link:active{ opacity:.7; }
+.m-seg{
+  display:flex;
+  gap:20px;
+  margin:0 0 16px;
+  padding:0;
+  border-bottom:1px solid var(--a-rule);
+  font-family:var(--a-font);
+}
+.m-seg > *{
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  margin:0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.9rem;
+  font-weight:600;
+  text-decoration:none;
+}
+.m-seg > [aria-current],
+.m-seg > [aria-pressed="true"]{ color:var(--a-ice); box-shadow:inset 0 -2px 0 var(--a-ice); }
+.m-seg > button{
+  padding:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-seg > :focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+/* The pill variant: one rounded track, the current option filled. Used where the views are peers (Matches). */
+.m-seg--pills{
+  gap:4px;
+  padding:4px;
+  border:0;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-panel-2) 70%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+}
+.m-seg--pills > *{
+  flex:1 1 0;
+  justify-content:center;
+  min-height:44px;
+  padding:0 12px;
+  border-radius:999px;
+  transition:background-color .15s ease, color .15s ease;
+}
+.m-seg--pills > button{ padding:0 12px; }
+.m-seg--pills > [aria-current],
+.m-seg--pills > [aria-pressed="true"]{
+  color:var(--a-text);
+  background:var(--a-panel-3);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 14%, transparent);
+}
+.m-seg--pills > :active{ background:color-mix(in srgb, var(--a-panel-3) 60%, transparent); }
+
+/* Screen-reader-only text, owned here so the legacy utility layer is not needed. clip and clip-path hide
+   it, but Chrome still counts the 1px box at its static position as page overflow, so a label left inside a
+   sideways-scrolled table would widen the page. left:0 pins it to the start of its containing block. */
+.m-sr{
+  position:absolute;
+  left:0;
+  width:1px;
+  height:1px;
+  margin:-1px;
+  padding:0;
+  overflow:hidden;
+  clip:rect(0 0 0 0);
+  clip-path:inset(50%);
+  white-space:nowrap;
+  border:0;
+}
+
+/* Display type: the desktop's Atlas display cut (Archivo at var(--a-wide)) for what a reader scans for, namely
+   screen titles, team and player names, scores, counts and the countdown. Body copy and labels stay at normal width.
+   Every number in this list uses tabular figures, so columns of digits line up. */
+.m-topbar-title,
+.m-title,
+.m-next-value,
+.m-picker,
+.m-table .m-col-points,
+.m-mx-goals,
+.m-cl-h{ font-stretch:var(--a-wide); }
+
+/* Home: the club's cover under the clear bar, then the next match, then where the team stands. */
+.m-screen.m-home{ overflow-x:clip; padding-inline:0; }
+.m-home-body{ padding:0 var(--m-side); }
+.m-hero{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  box-sizing:border-box;
+  height:min(68svh, 560px);
+  min-height:460px;
+  margin:0 0 32px;
+  padding:0 var(--m-side) 24px;
+  overflow:hidden;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  background:transparent;
+}
+.m-hero-img{
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  display:block;
+  width:100%;
+  height:100%;
+  margin:0;
+  object-fit:cover;
+  /* The picture melts into the sky behind it, with no edge: full at the top, gone at the foot, so the copy
+     always sits on dark ground and the page's light runs on under it. */
+  -webkit-mask:linear-gradient(180deg, var(--a-night) 30%, color-mix(in srgb, var(--a-night) 40%, transparent) 64%, transparent 92%);
+  mask:linear-gradient(180deg, var(--a-night) 30%, color-mix(in srgb, var(--a-night) 40%, transparent) 64%, transparent 92%);
+}
+.m-hero-copy{ position:relative; }
+/* A tab root's own name: the screen's h1, small, top left under the bar. The hero says the rest. */
+.m-hero-title{
+  margin:0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:var(--m-t-row);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.2;
+  letter-spacing:-.01em;
+}
+.m-hero > .m-hero-title{
+  position:absolute;
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  left:var(--m-side);
+  text-shadow:0 1px 12px color-mix(in srgb, var(--a-night) 85%, transparent);
+}
+/* Home's cover: the crest in its ray light, centred, the motto under it and the two ways in. No image behind,
+   so the hero is only as tall as what it holds and the next match follows on the first screen. */
+.m-hero.m-home-hero{
+  height:auto;
+  min-height:0;
+  justify-content:flex-start;
+  align-items:center;
+  margin:0 0 40px;
+  padding:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 20px) var(--m-side) 0;
+  overflow:visible;
+  text-align:center;
+}
+.m-home-hero .m-hero-copy{ display:flex; flex-direction:column; align-items:center; }
+/* The desktop hero's logo and its backlight, rebuilt in the phone's tokens: a wide haze, a corona of fine rays,
+   a blue bloom and a white core directly behind the logo, and a pool of light on the ground under it. The logo's
+   own edge catches that light (rim light), so it reads as lit by the scene, not placed on it. */
+.m-home-art{
+  position:relative;
+  isolation:isolate;
+  width:clamp(196px, 58vw, 248px);
+  aspect-ratio:1;
+  margin:0 0 20px;
+}
+.m-backlight{ position:absolute; inset:-46%; z-index:-1; pointer-events:none; }
+.m-backlight > span{ position:absolute; border-radius:50%; mix-blend-mode:screen; }
+.m-backlight-haze{
+  inset:-20%;
+  background:radial-gradient(circle, color-mix(in srgb, var(--a-star) 34%, transparent) 0%, color-mix(in srgb, var(--a-star) 18%, transparent) 26%, color-mix(in srgb, var(--a-star) 6%, transparent) 46%, transparent 64%);
+}
+.m-backlight-rays{
+  inset:6%;
+  opacity:.75;
+  background:
+    repeating-conic-gradient(from 3deg, color-mix(in srgb, var(--a-ice) 24%, transparent) 0deg .8deg, transparent .8deg 9deg),
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--a-ice) 13%, transparent) 0deg 2.2deg, transparent 2.2deg 17deg);
+  -webkit-mask:radial-gradient(circle, transparent 21%, var(--a-night) 29%, color-mix(in srgb, var(--a-night) 55%, transparent) 44%, transparent 66%);
+  mask:radial-gradient(circle, transparent 21%, var(--a-night) 29%, color-mix(in srgb, var(--a-night) 55%, transparent) 44%, transparent 66%);
+  filter:blur(1.2px);
+}
+.m-backlight-bloom{
+  inset:20%;
+  background:radial-gradient(circle, color-mix(in srgb, var(--a-ice) 62%, transparent) 0%, color-mix(in srgb, var(--a-star) 36%, transparent) 24%, color-mix(in srgb, var(--a-star) 16%, transparent) 44%, transparent 68%);
+  filter:blur(10px);
+}
+.m-backlight-core{
+  inset:31%;
+  background:radial-gradient(circle, var(--a-text) 0%, color-mix(in srgb, var(--a-text) 92%, transparent) 22%, color-mix(in srgb, var(--a-ice) 55%, transparent) 44%, transparent 70%);
+  filter:blur(14px);
+}
+.m-backlight-floor{
+  top:76%;
+  right:24%;
+  left:24%;
+  height:9%;
+  background:radial-gradient(ellipse at center, color-mix(in srgb, var(--a-ice) 42%, transparent) 0%, color-mix(in srgb, var(--a-star) 16%, transparent) 45%, transparent 72%);
+  filter:blur(10px);
+}
+.m-home-crest{
+  position:relative;
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  filter:
+    drop-shadow(0 0 1px color-mix(in srgb, var(--a-text) 95%, transparent))
+    drop-shadow(0 0 10px color-mix(in srgb, var(--a-ice) 60%, transparent))
+    drop-shadow(0 0 34px color-mix(in srgb, var(--a-star) 40%, transparent))
+    drop-shadow(0 30px 34px color-mix(in srgb, var(--a-night) 60%, transparent));
+}
+@media (forced-colors:active){ .m-backlight{ display:none; } }
+.m-home-motto{ max-width:none; font-size:clamp(2.25rem, 10.4vw, 2.75rem); text-shadow:none; }
+.m-home-lede{
+  max-width:32ch;
+  margin:16px 0 0;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:var(--m-t-body);
+  line-height:1.5;
+}
+.m-home-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:8px 24px;
+  margin:24px 0 0;
+}
+.m-home-meet{ white-space:nowrap; }
+/* Home's one entrance: the crest fades in, then the motto, the line and the actions rise 12px into place,
+   60ms apart, all done within 450ms. Nothing else on the phone moves on its own. */
+@keyframes m-rise{ from{ opacity:0; transform:translateY(12px); } }
+/* Scroll-driven depth, where the browser has scroll timelines: the logo settles back and dims as the page leaves
+   it, and the picture heroes move slower than the page. Tied to scroll position, never to time, and off for
+   reduced motion. */
+@keyframes m-art-settle{ to{ transform:translateY(24px) scale(.84); opacity:.18; } }
+@keyframes m-hero-drift{ to{ transform:translateY(96px) scale(1.04); } }
+@supports (animation-timeline: scroll()){
+  .m-home-art{ animation:m-art-settle linear both; animation-timeline:scroll(root); animation-range:0 380px; }
+  .m-pl-hero .m-hero-img{ animation:m-hero-drift linear both; animation-timeline:scroll(root); animation-range:0 480px; }
+}
+.m-home-hero .m-home-crest{ animation:m-fade-in .45s ease-out both; }
+.m-home-hero .m-home-motto{ animation:m-rise .27s ease-out .06s both; }
+.m-home-hero .m-home-lede{ animation:m-rise .27s ease-out .12s both; }
+.m-home-hero .m-home-actions{ animation:m-rise .27s ease-out .18s both; }
+
+.m-home-head{ line-height:1.35; }
+
+/* The next match as a stage: a pool of crest light, the two sides facing each other with the kick-off between,
+   the time left under it in lit numerals. */
+.m-next{
+  --m-next-fig:clamp(1.75rem, 8.4vw, 2.25rem);
+  position:relative;
+  isolation:isolate;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:300px;
+  margin:0 0 48px;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  text-align:center;
+}
+.m-next::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-24px;
+  left:50%;
+  width:min(140%, 640px);
+  height:300px;
+  transform:translateX(-50%);
+  background:radial-gradient(50% 50% at 50% 48%, color-mix(in srgb, var(--a-star) 20%, transparent), transparent);
+  pointer-events:none;
+}
+/* The face-off sizes to its own width, not the screen's: narrow, the marks and names step down. */
+.m-next{ container-type:inline-size; }
+@container (max-width:340px){
+  .m-vs-badge{ width:60px; height:60px; }
+  .m-vs-badge img{ width:46px; height:46px; }
+  .m-vs-badge--crest img{ width:66px; height:66px; }
+  .m-vs-mono{ font-size:1.125rem; }
+  .m-vs-name{ font-size:var(--m-t-label); }
+}
+.m-vs{
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items:start;
+  gap:8px;
+  width:100%;
+  margin:20px 0 0;
+}
+.m-vs-side{ display:flex; flex-direction:column; align-items:center; gap:12px; min-width:0; margin:0; }
+/* A ring of light holds the opponent's mark; the club crest stands free in its own glow. */
+.m-vs-badge{
+  display:grid;
+  place-items:center;
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--a-text) 12%, transparent), color-mix(in srgb, var(--a-star) 6%, transparent) 72%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 24%, transparent), 0 10px 32px -8px color-mix(in srgb, var(--a-star) 45%, transparent);
+}
+.m-vs-badge img{ width:60px; height:60px; border-radius:50%; object-fit:contain; }
+.m-vs-badge--crest{ background:none; box-shadow:none; }
+.m-vs-badge--crest img{
+  width:84px;
+  height:84px;
+  border-radius:0;
+  filter:drop-shadow(0 10px 26px color-mix(in srgb, var(--a-star) 60%, transparent));
+}
+.m-vs-mono{
+  font-size:1.375rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  letter-spacing:-.02em;
+  background:linear-gradient(180deg, var(--a-text) 30%, color-mix(in srgb, var(--a-text-2) 70%, var(--a-ice)));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+.m-vs-name{
+  max-width:100%;
+  color:var(--a-text);
+  font-size:var(--m-t-body);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.m-next-team--altair{ color:var(--a-star); }
+.m-vs-mid{ display:flex; flex-direction:column; align-items:center; margin:0; padding:16px 4px 0; }
+.m-vs-word{ color:var(--a-muted); font-size:var(--m-t-row); font-stretch:var(--a-wide); font-weight:700; }
+.m-next-time{
+  font-size:var(--m-next-fig);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg, var(--a-text) 35%, color-mix(in srgb, var(--a-text-2) 70%, var(--a-ice)));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+.m-next-day,
+.m-next-zone{
+  color:var(--a-text-2);
+  font-size:var(--m-t-label);
+  font-weight:600;
+  line-height:1.35;
+  white-space:nowrap;
+}
+.m-next-day{ margin:8px 0 0; }
+.m-next-zone{ color:var(--a-muted); }
+.m-next-count{ margin:24px 0 0; }
+.m-next-units{ display:flex; justify-content:center; gap:clamp(20px, 7vw, 32px); margin:0; }
+.m-next-unit{ display:block; margin:0; }
+.m-next-value{
+  display:block;
+  color:var(--a-ice);
+  text-shadow:0 0 24px color-mix(in srgb, var(--a-ice) 40%, transparent);
+  font-family:var(--a-font);
+  font-size:var(--m-next-fig);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.m-next-label{
+  display:block;
+  margin:6px 0 0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:var(--m-t-label);
+  font-weight:600;
+}
+.m-next-now{
+  margin:24px 0 0;
+  color:var(--a-ice);
+  font-family:var(--a-font);
+  font-size:1.1rem;
+  font-weight:700;
+}
+.m-next-message{
+  margin:10px 0 0;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:1rem;
+  line-height:1.5;
+}
+/* The section's one filled button; it sits at the foot of the block so every state has the same height. */
+.m-next-watch{ width:100%; margin:auto 0 0; text-align:center; }
+.m-next > :nth-last-child(2){ margin-bottom:24px; }
+
+/* Status as the desktop's score band: a band of light across the screen with rules that fade at both ends, the
+   last result and the league place as two matching columns (label, figure, one line) split by a fading line, and
+   the form on a track of its own inside the band. The link to the table sits centred under it. */
+.m-home-status{ margin:0 0 40px; color:var(--a-text); font-family:var(--a-font); }
+.m-home-band{
+  position:relative;
+  isolation:isolate;
+  padding:28px 0 26px;
+  background:
+    linear-gradient(90deg, transparent, var(--a-rule-2) 22%, var(--a-rule-2) 78%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--a-rule-2) 22%, var(--a-rule-2) 78%, transparent) bottom / 100% 1px no-repeat;
+}
+.m-home-band::before{
+  content:"";
+  position:absolute;
+  inset:0 calc(var(--m-side) * -1);
+  z-index:-1;
+  background:radial-gradient(60% 70% at 50% 42%, color-mix(in srgb, var(--a-star) 14%, transparent), transparent);
+  pointer-events:none;
+}
+.m-home-stats{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:0 24px;
+}
+.m-home-stats::after{
+  content:"";
+  position:absolute;
+  top:4px;
+  bottom:4px;
+  left:50%;
+  width:1px;
+  background:linear-gradient(180deg, transparent, var(--a-rule-2) 30%, var(--a-rule-2) 70%, transparent);
+}
+/* Home keeps one centre line from the crest down: the two figures, the form and the freshness line sit on it. */
+.m-home-stat{ display:flex; flex-direction:column; align-items:center; min-width:0; margin:0; text-align:center; }
+.m-home-stat-label{ margin:0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; letter-spacing:.02em; }
+.m-home-figure{ margin:10px 0 0; color:var(--a-text-2); font-size:clamp(2.5rem, 12vw, 3rem); }
+.m-home-own{ color:var(--a-text); }
+.m-home-rank{ color:var(--a-star); }
+.m-home-sub{
+  margin:10px 0 0;
+  color:var(--a-text-2);
+  font-size:var(--m-t-label);
+  line-height:1.4;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+.m-home-sub--empty{ color:var(--a-muted); }
+.m-home-name{ color:var(--a-text); font-weight:700; }
+.m-home-outcome{ font-weight:700; white-space:nowrap; }
+.m-home-outcome--w{ color:var(--a-win); }
+.m-home-outcome--l{ color:var(--a-loss); }
+.m-home-outcome--d{ color:var(--a-draw); }
+/* The form: its label above, then five marks on a thin track, oldest left; each older mark a step dimmer, the
+   newest at full strength with a glow of its colour. */
+.m-home-form{ display:flex; flex-direction:column; align-items:center; gap:12px; margin:26px 0 0; }
+.m-home-form-title{ margin:0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; letter-spacing:.02em; }
+.m-form-letters{
+  position:relative;
+  display:flex;
+  gap:12px;
+}
+.m-form-letters::before{
+  content:"";
+  position:absolute;
+  top:50%;
+  right:6px;
+  left:6px;
+  z-index:-1;
+  height:1px;
+  background:linear-gradient(90deg, transparent, var(--a-rule-2) 15%, var(--a-rule-2) 85%, transparent);
+}
+.m-form-letter{
+  --m-form-colour:var(--a-draw);
+  display:inline-grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  color:var(--m-form-colour);
+  background:color-mix(in srgb, var(--m-form-colour) 14%, var(--a-night));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--m-form-colour) 38%, transparent);
+  font-size:var(--m-t-label);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  opacity:calc(1 - var(--m-form-age, 0) * .12);
+}
+.m-form-letter--w{ --m-form-colour:var(--a-win); }
+.m-form-letter--l{ --m-form-colour:var(--a-loss); }
+.m-form-letter--newest{
+  opacity:1;
+  box-shadow:inset 0 0 0 1.5px var(--m-form-colour), 0 0 18px color-mix(in srgb, var(--m-form-colour) 45%, transparent);
+}
+.m-home-status > .m-home-more{ display:table; margin:18px auto 0; }
+
+.m-section-title{
+  margin:0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:var(--m-t-section);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:-.02em;
+}
+/* Freshness line: one fixed line, so it takes the same space with or without a timestamp. */
+.m-home-note{
+  min-height:1.4em;
+  text-align:center;
+  margin:24px 0 0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.8rem;
+  line-height:1.4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+/* Stale reads like the match centre: draw colour and a hollow status dot. */
+.m-home-note--stale{ color:var(--a-draw); }
+.m-home-note--stale::before{
+  content:"";
+  display:inline-block;
+  width:7px;
+  height:7px;
+  margin:0 8px 1px 0;
+  border:1px solid var(--a-draw);
+  border-radius:50%;
+}
+
+/* Matches: the competition as the title in a band of crest light, one view switch, then a borderless table or list. */
+.m-mx-head{
+  position:relative;
+  margin:-20px calc(var(--m-side) * -1) 20px;
+  padding:28px var(--m-side) 16px;
+  background:
+    radial-gradient(72% 170px at 22% 30%, color-mix(in srgb, var(--a-star) 24%, transparent), transparent 74%) no-repeat,
+    radial-gradient(60% 130px at 88% 0%, color-mix(in srgb, var(--a-ice) 12%, transparent), transparent 76%) no-repeat;
+}
+/* The same horizon as the squad's title band: brightest where the light falls, gone at both edges. */
+.m-mx-head::after{
+  content:"";
+  position:absolute;
+  right:var(--m-side);
+  bottom:0;
+  left:var(--m-side);
+  height:1px;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-star) 55%, transparent) 30%, color-mix(in srgb, var(--a-rule-2) 60%, transparent) 70%, transparent);
+}
+.m-picker{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  max-width:100%;
+  min-height:48px;
+  margin:0 0 4px;
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:clamp(1.75rem, 8vw, 2.25rem);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-.025em;
+  text-align:left;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-picker-label{ min-width:0; overflow-wrap:break-word; }
+.m-picker-caret{ flex:none; color:var(--a-ice); font-size:.75em; }
+.m-picker:focus-visible,
+.m-mx-columns:focus-visible,
+.m-mx-match:focus-visible,
+.m-table-wrap:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+
+/* While loading, the list area already fills the screen, so a restored scroll position has room to land. */
+.m-mx-body{ margin:0; }
+.m-mx-body[aria-busy="true"]{ min-height:calc(100dvh - var(--m-topbar-h) - var(--m-tabbar-h) - 140px); }
+.m-mx-message{
+  margin:16px 0 0;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:.95rem;
+  line-height:1.5;
+}
+
+/* ALTAIR's place: the rank as a lit figure on the left, the name and its numbers beside it, between two
+   fading rules, in a wash of crest light. */
+.m-mx-spot{
+  position:relative;
+  display:grid;
+  grid-template-columns:auto minmax(0, 1fr);
+  align-items:center;
+  column-gap:18px;
+  margin:4px calc(var(--m-side) * -1) 12px;
+  padding:16px var(--m-side);
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-star) 45%, transparent) 25%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 40%, transparent) bottom / 100% 1px no-repeat,
+    radial-gradient(70% 100% at 0% 50%, color-mix(in srgb, var(--a-star) 18%, transparent), transparent 80%);
+}
+.m-mx-spot-rank{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:3.5rem;
+  margin:0;
+  font-family:var(--a-font);
+}
+.m-mx-spot-rank .m-figure{ color:var(--a-star); font-size:var(--m-t-figure); line-height:1; }
+.m-mx-spot-label{ margin:4px 0 0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; }
+.m-mx-spot-copy{ display:flex; flex-direction:column; gap:4px; min-width:0; margin:0; font-family:var(--a-font); }
+.m-mx-spot-name{ color:var(--a-text); font-size:var(--m-t-row); font-stretch:var(--a-wide); font-weight:800; line-height:1.2; }
+.m-mx-spot-line{ color:var(--a-text-2); font-size:.9rem; font-weight:600; font-variant-numeric:tabular-nums; }
+.m-mx-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0;
+}
+.m-mx-count{
+  margin:0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.8rem;
+  font-weight:600;
+}
+/* A small checkbox-style switch: the square says it toggles, the fill says it is on. */
+.m-mx-columns{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--a-ice);
+  font-family:var(--a-font);
+  font-size:.85rem;
+  font-weight:600;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-mx-columns::before{
+  content:"";
+  box-sizing:border-box;
+  display:inline-grid;
+  place-items:center;
+  width:16px;
+  height:16px;
+  border:1.5px solid var(--a-ice);
+  border-radius:var(--a-r1);
+  color:var(--a-night);
+  font-size:11px;
+  font-weight:800;
+  line-height:1;
+}
+.m-mx-columns[aria-pressed="true"]::before{
+  content:"✓";
+  border-color:var(--a-ice);
+  background:var(--a-ice);
+}
+
+/* The table scrolls sideways inside its own wrapper, never the page. */
+.m-table-wrap{
+  max-width:100%;
+  margin:0;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+}
+.m-table{
+  width:100%;
+  margin:0;
+  border-collapse:collapse;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:.95rem;
+  font-variant-numeric:tabular-nums;
+}
+.m-table th,
+.m-table td{
+  width:1%;
+  padding:12px 6px;
+  border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent);
+  color:inherit;
+  font-weight:500;
+  line-height:1.3;
+  text-align:right;
+  white-space:nowrap;
+}
+.m-table thead th{
+  padding-top:10px;
+  padding-bottom:10px;
+  color:var(--a-muted);
+  font-size:var(--m-t-label);
+  font-weight:600;
+}
+.m-table .m-col-position{
+  box-sizing:border-box;
+  width:30px;
+  min-width:30px;
+  padding-left:0;
+  text-align:left;
+  color:var(--a-muted);
+}
+.m-table .m-col-name{
+  width:auto;
+  padding-left:4px;
+  text-align:left;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-weight:600;
+}
+.m-table .m-col-points{ padding-right:0; font-size:var(--m-t-row); font-weight:800; }
+.m-table thead .m-col-points{ font-weight:700; }
+.m-table .is-altair{ background:linear-gradient(90deg, var(--a-star-soft), transparent 85%); }
+.m-table .is-altair th,
+.m-table .is-altair td{ color:var(--a-star); font-weight:700; }
+.m-table .is-altair .m-col-points{ font-weight:800; }
+
+/* All columns: wider than the phone, with rank and team pinned on the left while the numbers scroll. */
+.m-table-wrap--all .m-table{ width:max-content; min-width:100%; }
+.m-table-wrap--all .m-col-name{ width:9.5em; min-width:9.5em; max-width:9.5em; }
+.m-table-wrap--all .m-col-position,
+.m-table-wrap--all .m-col-name{
+  position:sticky;
+  z-index:1;
+  background:var(--a-night);
+}
+.m-table-wrap--all .m-col-position{ left:0; }
+.m-table-wrap--all .m-col-name{ left:30px; box-shadow:inset -1px 0 0 var(--a-rule); }
+.m-table-wrap--all .is-altair .m-col-position,
+.m-table-wrap--all .is-altair .m-col-name{ background:color-mix(in srgb, var(--a-star) 13%, var(--a-night)); }
+
+/* Fixtures and results: one row per match; the whole row opens it. */
+.m-mx-list{
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.m-mx-item{ margin:0; padding:0; }
+.m-mx-match{
+  display:grid;
+  grid-template-columns:5em minmax(0, 1fr) auto auto;
+  align-items:center;
+  column-gap:12px;
+  min-height:64px;
+  margin:0;
+  padding:12px 0;
+  border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent);
+  color:var(--a-text);
+  font-family:var(--a-font);
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-mx-match:active{ background:linear-gradient(90deg, var(--a-ice-soft), transparent 85%); }
+.m-mx-match{ position:relative; isolation:isolate; }
+.m-mx-lead{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+/* A result carries its outcome as a light at the screen's edge, the colour washing a little into the row. */
+.m-mx-item--win{ --m-mx-tone:var(--a-win); }
+.m-mx-item--draw{ --m-mx-tone:var(--a-draw); }
+.m-mx-item--loss{ --m-mx-tone:var(--a-loss); }
+/* Washes start at the screen's edge, so they fade in light instead of starting at the margin. */
+.m-mx-item--win .m-mx-match::before,
+.m-mx-item--draw .m-mx-match::before,
+.m-mx-item--loss .m-mx-match::before,
+.m-mx-item--next .m-mx-match::before{
+  content:"";
+  position:absolute;
+  inset:0 40% 0 calc(var(--m-side) * -1);
+  z-index:-1;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--m-mx-tone) 11%, transparent), transparent);
+  pointer-events:none;
+}
+.m-mx-item--win .m-mx-match::after,
+.m-mx-item--draw .m-mx-match::after,
+.m-mx-item--loss .m-mx-match::after{
+  content:"";
+  position:absolute;
+  top:14px;
+  bottom:14px;
+  left:calc(var(--m-side) * -1);
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background:var(--m-mx-tone);
+  box-shadow:0 0 14px color-mix(in srgb, var(--m-mx-tone) 70%, transparent);
+}
+/* The winning score is lit; the losing one steps back. */
+.m-mx-match:has(.m-mx-side--lead) .m-mx-side:not(.m-mx-side--lead) .m-mx-goals{ opacity:.45; }
+.m-mx-side--lead .m-mx-goals{ color:var(--a-text); }
+.m-mx-side--altair.m-mx-side--lead .m-mx-goals{ color:var(--a-star); }
+/* The next fixture stands in a pool of crest light, flagged above its date. */
+.m-mx-item--next{ --m-mx-tone:var(--a-star); }
+.m-mx-item--next .m-mx-match{ min-height:84px; }
+.m-mx-item--next .m-mx-match::before{ right:20%; background:linear-gradient(90deg, color-mix(in srgb, var(--a-star) 18%, transparent), transparent); }
+.m-mx-flag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--a-star);
+  font-family:var(--a-font);
+  font-size:var(--m-t-label);
+  font-weight:700;
+}
+.m-mx-flag::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--a-star);
+  box-shadow:0 0 10px var(--a-star);
+}
+.m-mx-item--next .m-mx-time{ color:var(--a-star); font-size:1.125rem; }
+.m-mx-when{
+  margin:0;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:.8rem;
+  font-weight:600;
+  line-height:1.35;
+}
+.m-mx-when time{ white-space:nowrap; }
+.m-mx-time{ display:block; color:var(--a-text); font-size:.95rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.m-mx-teams{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+  margin:0;
+}
+.m-mx-side{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin:0;
+  color:var(--a-text);
+  font-size:.95rem;
+  font-weight:500;
+  line-height:1.3;
+}
+.m-mx-name{ min-width:0; overflow-wrap:anywhere; }
+/* The score: a figure at row size, so the numbers are what the eye finds first. */
+.m-mx-side .m-mx-goals{ flex:none; color:var(--a-text-2); font-size:1.375rem; letter-spacing:-.02em; }
+.m-mx-side--altair .m-mx-goals{ color:var(--a-star); }
+.m-mx-side--altair{ color:var(--a-star); font-weight:700; }
+.m-mx-outcome{
+  min-width:1.25em;
+  margin:0;
+  font-family:var(--a-font);
+  font-size:.85rem;
+  font-weight:800;
+  text-align:center;
+}
+.m-mx-outcome--win{ color:var(--a-win); }
+.m-mx-outcome--loss{ color:var(--a-loss); }
+.m-mx-outcome--draw{ color:var(--a-draw); }
+.m-mx-go{ color:var(--a-muted); font-size:1.05rem; line-height:1; }
+
+/* Footer: freshness on one fixed line, then the official source. */
+.m-mx-foot{ margin:20px 0 0; }
+.m-mx-note{
+  min-height:1.4em;
+  margin:0;
+  color:var(--a-muted);
+  font-family:var(--a-font);
+  font-size:.8rem;
+  line-height:1.4;
+}
+.m-mx-note--stale{ color:var(--a-draw); }
+.m-mx-note--stale::before{
+  content:"";
+  display:inline-block;
+  width:7px;
+  height:7px;
+  margin:0 8px 1px 0;
+  border:1px solid var(--a-draw);
+  border-radius:50%;
+}
+.m-mx-source{ font-size:.9rem; }
+
+/* Competition sheet: a native modal dialog that rises from the bottom edge. */
+.m-sheet{
+  position:fixed;
+  inset:auto 0 0 0;
+  z-index:60;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  max-height:min(80dvh, 560px);
+  margin:0;
+  padding:0;
+  overflow:auto;
+  border:0;
+  border-radius:var(--a-r3) var(--a-r3) 0 0;
+  background:linear-gradient(180deg, var(--a-panel-2), var(--a-panel) 70%);
+  color:var(--a-text);
+  font-family:var(--a-font);
+  box-shadow:0 -20px 48px color-mix(in srgb, var(--a-night) 45%, transparent);
+}
+/* Where modal dialogs are missing, the closed sheet must still stay hidden. */
+.m-sheet:not([open]){ display:none; }
+.m-sheet::backdrop{ background:color-mix(in srgb, var(--a-night) 62%, transparent); }
+.m-sheet[open]{ animation:m-sheet-in .18s ease-out; }
+.m-sheet[open]::backdrop{ animation:m-fade-in .18s ease-out; }
+@keyframes m-sheet-in{ from{ transform:translateY(24px); opacity:0; } }
+@keyframes m-fade-in{ from{ opacity:0; } }
+.m-sheet-body{ padding:20px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.m-sheet-title{ margin:0 0 4px; }
+.m-sheet-list{ display:flex; flex-direction:column; margin:0; }
+.m-sheet-option{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  width:100%;
+  min-height:56px;
+  margin:0;
+  padding:12px 0;
+  border:0;
+  border-bottom:1px solid var(--a-rule);
+  background:none;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:1rem;
+  font-weight:600;
+  line-height:1.3;
+  text-align:left;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-sheet-option:last-child{ border-bottom:0; }
+.m-sheet-option[aria-checked="true"]{ color:var(--a-ice); }
+.m-sheet-option:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
+.m-sheet-label{ min-width:0; overflow-wrap:break-word; }
+/* Radio mark: a ring, filled for the competition on screen. */
+.m-sheet-mark{
+  flex:none;
+  box-sizing:border-box;
+  width:20px;
+  height:20px;
+  border:2px solid var(--a-rule-2);
+  border-radius:50%;
+}
+.m-sheet-option[aria-checked="true"] .m-sheet-mark{
+  border-color:var(--a-ice);
+  background:radial-gradient(circle, var(--a-ice) 0 4px, transparent 4.5px);
+}
+
+/* Pill switches: one glass lens slides under the labels to the current view, as the tab bar's does. */
+.m-seg--pills{ position:relative; isolation:isolate; }
+.m-seg--pills > .m-seg-lens{
+  position:absolute;
+  top:4px;
+  bottom:4px;
+  left:4px;
+  z-index:-1;
+  display:block;
+  width:calc((100% - 8px - (var(--m-seg-count, 2) - 1) * 4px) / var(--m-seg-count, 2));
+  min-height:0;
+  padding:0;
+  border-radius:999px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 24%, transparent), color-mix(in srgb, var(--a-ice) 9%, transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 18%, transparent), 0 6px 18px color-mix(in srgb, var(--a-night) 45%, transparent);
+  transform:translateX(calc(var(--m-seg-index, 0) * (100% + 4px)));
+  transition:transform .36s cubic-bezier(.3, 1.25, .5, 1);
+  pointer-events:none;
+}
+.m-seg--pills:has(> .m-seg-lens) > [aria-pressed="true"]{ background:none; box-shadow:none; }
+@media (forced-colors:active){ .m-seg--pills > .m-seg-lens{ outline:1px solid CanvasText; background:none; } }
+
+/* A sticky band of glass under the top bar, read as one block with it: the bar's own edge steps aside. */
+.m-sq-jump,
+.m-mx-bar{
+  position:sticky;
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px));
+  z-index:30;
+  box-sizing:border-box;
+  background:color-mix(in srgb, var(--a-night) 62%, transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  border-bottom:1px solid color-mix(in srgb, var(--a-text) 8%, transparent);
+}
+.m-app:has(.m-sq-jump, .m-mx-bar) .m-topbar:not(.m-topbar--overlay){ border-bottom-color:transparent; }
+
+/* Squad positions: chips in the band; the one being read is lit, a tap brings its group under the band. */
+.m-sq-jump{ padding:8px 0; }
+.m-sq-jump-track{
+  display:flex;
+  gap:6px;
+  padding:0 var(--m-side);
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+}
+.m-sq-jump-track::-webkit-scrollbar{ display:none; }
+.m-sq-jump button{
+  flex:none;
+  min-height:40px;
+  padding:0 16px;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:var(--m-t-label);
+  font-weight:700;
+  cursor:pointer;
+  transition:background-color .2s ease, color .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-sq-jump button[aria-current="true"]{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 24%, transparent), color-mix(in srgb, var(--a-ice) 9%, transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 40%, transparent);
+  color:var(--a-text);
+}
+.m-sq-jump button:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+@media (forced-colors:active){ .m-sq-jump button[aria-current="true"]{ outline:2px solid Highlight; } }
+.m-sq-group{ scroll-margin-top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 64px); }
+
+/* Rails as a carousel: a figure comes up to full size and light as it reaches the middle of the rail and settles
+   back at the edges, so the half-shown one at the right reads as "more". Driven by the rail's own scroll. */
+@keyframes m-rail-focus{
+  0%{ opacity:.35; transform:scale(.9); }
+  28%, 78%{ opacity:1; transform:none; }
+  100%{ opacity:.35; transform:scale(.9); }
+}
+@supports (animation-timeline: view()){
+  .m-rail-item{ animation:m-rail-focus linear both; animation-timeline:view(inline); }
+}
+
+/* Matches: the view switch in the sticky band; the band is 68px, so day headings and the table head stop under it. */
+.m-matches{ --m-mx-bar-h:68px; --m-mx-stick:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + var(--m-mx-bar-h)); }
+.m-mx-bar{ height:var(--m-mx-bar-h); margin:0 calc(var(--m-side) * -1) 16px; padding:8px var(--m-side); }
+.m-mx-bar .m-seg{ margin:0; }
+/* The table head stays on screen while the rows pass under it (the plain table does not scroll sideways). */
+.m-table-wrap:not(.m-table-wrap--all){ overflow:visible; }
+.m-table-wrap:not(.m-table-wrap--all) thead th{
+  position:sticky;
+  top:var(--m-mx-stick);
+  z-index:2;
+  background:none;
+}
+/* The head is the lower half of the sticky band, not a card: one sheet of the band's own glass, edge to edge,
+   behind every label (drawn by the first cell), with the band's hairline under it. */
+.m-screen.m-matches{ overflow-x:clip; }
+.m-table-wrap:not(.m-table-wrap--all) thead th:first-child::before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:calc(var(--m-side) * -1);
+  z-index:-1;
+  width:100vw;
+  background:color-mix(in srgb, var(--a-night) 62%, transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  border-bottom:1px solid color-mix(in srgb, var(--a-text) 8%, transparent);
+  pointer-events:none;
+}
+/* One heading per day, sticky under the band while that day's matches pass; today and its neighbours named. */
+.m-mx-days{ margin:0; }
+.m-mx-day + .m-mx-day{ margin-top:8px; }
+.m-mx-day-head{
+  position:sticky;
+  top:var(--m-mx-stick);
+  z-index:2;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  margin:0 calc(var(--m-side) * -1);
+  padding:10px var(--m-side) 8px;
+  background:color-mix(in srgb, var(--a-night) 94%, transparent);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:var(--m-t-label);
+  font-weight:600;
+  line-height:1.3;
+}
+.m-mx-day-rel{ color:var(--a-star); font-size:var(--m-t-body); font-weight:800; }
+.m-mx-day-date{ color:var(--a-text-2); }
+.m-mx-list--fixtures .m-mx-match{ grid-template-columns:4.25em minmax(0, 1fr) auto; }
+.m-mx-list--results .m-mx-match{ grid-template-columns:minmax(0, 1fr) auto auto; }
+.m-mx-list--fixtures .m-mx-time{ display:block; color:var(--a-text); font-size:1.05rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.m-mx-list--fixtures .m-mx-item--next .m-mx-time{ color:var(--a-star); font-size:1.25rem; }
+
+/* Standings: the race around ALTAIR under its place, in the copy column: up for the teams ahead, down for the
+   one it leads, the number lit. */
+.m-mx-gaps{
+  grid-column:2;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin:14px 0 0;
+  padding:12px 0 0;
+  list-style:none;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--a-rule-2) 80%, transparent), transparent 90%) top / 100% 1px no-repeat;
+  font-family:var(--a-font);
+}
+.m-mx-gap{
+  position:relative;
+  padding-left:16px;
+  color:var(--a-text-2);
+  font-size:.9rem;
+  font-weight:600;
+  line-height:1.35;
+}
+.m-mx-gap strong{ color:var(--a-text); font-weight:800; font-variant-numeric:tabular-nums; }
+.m-mx-gap::before{
+  content:"";
+  position:absolute;
+  top:.5em;
+  left:0;
+  width:8px;
+  height:7px;
+  background:var(--a-muted);
+  clip-path:polygon(50% 0, 100% 100%, 0 100%);
+}
+.m-mx-gap--below::before{ background:var(--a-win); clip-path:polygon(0 0, 100% 0, 50% 100%); }
+.m-mx-gap--below strong{ color:var(--a-win); }
+
+/* The columns switch as a pill in the row above the table, lit while every column shows. */
+.m-mx-columns{
+  min-height:40px;
+  padding:0 16px;
+  border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+  color:var(--a-text-2);
+  font-size:var(--m-t-label);
+  font-weight:700;
+  transition:background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.m-mx-columns::before{ display:none; }
+.m-mx-columns[aria-pressed="true"]{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 24%, transparent), color-mix(in srgb, var(--a-ice) 9%, transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 40%, transparent);
+  color:var(--a-text);
+}
+@media (forced-colors:active){ .m-mx-columns[aria-pressed="true"]{ outline:2px solid Highlight; } }
+
+/* Each row's rule is its points: a line as long as its share of the leader's points, so the table reads as a
+   race at a glance; ALTAIR's in crest light. The lines grow in once when the table arrives. */
+@property --m-grow{ syntax:"<number>"; inherits:true; initial-value:1; }
+@keyframes m-table-grow{ from{ --m-grow:0; } }
+.m-table-wrap:not(.m-table-wrap--all) tbody th,
+.m-table-wrap:not(.m-table-wrap--all) tbody td{ border-bottom-color:transparent; }
+.m-table-wrap:not(.m-table-wrap--all) tbody{ animation:m-table-grow .9s cubic-bezier(.2, .7, .2, 1) both; }
+.m-table-wrap:not(.m-table-wrap--all) tbody tr{
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--a-ice) 46%, transparent), color-mix(in srgb, var(--a-ice) 18%, transparent) calc(100% - 32px), transparent) left bottom / calc(var(--m-share, 0) * var(--m-grow, 1) * 100%) 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--a-rule) 45%, transparent), color-mix(in srgb, var(--a-rule) 45%, transparent)) left bottom / 100% 1px no-repeat;
+}
+.m-table-wrap:not(.m-table-wrap--all) tbody tr.is-altair{
+  background:
+    linear-gradient(90deg, var(--a-star), color-mix(in srgb, var(--a-star) 50%, transparent) calc(100% - 40px), transparent) left bottom / calc(var(--m-share, 0) * var(--m-grow, 1) * 100%) 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--a-rule) 45%, transparent), color-mix(in srgb, var(--a-rule) 45%, transparent)) left bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--a-star-soft), transparent 85%);
+}
+/* ALTAIR's row carries an edge light at the screen's edge, as its results do. */
+.m-table .is-altair .m-col-position{ position:relative; }
+.m-table .is-altair .m-col-position::before{
+  content:"";
+  position:absolute;
+  top:8px;
+  bottom:8px;
+  left:calc(var(--m-side) * -1);
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background:var(--a-star);
+  box-shadow:0 0 14px color-mix(in srgb, var(--a-star) 60%, transparent);
+}
+/* The row's wash starts at the screen edge with the edge light, not at the table: the margin is filled with it. */
+.m-table .is-altair .m-col-position::after{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:calc(var(--m-side) * -1);
+  width:var(--m-side);
+  background:var(--a-star-soft);
+  pointer-events:none;
+}
+.m-table-wrap--all .is-altair .m-col-position::before,
+.m-table-wrap--all .is-altair .m-col-position::after{ display:none; }
+
+/* Play's entry: the game's ball on the spot at the right of the pitch, in a pool of floodlight with its shadow on
+   the grass; it rolls onto the spot once as the screen opens. The play button carries a play mark, the device's
+   best sits beside it, and the rules follow under the stadium as three figures. */
+.m-hero.m-pl-hero{ margin-bottom:12px; }
+.m-pl-spot{
+  position:absolute;
+  right:max(24px, 12vw);
+  bottom:192px;
+  z-index:-1;
+  width:clamp(92px, 27vw, 136px);
+  aspect-ratio:1;
+}
+.m-pl-spot::before{
+  content:"";
+  position:absolute;
+  left:-70%;
+  right:-70%;
+  bottom:-22%;
+  height:52%;
+  z-index:-1;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-text) 26%, transparent), color-mix(in srgb, var(--a-ice) 10%, transparent) 55%, transparent);
+  pointer-events:none;
+}
+.m-pl-spot::after{
+  content:"";
+  position:absolute;
+  left:2%;
+  right:-6%;
+  bottom:-7%;
+  height:18%;
+  z-index:-1;
+  border-radius:50%;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-night) 92%, transparent), color-mix(in srgb, var(--a-night) 40%, transparent) 60%, transparent);
+  filter:blur(1.5px);
+  pointer-events:none;
+}
+.m-pl-ball{
+  display:block;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 0 22px color-mix(in srgb, var(--a-ice) 38%, transparent));
+  animation:m-pl-roll 1.1s cubic-bezier(.16, .84, .3, 1) both .15s;
+}
+@keyframes m-pl-roll{
+  from{ transform:translateX(70vw) rotate(320deg); opacity:0; }
+  30%{ opacity:1; }
+}
+.m-pl-go{ display:flex; align-items:center; flex-wrap:wrap; gap:12px 20px; }
+.m-pl-cta{ gap:10px; min-width:164px; min-height:52px; font-size:1.05rem; }
+.m-pl-cta svg{ flex:none; margin-left:-4px; }
+.m-pl-best{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin:0;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:var(--m-t-label);
+  font-weight:600;
+}
+.m-pl-best .m-figure{ color:var(--a-star); font-size:1.5rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.m-pl-facts{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+  margin:0 var(--m-side) 36px;
+  padding:16px 0 0;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 80%, transparent) 30%, color-mix(in srgb, var(--a-rule-2) 80%, transparent) 70%, transparent) top / 100% 1px no-repeat;
+  font-family:var(--a-font);
+}
+.m-pl-fact{ margin:0; }
+.m-pl-fact dt{
+  margin:0;
+  color:var(--a-text);
+  font-size:1.75rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.m-pl-fact dd{ margin:4px 0 0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; line-height:1.3; }
+
+/* Player profile. The portrait full bleed under the clear bar with the name large over its foot; the league switch
+   in the sticky glass band; then the season as a rating ring out of ten beside three figures, the form as ten bars in
+   their results' colours, the season detail with per-match figures, the matches with the edge lights of Matches,
+   and the facts. No panels: sections are set apart by space and a fading rule. */
+.m-screen.m-player{ overflow-x:clip; padding-inline:0; }
+.m-hero.m-pp-hero{ height:min(76svh, 620px); min-height:470px; margin-bottom:0; }
+.m-pp-img{
+  object-position:50% 0%;
+  -webkit-mask:linear-gradient(180deg, var(--a-night) 46%, color-mix(in srgb, var(--a-night) 45%, transparent) 74%, transparent 96%);
+  mask:linear-gradient(180deg, var(--a-night) 46%, color-mix(in srgb, var(--a-night) 45%, transparent) 74%, transparent 96%);
+}
+/* Light behind the player, in the club blue, so a cut-out portrait stands in a glow rather than on flat night. */
+.m-pp-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-3;
+  background:radial-gradient(70% 55% at 50% 34%, color-mix(in srgb, var(--a-star) 26%, transparent), transparent 72%);
+  pointer-events:none;
+}
+/* The top bar's watch line: everything in the hero above the name. The hero clips it to its own top; once all of it is
+   behind the bar, the bar turns solid, before the name can run under the clear bar. */
+.m-pp-art-edge{ position:absolute; bottom:100%; left:0; width:1px; height:200svh; visibility:hidden; pointer-events:none; }
+.m-pp-ghost{
+  position:absolute;
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 24px);
+  left:50%;
+  z-index:-1;
+  display:grid;
+  place-items:center;
+  width:min(64vw, 260px);
+  aspect-ratio:1;
+  border-radius:50%;
+  transform:translateX(-50%);
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-star) 34%, transparent), color-mix(in srgb, var(--a-star) 8%, transparent) 64%, transparent);
+}
+.m-pp-ghost img{ grid-area:1 / 1; display:block; width:92%; height:auto; }
+.m-pp-initials{
+  grid-area:1 / 1;
+  align-self:end;
+  margin-bottom:18%;
+  color:var(--a-ice);
+  font-family:var(--a-font);
+  font-size:1.5rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+}
+.m-pp-role{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin:0 0 6px;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:var(--m-t-body);
+  font-weight:600;
+}
+.m-pp-role abbr{ color:var(--a-star); font-weight:800; text-decoration:none; letter-spacing:.02em; }
+.m-pp-name{
+  margin:0;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:clamp(2.75rem, 14vw, 4.25rem);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:.98;
+  letter-spacing:-.03em;
+  overflow-wrap:normal;
+  text-wrap:balance;
+  text-shadow:0 2px 24px color-mix(in srgb, var(--a-night) 70%, transparent);
+}
+.m-pp-meta{ margin:10px 0 0; color:var(--a-text-2); font-family:var(--a-font); font-size:var(--m-t-body); font-weight:600; }
+
+/* The league switch in the sticky band under the top bar, as on Matches. */
+.m-pp-bar{
+  position:sticky;
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px));
+  z-index:30;
+  box-sizing:border-box;
+  margin:16px 0 0;
+  padding:8px var(--m-side);
+  background:color-mix(in srgb, var(--a-night) 62%, transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  border-bottom:1px solid color-mix(in srgb, var(--a-text) 8%, transparent);
+}
+.m-pp-bar .m-seg{ margin:0; }
+.m-app:has(.m-pp-bar) .m-topbar:not(.m-topbar--overlay){ border-bottom-color:transparent; }
+.m-pp-body{ padding:0 var(--m-side) 24px; font-family:var(--a-font); }
+.m-pp-section{
+  margin:0;
+  padding:28px 0 4px;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--a-rule-2) 75%, transparent), transparent 85%) top / 100% 1px no-repeat;
+}
+.m-pp-section:first-child,
+.m-pp-state + .m-pp-section,
+.m-pp-account + .m-pp-section{ background:none; }
+.m-pp-h{ margin:0; color:var(--a-text); font-size:var(--m-t-section); font-stretch:var(--a-wide); font-weight:800; letter-spacing:-.01em; }
+.m-pp-note{ margin:6px 0 0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; line-height:1.4; }
+.m-pp-state{ margin:20px 0 12px; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.5; }
+.m-pp-footnote{ margin:12px 0 0; color:var(--a-muted); font-size:var(--m-t-label); line-height:1.45; }
+
+/* The season: the average rating as a lit ring out of ten, its arc drawn once; three figures beside it. */
+.m-pp-score{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:24px; margin:18px 0 0; }
+.m-pp-ring{ position:relative; width:136px; height:136px; }
+.m-pp-ring svg{ display:block; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+.m-pp-ring circle{ fill:none; stroke-width:9; }
+.m-pp-ring-track{ stroke:color-mix(in srgb, var(--a-rule-2) 80%, transparent); }
+.m-pp-ring-arc{
+  stroke:var(--a-star);
+  stroke-linecap:round;
+  stroke-dasharray:var(--m-ring, 0) 100;
+  filter:drop-shadow(0 0 8px color-mix(in srgb, var(--a-star) 55%, transparent));
+  animation:m-pp-ring-draw 1s cubic-bezier(.2, .7, .2, 1) both .2s;
+}
+@keyframes m-pp-ring-draw{ from{ stroke-dasharray:0 100; } }
+.m-pp-ring-copy{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  margin:0;
+  text-align:center;
+}
+.m-pp-ring-value{ color:var(--a-text); font-size:2.125rem; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.m-pp-ring-copy > span:not(.m-sr){ color:var(--a-text-2); font-size:.75rem; font-weight:600; }
+.m-pp-figures{ display:flex; flex-direction:column; gap:10px; margin:0; }
+.m-pp-figures > div{ display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:baseline; gap:10px; }
+.m-pp-figures dd{ min-width:2.4ch; margin:0; color:var(--a-text); font-size:1.875rem; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.m-pp-figures dt{ color:var(--a-text-2); font-size:var(--m-t-body); font-weight:600; }
+
+/* Form: ten bars on a common floor, each as tall as its rating out of ten and in its result's colour, the rating
+   over it; a match with no rating is a flat stub. The bars rise once when the section arrives. */
+.m-pp-form-bars{
+  display:grid;
+  grid-template-columns:repeat(10, minmax(0, 1fr));
+  align-items:end;
+  gap:6px;
+  height:150px;
+  margin:18px 0 0;
+  padding:22px 0 0;
+  list-style:none;
+  background:linear-gradient(color-mix(in srgb, var(--a-rule-2) 90%, transparent), color-mix(in srgb, var(--a-rule-2) 90%, transparent)) bottom / 100% 1px no-repeat;
+}
+.m-pp-form-bar{ --m-tone:var(--a-ice); position:relative; height:100%; margin:0; }
+.m-pp-form-bar--win{ --m-tone:var(--a-win); }
+.m-pp-form-bar--draw{ --m-tone:var(--a-draw); }
+.m-pp-form-bar--loss{ --m-tone:var(--a-loss); }
+.m-pp-form-bar::before{
+  content:"";
+  position:absolute;
+  right:0;
+  bottom:0;
+  left:0;
+  height:calc(var(--m-rating, 0) * 100%);
+  min-height:4px;
+  border-radius:6px 6px 2px 2px;
+  background:linear-gradient(180deg, var(--m-tone), color-mix(in srgb, var(--m-tone) 30%, transparent));
+  box-shadow:0 0 14px -4px color-mix(in srgb, var(--m-tone) 70%, transparent);
+  transform-origin:bottom;
+  animation:m-pp-rise .8s cubic-bezier(.2, .7, .2, 1) both .15s;
+}
+@keyframes m-pp-rise{ from{ transform:scaleY(0); } }
+.m-pp-form-bar--none::before{ height:4px; background:color-mix(in srgb, var(--m-tone) 35%, transparent); box-shadow:none; }
+.m-pp-form-value{
+  position:absolute;
+  bottom:calc(var(--m-rating, 0) * 100% + 4px);
+  left:50%;
+  color:var(--a-text);
+  font-size:.6875rem;
+  font-weight:700;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  transform:translateX(-50%);
+}
+.m-pp-form-bar--none .m-pp-form-value{ bottom:8px; color:var(--a-muted); }
+
+/* Season detail: two columns of totals, the per-match figure under each; zeros step back. */
+.m-pp-ledger{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:24px; margin:10px 0 0; }
+.m-pp-stat{ padding:12px 0; border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-pp-stat dt{ color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; }
+.m-pp-stat dd{ display:flex; flex-direction:column; gap:2px; margin:4px 0 0; }
+.m-pp-stat strong{ color:var(--a-text); font-size:1.375rem; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+.m-pp-stat dd span{ color:var(--a-muted); font-size:.75rem; font-weight:600; }
+.m-pp-stat .is-zero strong{ color:var(--a-muted); font-weight:700; }
+
+/* Matches: one row each, an edge light and wash in the result's colour from the screen edge, the opponent and the
+   day, ALTAIR's score, what the player did, and the rating in a lit pill. */
+.m-pp-matches{ margin:12px 0 0; padding:0; list-style:none; }
+.m-pp-match{ --m-tone:transparent; position:relative; margin:0; border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-pp-match--win{ --m-tone:var(--a-win); }
+.m-pp-match--draw{ --m-tone:var(--a-draw); }
+.m-pp-match--loss{ --m-tone:var(--a-loss); }
+.m-pp-match-link{
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto auto;
+  grid-template-areas:"main score rating" "did did rating";
+  align-items:center;
+  column-gap:14px;
+  min-height:64px;
+  padding:12px 0;
+  color:inherit;
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-pp-match-link::before{
+  content:"";
+  position:absolute;
+  inset:0 40% 0 calc(var(--m-side) * -1);
+  z-index:-1;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--m-tone) 11%, transparent), transparent);
+  pointer-events:none;
+}
+.m-pp-match-link::after{
+  content:"";
+  position:absolute;
+  top:14px;
+  bottom:14px;
+  left:calc(var(--m-side) * -1);
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background:var(--m-tone);
+  box-shadow:0 0 12px var(--m-tone);
+}
+a.m-pp-match-link:active{ background:color-mix(in srgb, var(--a-text) 5%, transparent); }
+a.m-pp-match-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+.m-pp-match-main{ grid-area:main; display:flex; flex-direction:column; gap:3px; min-width:0; }
+.m-pp-match-opp{ color:var(--a-text); font-size:var(--m-t-row); font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+.m-pp-match-sub{ color:var(--a-muted); font-size:var(--m-t-label); font-weight:600; }
+.m-pp-match-score{ grid-area:score; color:var(--a-text); font-size:1.125rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.m-pp-match-did{ grid-area:did; margin-top:4px; color:var(--a-ice); font-size:var(--m-t-label); font-weight:700; }
+.m-pp-match-rating{
+  grid-area:rating;
+  display:grid;
+  place-items:center;
+  min-width:46px;
+  height:32px;
+  padding:0 8px;
+  border-radius:999px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 22%, transparent), color-mix(in srgb, var(--a-ice) 8%, transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 18%, transparent);
+  color:var(--a-text);
+  font-size:.9375rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.m-pp-match-rating.is-none{ background:none; box-shadow:inset 0 0 0 1px var(--a-rule); color:var(--a-muted); }
+.m-pp-more{ width:100%; min-height:48px; margin:16px 0 0; }
+
+/* About: the facts as label and value rows, the bio above them. */
+.m-pp-bio{ margin:10px 0 0; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.55; }
+.m-pp-facts{ margin:8px 0 0; }
+.m-pp-facts > div{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:12px 0; border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-pp-facts dt{ color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; }
+.m-pp-facts dd{ margin:0; color:var(--a-text); font-size:var(--m-t-body); font-weight:700; text-align:right; overflow-wrap:anywhere; }
+
+/* Nex: the account and its profile link above the season. */
+.m-pp-account{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:4px 16px;
+  margin:20px 0 0;
+  color:var(--a-text-2);
+  font-size:var(--m-t-label);
+  font-weight:600;
+}
+.m-pp-account strong{ color:var(--a-text); }
+.m-pp-account .m-link{ min-height:44px; display:inline-flex; align-items:center; }
+
+@media (prefers-reduced-motion: reduce){
+  .m-tab,
+  .m-tab svg,
+  .m-btn,
+  .m-pf,
+  .m-tab-lens,
+  .m-seg--pills > *,
+  .m-seg--pills > .m-seg-lens,
+  .m-sq-jump button,
+  .m-lang-light,
+  .m-lang-opt,
+  .m-mx-columns{ transition:none; }
+  .m-tab:active svg,
+  .m-btn:active,
+  a.m-pf:active{ transform:none; }
+  .m-sheet[open],
+  .m-sheet[open]::backdrop,
+  .m-home-art,
+  .m-pl-hero .m-hero-img,
+  .m-home-hero .m-home-crest,
+  .m-home-hero .m-home-motto,
+  .m-home-hero .m-home-lede,
+  .m-home-hero .m-home-actions,
+  .m-rail-item,
+  .m-table-wrap:not(.m-table-wrap--all) tbody,
+  .m-pl-ball,
+  .m-pp-ring-arc,
+  .m-pp-form-bar::before{ animation:none; }
+}
+
+/* Squad opens on its own name, no player singled out: the title large and lit in a pool of crest light that
+   fades into the sky, the league and its size under it, the league switch below; then each position. */
+.m-screen.m-squad{ overflow-x:clip; padding-inline:0; }
+.m-sq-content{ padding:0 var(--m-side); }
+.m-sq-header{
+  position:relative;
+  isolation:isolate;
+  margin:0 0 8px;
+  padding:36px var(--m-side) 24px;
+}
+.m-sq-header::before{
+  content:"";
+  position:absolute;
+  inset:-24px 0 0;
+  z-index:-1;
+  background:
+    radial-gradient(72% 180px at 22% 34%, color-mix(in srgb, var(--a-star) 24%, transparent), transparent 74%),
+    radial-gradient(60% 140px at 88% 10%, color-mix(in srgb, var(--a-ice) 12%, transparent), transparent 76%);
+  pointer-events:none;
+}
+/* A horizon under the band: brightest where the light falls, gone at both edges. */
+.m-sq-header::after{
+  content:"";
+  position:absolute;
+  right:var(--m-side);
+  bottom:0;
+  left:var(--m-side);
+  height:1px;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-star) 55%, transparent) 30%, color-mix(in srgb, var(--a-rule-2) 60%, transparent) 70%, transparent);
+}
+.m-sq-title{
+  margin:0;
+  color:var(--a-text);
+  font-size:var(--m-t-hero);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.03em;
+}
+.m-sq-sub{
+  margin:10px 0 20px;
+  color:var(--a-text-2);
+  font-size:var(--m-t-body);
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+/* Each position is a section: its name in display type, the count quiet beside it. */
+.m-sq-group .m-sq-head{
+  font-size:var(--m-t-section);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:-.02em;
+  color:var(--a-text);
+}
+.m-sq-group .m-sq-count{ color:var(--a-muted); font-size:var(--m-t-label); font-stretch:normal; font-weight:600; letter-spacing:0; }
+.m-sq-group{ margin:24px 0 0; }
+.m-sq-head{ margin:0 0 12px; color:var(--a-text-2); }
+.m-sq-count{ color:var(--a-muted); font-weight:500; }
+/* One or two players: large figures, side by side when there are two. */
+.m-sq-large{ display:grid; gap:12px; margin:0; padding:0; list-style:none; }
+.m-sq-large--2{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.m-sq-large-item{ min-width:0; margin:0; padding:0; }
+/* Two up, the name runs across the foot at row size. */
+.m-sq-large--2 .m-pf--large .m-pf-who{ right:14px; bottom:12px; left:14px; }
+.m-sq-large--2 .m-pf--large .m-pf-name{ font-size:var(--m-t-row); }
+.m-sq-large--2 .m-pf--large .m-pf-pos{ font-size:var(--m-t-label); }
+.m-sq-note{ margin:16px 0; color:var(--a-muted); font-size:.95rem; line-height:1.5; }
+/* Loading holds roughly a screenful, so a scroll position restored for this tab is not clamped by a short first frame. */
+.m-sq-body[aria-busy="true"]{ min-height:calc(100dvh - var(--m-topbar-h) - var(--m-tabbar-h) - 120px); }
+
+/* Play: the stadium full bleed under the clear bar, the pill in the lower half; then Builder and the weekly top. */
+.m-screen.m-play{ overflow-x:clip; padding-inline:0; }
+.m-pl-body{ padding:0 var(--m-side); }
+.m-hero.m-pl-hero{ height:min(62svh, 520px); min-height:440px; }
+/* The stand's roof would end in a hard line under the clear bar; the stadium fades in from the sky instead. */
+.m-pl-img{
+  object-position:50% 40%;
+  -webkit-mask:linear-gradient(180deg, transparent 0, var(--a-night) 18%, var(--a-night) 34%, color-mix(in srgb, var(--a-night) 40%, transparent) 66%, transparent 92%);
+  mask:linear-gradient(180deg, transparent 0, var(--a-night) 18%, var(--a-night) 34%, color-mix(in srgb, var(--a-night) 40%, transparent) 66%, transparent 92%);
+}
+.m-pl-title{ color:var(--a-text); }
+.m-pl-tagline{ margin:10px 0 20px; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.45; }
+.m-pl-cta{ min-width:148px; }
+/* Builder is a second game, so it opens a chapter of its own: a band of panel-blue light from edge to edge under
+   a horizon, centred where Penalty Arena is set left, fading out at its foot instead of ending in an edge. */
+.m-pl-builder{
+  position:relative;
+  isolation:isolate;
+  margin:8px calc(var(--m-side) * -1) 0;
+  padding:44px var(--m-side) 40px;
+  text-align:center;
+}
+.m-pl-builder::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-ice) 55%, transparent) 50%, transparent) top / 100% 1px no-repeat,
+    radial-gradient(80% 240px at 50% 0%, color-mix(in srgb, var(--a-ice) 16%, transparent), transparent 78%),
+    linear-gradient(180deg, color-mix(in srgb, var(--a-panel-2) 30%, transparent) 0, color-mix(in srgb, var(--a-panel-2) 85%, transparent) 72px, color-mix(in srgb, var(--a-panel-2) 55%, transparent) 62%, transparent);
+  pointer-events:none;
+}
+.m-pl-desc{ max-width:30ch; margin:10px auto 0; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.45; }
+/* Its blank player stands over the row of archetype emblems it is built from; the row fades at both edges. */
+.m-pl-stage{ position:relative; margin:22px 0 0; }
+.m-pl-figure{
+  display:grid;
+  place-items:center;
+  width:156px;
+  height:156px;
+  margin:0 auto;
+  border-radius:50%;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-star) 38%, transparent), color-mix(in srgb, var(--a-star) 10%, transparent) 62%, transparent);
+}
+.m-pl-figure img{ display:block; width:148px; height:148px; }
+.m-pl-emblems{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin:-6px calc(var(--m-side) * -1) 0;
+  padding:12px 0 4px;
+  overflow:hidden;
+  list-style:none;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-ice) 40%, transparent) 50%, transparent) top / 100% 1px no-repeat;
+  -webkit-mask:linear-gradient(90deg, transparent, var(--a-night) 28%, var(--a-night) 72%, transparent);
+  mask:linear-gradient(90deg, transparent, var(--a-night) 28%, var(--a-night) 72%, transparent);
+}
+.m-pl-emblems li{ flex:none; margin:0; }
+.m-pl-emblems img{ display:block; width:34px; height:34px; opacity:.72; }
+/* The three steps of a build side by side, numbered because they come in that order. */
+.m-pl-steps{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+  margin:26px 0 0;
+  padding:0;
+  list-style:none;
+  counter-reset:m-pl-step;
+  font-family:var(--a-font);
+}
+.m-pl-steps li{ display:flex; flex-direction:column; align-items:center; gap:4px; margin:0; counter-increment:m-pl-step; }
+.m-pl-steps li::before{
+  content:counter(m-pl-step);
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  margin:0 0 6px;
+  border-radius:50%;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 45%, transparent);
+  color:var(--a-ice);
+  font-size:.85rem;
+  font-weight:800;
+}
+.m-pl-steps strong{ color:var(--a-text); font-size:.9rem; font-weight:700; line-height:1.25; }
+.m-pl-steps span{ color:var(--a-muted); font-size:var(--m-t-label); font-weight:600; line-height:1.3; }
+.m-pl-create{ width:100%; max-width:320px; min-height:52px; margin:28px auto 0; }
+.m-pl-board{ margin-top:32px; }
+.m-pl-list{ margin:0; padding:0; list-style:none; }
+.m-pl-leader{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  min-height:56px;
+  margin:0;
+  padding:8px 0;
+  border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent);
+  font-family:var(--a-font);
+}
+.m-pl-rank{ flex:none; width:1.5rem; color:var(--a-muted); font-size:var(--m-t-body); font-weight:700; font-variant-numeric:tabular-nums; }
+.m-pl-player{ flex:1 1 auto; min-width:0; color:var(--a-text); font-size:var(--m-t-row); font-stretch:var(--a-wide); font-weight:700; overflow-wrap:anywhere; }
+.m-pl-leader .m-pl-score{ flex:none; color:var(--a-star); font-size:1.375rem; }
+
+/* Club, the most premium screen: the crest centred in ray light like a trophy on a plinth of light, the founding
+   year as its plaque, the line and the promise under it. Then what holds the team together, the trophy cabinet, the
+   kit and its details, the brands pitch and the channels — each a short editorial block between fading rules — and a
+   quiet foot with the language and the legal lines. */
+.m-screen.m-club{ overflow-x:clip; padding-inline:0; }
+.m-cl-body{ padding:0 var(--m-side); }
+.m-hero.m-cl-hero{
+  height:auto;
+  min-height:0;
+  align-items:center;
+  justify-content:flex-start;
+  padding-top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 12px);
+  padding-bottom:36px;
+  text-align:center;
+}
+/* The desktop's ray light: fine conic rays and a blue glow, centred on the crest and fading out at the edge. */
+.m-cl-rays{
+  position:absolute;
+  z-index:-2;
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) - 150px);
+  left:50%;
+  width:620px;
+  height:620px;
+  margin-left:-310px;
+  border-radius:50%;
+  background:
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--a-ice) 10%, transparent) 0 2deg, transparent 2deg 9deg),
+    radial-gradient(closest-side, color-mix(in srgb, var(--a-star) 42%, transparent), color-mix(in srgb, var(--a-star) 8%, transparent) 55%, transparent);
+  -webkit-mask:radial-gradient(closest-side, var(--a-night) 38%, transparent);
+  mask:radial-gradient(closest-side, var(--a-night) 38%, transparent);
+  pointer-events:none;
+}
+.m-cl-crest{
+  position:relative;
+  z-index:-1;
+  display:block;
+  width:clamp(176px, 52vw, 232px);
+  height:auto;
+  aspect-ratio:1;
+  margin:0 auto 4px;
+  filter:drop-shadow(0 18px 44px color-mix(in srgb, var(--a-star) 52%, transparent));
+}
+/* A plinth of light under the crest: a bright line that fades to nothing at both ends. */
+.m-cl-hero .m-hero-copy{ display:flex; flex-direction:column; align-items:center; width:100%; }
+.m-cl-founded{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0 0 16px;
+  color:var(--a-star);
+  font-family:var(--a-font);
+  font-size:var(--m-t-label);
+  font-weight:700;
+  letter-spacing:.06em;
+  font-variant-numeric:tabular-nums;
+}
+.m-cl-founded::before,
+.m-cl-founded::after{
+  content:"";
+  width:56px;
+  height:1px;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-star) 70%, transparent));
+}
+.m-cl-founded::after{ transform:scaleX(-1); }
+.m-cl-title{ max-width:12ch; margin:0 auto; color:var(--a-text); }
+.m-cl-lede{ max-width:32ch; margin:14px auto 8px; color:var(--a-text-2); font-size:var(--m-t-body); }
+.m-cl-block{
+  position:relative;
+  padding:32px 0;
+  scroll-margin-top:calc(var(--m-topbar-h) + 8px);
+}
+/* Each block opens on a hairline of crest light that fades out to the right. */
+.m-cl-block::before{
+  content:"";
+  position:absolute;
+  top:0;
+  right:0;
+  left:0;
+  height:1px;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--a-star) 45%, transparent), color-mix(in srgb, var(--a-rule-2) 50%, transparent) 45%, transparent);
+}
+.m-cl-h{
+  margin:0 0 12px;
+  color:var(--a-text);
+  font-family:var(--a-font);
+  font-size:var(--m-t-section);
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:-.02em;
+}
+.m-cl-text{ margin:0 0 8px; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.5; }
+
+/* Values: the word large and lit, its line under it, the three set apart by quiet rules. */
+.m-cl-values-list{ margin:0; padding:0; list-style:none; }
+.m-cl-value{ display:flex; flex-direction:column; gap:4px; padding:14px 0; }
+.m-cl-value + .m-cl-value{ border-top:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-cl-value-name{
+  font-family:var(--a-font);
+  font-size:clamp(1.5rem, 7vw, 1.875rem);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-.02em;
+}
+.m-cl-value-text{ color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.5; text-wrap:pretty; }
+
+/* Trophy cabinet: wide lit figures on a shelf of light, a final said as the word. */
+/* One column of marks for all rows, as wide as the widest ("Final"), so every competition starts on the same line. */
+.m-cl-honours{ display:grid; grid-template-columns:auto minmax(0, 1fr); margin:0 0 8px; padding:0; list-style:none; }
+.m-cl-honour{
+  display:flex;
+  display:grid;
+  grid-column:1 / -1;
+  grid-template-columns:auto minmax(0, 1fr);
+  grid-template-columns:subgrid;
+  align-items:center;
+  gap:16px;
+  min-height:64px;
+  padding:12px 0;
+}
+.m-cl-honour + .m-cl-honour{ border-top:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
+/* The figure carries its own light, so nothing is clipped at a row edge. */
+.m-cl-mark{ flex:none; min-width:clamp(4.5rem, 24vw, 6rem); color:var(--a-star); font-size:clamp(2rem, 9vw, 2.5rem); text-shadow:0 0 22px color-mix(in srgb, var(--a-star) 45%, transparent); }
+.m-cl-who{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+.m-cl-comp{ color:var(--a-text); font-size:var(--m-t-row); font-weight:700; overflow-wrap:anywhere; }
+.m-cl-result{ color:var(--a-text-2); font-size:var(--m-t-label); line-height:1.3; }
+/* The shelf: one cup per title won, lit in club blue; a final is one cup in outline. */
+.m-cl-cups{ display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; color:var(--a-star); }
+.m-cl-cup{ display:block; width:clamp(13px, 4vw, 16px); height:auto; aspect-ratio:16 / 18; overflow:visible; filter:drop-shadow(0 0 4px color-mix(in srgb, var(--a-star) 45%, transparent)); }
+.m-cl-cup-body{ fill:currentColor; }
+.m-cl-cup-ears{ fill:none; stroke:currentColor; stroke-width:1.3; stroke-linecap:round; }
+.m-cl-cup--final{ color:var(--a-text-2); filter:none; }
+.m-cl-cup--final .m-cl-cup-body{ fill:none; stroke:currentColor; stroke-width:1.2; stroke-linejoin:round; }
+
+/* The kit large, the studio grey fading to nothing on every side, then its three details as a ruled list. */
+.m-cl-kit{ padding-top:16px; }
+.m-cl-figure{
+  margin:0 calc(var(--m-side) * -1) 8px;
+  padding:0;
+}
+.m-cl-figure img{
+  display:block;
+  width:min(100%, 520px);
+  height:auto;
+  margin:0 auto;
+  aspect-ratio:1122 / 1402;
+  filter:brightness(.92) contrast(1.04);
+  -webkit-mask:radial-gradient(closest-side ellipse at 50% 44%, var(--a-night) 34%, color-mix(in srgb, var(--a-night) 55%, transparent) 64%, transparent);
+  mask:radial-gradient(closest-side ellipse at 50% 44%, var(--a-night) 34%, color-mix(in srgb, var(--a-night) 55%, transparent) 64%, transparent);
+}
+.m-cl-kit-copy{ min-width:0; }
+.m-cl-details{ margin:0 0 12px; }
+.m-cl-details > div{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:16px;
+  padding:12px 0;
+  border-bottom:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent);
+}
+.m-cl-details dt{ color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; }
+.m-cl-details dd{ margin:0; color:var(--a-text); font-size:var(--m-t-body); font-weight:600; text-align:right; }
+
+/* Channels: one row each, the platform large, its handle beside it, the whole row the link. */
+.m-cl-channels{ margin:0; padding:0; list-style:none; }
+.m-cl-channels li + li{ border-top:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-cl-channel{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:56px;
+  padding:16px 0;
+  box-sizing:border-box;
+  color:var(--a-text);
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-cl-channel:active{ background:linear-gradient(90deg, var(--a-ice-soft), transparent 85%); }
+.m-cl-channel:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+/* The platform's own mark, so each row is known before it is read, in a soft pool of club light. */
+.m-cl-channel-icon{
+  display:grid;
+  flex:none;
+  place-items:center;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-star) 26%, transparent), transparent);
+  color:var(--a-ice);
+}
+.m-cl-channel-icon svg{ display:block; width:22px; height:22px; }
+.m-cl-channel-name{ font-size:var(--m-t-row); font-stretch:var(--a-wide); font-weight:800; }
+.m-cl-channel-handle{ min-width:0; overflow:hidden; color:var(--a-text-2); font-size:var(--m-t-label); text-overflow:ellipsis; white-space:nowrap; }
+.m-cl-channel-go{ margin-left:auto; color:var(--a-ice); }
+
+/* The foot: the legal lines, quieter, closer together. */
+.m-cl-legal{ padding-top:20px; }
+.m-cl-legal::before{ display:none; }
+.m-cl-legal-links{ display:flex; gap:24px; margin:0 0 4px; padding:0; list-style:none; }
+.m-cl-copy{ margin:0; color:var(--a-muted); font-size:.85rem; line-height:1.5; }
+.m-cl-loading{ min-height:70vh; margin:0; color:var(--a-muted); }
+
+/* Reused desktop sections inside the shell. The screen already pads the page, so the desktop container adds no
+   second inset; the ground overlays and section divider belong to the desktop page, not to a phone screen. */
+.m-app .m-legacy{ overflow-x:clip; min-height:70vh; }
+.m-app .m-legacy::before,
+.m-app .m-legacy::after,
+.m-app .m-legacy .section::after,
+.m-app .m-legacy #identity.section::after,
+.m-app .m-legacy #jersey.section::after{ display:none; }
+.m-app .m-legacy .container{ width:100%; padding-inline:0; }
+.m-app .m-legacy #identity.section,
+.m-app .m-legacy #jersey.section{ border:0; }
+
+/* The legacy styles stick bars and stop anchors under the desktop navigation through --a-nav-h; inside the shell
+   that edge is the top bar. */
+.m-app .m-legacy{ --a-nav-h:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px)); }
+.m-app .m-legacy-loading{ min-height:70vh; margin:0; color:var(--a-muted); font-family:var(--a-font); }
+/* Reused desktop pages under the back bar. Their top padding cleared the fixed desktop navigation, and their
+   bottom padding cleared the footer; the screen's own padding replaces both. The back bar already says where the
+   page sits, so the breadcrumb trail is not repeated. */
+.m-app .m-legacy .content-page,
+.m-app .m-legacy .shell-not-found{ padding-top:0; padding-bottom:0; }
+.m-app .m-legacy .shell-not-found-inner{ padding-inline:0; }
+.m-app .m-legacy .content-breadcrumbs{ display:none; }
+/* Penalty keeps its own phone layout, side padding included; the shell only drops the top padding that cleared the
+   desktop navigation, and in game mode the screen gives up its sides and the tab bar's room. */
+.m-app .m-legacy .pen-page{ padding-top:0; }
+.m-app--game .m-screen--legacy{ padding-inline:0; padding-bottom:env(safe-area-inset-bottom, 0px); }
+/* Taking the field scrolls the play area to the top, where it stops under the top bar rather than the desktop nav. */
+.m-app .m-legacy .pen-play-area{ scroll-margin-top:var(--a-nav-h); }
+
+/* Penalty Arena on a phone. Same markup and the same game; the page is laid out for one hand:
+   a one-line title, who is playing in one quiet strip, the pitch full width, and under it only what a shot needs —
+   round and score, shot type, the meter and one large shoot button — so pitch and button share a screen once
+   play starts. Explanations a player reads once (ID rules, the Panenka note, the meter hint) leave the screen but
+   stay with assistive technology, and the full rules are below the game. No boxes: rules and light, as elsewhere. */
+.m-app .m-legacy .pen-page{ padding:8px 0 32px; }
+.m-app .m-legacy .pen-page :is(.pen-heading, .pen-board){ padding-inline:var(--m-side); }
+.m-app .m-legacy .pen-page .pen-heading{ display:block; margin:0 0 12px; }
+.m-app .m-legacy .pen-page .pen-heading > div:first-child{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
+.m-app .m-legacy .pen-page .pen-heading .pen-eyebrow,
+.m-app .m-legacy .pen-page .pen-season{ display:none; }
+.m-app .m-legacy .pen-page .pen-heading h1{ margin:0; font-size:var(--m-t-section); line-height:1.1; letter-spacing:-.025em; }
+.m-app .m-legacy .pen-page .pen-heading p{ margin:0; color:var(--a-text-2); font-size:var(--m-t-label); }
+.m-app .m-legacy .pen-page .pen-layout{ display:block; }
+.m-app .m-legacy .pen-page .pen-game{ display:block; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; }
+/* Read once, kept for screen readers. */
+.m-app .m-legacy .pen-page :is(#pen-player-id-help, #pen-panenka-help, .pen-power small, .pen-keeper-select small, .pen-shot-options small:not(:has(strong))){
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+
+/* Who is playing: the ID field and the two keepers on one strip between two fading rules. */
+.m-app .m-legacy .pen-page .pen-game > .pen-player-identity,
+.m-app .m-legacy .pen-page .pen-game > .pen-keeper-select{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 12px;
+  padding:10px var(--m-side);
+  border:0;
+  background:none;
+}
+.m-app .m-legacy .pen-page .pen-game > .pen-player-identity{
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 30%, transparent) top / 100% 1px no-repeat;
+}
+.m-app .m-legacy .pen-page .pen-player-identity label{
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  gap:12px;
+  color:var(--a-text-2);
+  font-size:var(--m-t-label);
+  font-weight:600;
+  white-space:nowrap;
+}
+.m-app .m-legacy .pen-page .pen-player-identity input{
+  flex:1 1 auto;
+  min-width:0;
+  min-height:44px;
+  padding:8px 14px;
+  border:0;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-ice) 8%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule-2);
+  color:var(--a-text);
+  font-size:16px;
+}
+.m-app .m-legacy .pen-page .pen-player-identity input[aria-invalid="true"]{ box-shadow:inset 0 0 0 1.5px var(--a-loss); }
+.m-app .m-legacy .pen-page .pen-player-identity .pen-identity-error{ margin:0; color:var(--a-loss); font-size:var(--m-t-label); white-space:normal; }
+.m-app .m-legacy .pen-page .pen-keeper-select > div:first-child{ flex:none; }
+.m-app .m-legacy .pen-page .pen-keeper-select .pen-eyebrow{ color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; letter-spacing:0; }
+.m-app .m-legacy .pen-page .pen-keeper-options{ display:flex; flex:1 1 auto; gap:8px; width:auto; }
+.m-app .m-legacy .pen-page .pen-keeper-option{
+  flex:1 1 0;
+  min-width:0;
+  min-height:44px;
+  padding:2px 10px 2px 4px;
+  gap:8px;
+  border:0;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-ice) 6%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+}
+.m-app .m-legacy .pen-page .pen-keeper-option[aria-pressed="true"]{
+  background:color-mix(in srgb, var(--a-ice) 16%, transparent);
+  box-shadow:inset 0 0 0 1.5px var(--a-ice);
+}
+.m-app .m-legacy .pen-page .pen-keeper-option img{ width:36px; height:36px; border-radius:50%; object-fit:cover; object-position:50% 12%; }
+.m-app .m-legacy .pen-page .pen-keeper-option span small{ display:none; }
+.m-app .m-legacy .pen-page .pen-keeper-option strong{ font-size:var(--m-t-label); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.m-app .m-legacy .pen-page .pen-keeper-option i{ display:none; }
+
+/* The pitch, edge to edge. The intro card keeps its title and two buttons; the tagline and input hint go. */
+.m-app .m-legacy .pen-page .pen-field{ background:none; }
+.m-app .m-legacy .pen-page .pen-overlay{ padding:12px var(--m-side); }
+.m-app .m-legacy .pen-page .pen-overlay .pen-eyebrow,
+.m-app .m-legacy .pen-page .pen-overlay > small{ display:none; }
+.m-app .m-legacy .pen-page .pen-overlay h2{ margin:0 0 6px; font-size:var(--m-t-section); }
+.m-app .m-legacy .pen-page .pen-overlay p{ margin:0 0 14px; font-size:var(--m-t-label); }
+
+/* Under the pitch: one line of round, score and the restart icon, the ten shots on their own line. */
+.m-app .m-legacy .pen-page .pen-round-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 16px;
+  padding:12px var(--m-side) 10px;
+  border:0;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 40%, transparent) bottom / 100% 1px no-repeat;
+  box-shadow:none;
+}
+.m-app .m-legacy .pen-page .pen-round-stats{ gap:20px; }
+.m-app .m-legacy .pen-page .pen-round-stats > div{ display:flex; align-items:baseline; gap:8px; min-width:0; }
+.m-app .m-legacy .pen-page .pen-round-stats > div + div{ padding-left:20px; }
+.m-app .m-legacy .pen-page .pen-round-stats small{ color:var(--a-text-2); font-size:var(--m-t-label); letter-spacing:0; }
+.m-app .m-legacy .pen-page .pen-round-stats strong{ font-size:1.5rem; }
+.m-app .m-legacy .pen-page .pen-restart{
+  margin-left:auto;
+  min-width:44px;
+  min-height:44px;
+  padding:10px;
+  border:0;
+  border-radius:50%;
+  background:color-mix(in srgb, var(--a-ice) 8%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule-2);
+}
+.m-app .m-legacy .pen-page .pen-restart span{
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+.m-app .m-legacy .pen-page .pen-round-bar .pen-shots{ order:3; flex-basis:100%; justify-content:space-between; max-width:none; gap:4px; }
+.m-app .m-legacy .pen-page .pen-shots span{ width:24px; height:24px; font-size:14px; }
+
+/* Shot type: two pills side by side; Panenka shows how many are left. */
+.m-app .m-legacy .pen-page .pen-shot-picker{ display:block; padding:12px var(--m-side) 0; }
+.m-app .m-legacy .pen-page .pen-shot-options{ gap:8px; }
+.m-app .m-legacy .pen-page .pen-shot-options button{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  min-height:52px;
+  padding:6px 12px;
+  border:0;
+  border-radius:var(--a-r3);
+  background:color-mix(in srgb, var(--a-ice) 6%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+  font-size:var(--m-t-label);
+}
+.m-app .m-legacy .pen-page .pen-shot-options button[aria-pressed="true"]{
+  background:color-mix(in srgb, var(--a-ice) 16%, transparent);
+  box-shadow:inset 0 0 0 1.5px var(--a-ice);
+}
+.m-app .m-legacy .pen-page .pen-shot-options button[data-shot-option="panenka"][aria-pressed="true"]{
+  background:color-mix(in srgb, var(--a-star) 16%, transparent);
+  box-shadow:inset 0 0 0 1.5px var(--a-star);
+}
+.m-app .m-legacy .pen-page .pen-shot-options button small{ color:var(--a-text-2); font-size:.75rem; white-space:nowrap; }
+
+/* The meter and one large shoot button the thumb can find without looking. */
+.m-app .m-legacy .pen-page .pen-controls{ display:grid; grid-template-columns:1fr; gap:16px; padding:16px var(--m-side) 4px; }
+.m-app .m-legacy .pen-page .pen-power > div:first-child{ margin-bottom:4px; }
+.m-app .m-legacy .pen-page .pen-meter{ margin-top:24px; }
+.m-app .m-legacy .pen-page .pen-meter-scale{ margin-top:8px; }
+.m-app .m-legacy .pen-page .pen-controls > .pen-primary{ width:100%; min-height:56px; border-radius:999px; font-size:var(--m-t-body); }
+.m-app .m-legacy .pen-page .pen-aim-controls{ padding:8px var(--m-side) 12px; }
+/* On a touchscreen the goal itself is the aim; the arrow-key control is for keyboards. */
+@media (pointer:coarse){
+  .m-app .m-legacy .pen-page .pen-aim-controls > span,
+  .m-app .m-legacy .pen-page .pen-aim-controls > button{ display:none; }
+  .m-app .m-legacy .pen-page .pen-aim-controls small{ margin:0 auto; text-align:center; }
+}
+.m-app .m-legacy .pen-page .pen-finish{ flex-wrap:wrap; padding:20px var(--m-side); border:0; background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 40%, transparent) top / 100% 1px no-repeat; }
+.m-app .m-legacy .pen-page .pen-notice{ padding:0 var(--m-side) 12px; }
+
+/* Leaderboard and rules below the game, on the sky: no panel, the tabs as the pill track used on every screen. */
+.m-app .m-legacy .pen-page .pen-board{
+  display:block;
+  margin:28px 0 0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  overflow:visible;
+}
+.m-app .m-legacy .pen-page .pen-board-heading{ padding:0; }
+.m-app .m-legacy .pen-page .pen-board-heading .pen-eyebrow,
+.m-app .m-legacy .pen-page .pen-board h2 span,
+.m-app .m-legacy .pen-page .pen-board-empty > div,
+.m-app .m-legacy .pen-page .pen-board-empty > span,
+.m-app .m-legacy .pen-page .pen-brand{ display:none; }
+.m-app .m-legacy .pen-page .pen-board h2{ margin:0 0 4px; font-size:var(--m-t-section); }
+.m-app .m-legacy .pen-page .pen-board-heading .pen-id-help{ margin:0 0 14px; color:var(--a-text-2); font-size:var(--m-t-label); }
+.m-app .m-legacy .pen-page .pen-tabs{
+  margin:0;
+  padding:4px;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-ice) 6%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+}
+.m-app .m-legacy .pen-page .pen-tabs button{ min-height:40px; border-radius:999px; font-size:var(--m-t-label); }
+.m-app .m-legacy .pen-page .pen-tabs button[aria-pressed="true"]{ background:color-mix(in srgb, var(--a-ice) 18%, transparent); box-shadow:none; color:var(--a-text); }
+.m-app .m-legacy .pen-page .pen-board ol{ padding:8px 0; }
+.m-app .m-legacy .pen-page .pen-board li{ border-bottom-color:color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-app .m-legacy .pen-page .pen-board-empty{ padding:20px 0 4px; text-align:left; }
+.m-app .m-legacy .pen-page .pen-board-empty h3{ margin:0 0 4px; font-size:var(--m-t-row); }
+.m-app .m-legacy .pen-page .pen-board-empty p{ margin:0; color:var(--a-text-2); font-size:var(--m-t-label); line-height:1.5; }
+.m-app .m-legacy .pen-page .pen-rules{
+  margin:24px 0 0;
+  padding:20px 0 0;
+  border:0;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 40%, transparent) top / 100% 1px no-repeat;
+}
+.m-app .m-legacy .pen-page .pen-rules h3{ margin:0 0 4px; font-size:var(--m-t-row); }
+.m-app .m-legacy .pen-page .pen-rules p{ gap:14px; margin:12px 0 0; color:var(--a-text-2); font-size:var(--m-t-label); line-height:1.55; }
+.m-app .m-legacy .pen-page .pen-rules b{ flex:none; min-width:1.5em; color:var(--a-ice); font-size:var(--m-t-label); font-variant-numeric:tabular-nums; }
+/* Builder: on phones its dock is fixed to the bottom edge, which is the tab bar's place, so it sits on the tab bar
+   instead (the tab bar already pads for the safe area). With the keyboard open the tab bar is gone and the dock
+   takes the edge back. On wider shell widths the dock is sticky and stops under the top bar.
+   The 760/761 px queries are an approved exception to the shell's 900 px breakpoint: they track Builder's own dock
+   switch at src/pages/builder/builder-atlas.css:71 (@media (max-width:760px)), and the dock padding and status
+   offset they adjust come from builder-atlas.css:77 and :88. */
+@media (max-width:760px){
+  .m-app .m-legacy .builder-page .builder-ap-bar{ bottom:var(--m-tabbar-h); padding-bottom:12px; }
+  .m-app .m-legacy .builder-page .builder-status:not(:empty){ bottom:calc(190px + var(--m-tabbar-h)); }
+  .m-app--keyboard .m-legacy .builder-page .builder-ap-bar{ bottom:0; padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .m-app--keyboard .m-legacy .builder-page .builder-status:not(:empty){ bottom:190px; }
+}
+@media (min-width:761px){
+  .m-app .m-legacy .builder-page .builder-ap-bar{ top:calc(var(--a-nav-h) + 8px); }
+}
+
+/* Portrait figures: the player standing in a pool of crest light, the photo fading out at the sides and foot, with
+   name, position and one number over the fade. No border, no panel, no corner. The rail scrolls inside itself and snaps figure by figure. */
+.m-rail{
+  display:flex;
+  gap:12px;
+  margin:0 calc(var(--m-side) * -1);
+  padding:0 var(--m-side) 4px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  scroll-padding-inline:var(--m-side);
+  scrollbar-width:none;
+  list-style:none;
+}
+.m-rail::-webkit-scrollbar{ display:none; }
+.m-rail-item{ flex:none; margin:0; padding:0; scroll-snap-align:start; }
+.m-pf{
+  position:relative;
+  isolation:isolate;
+  display:block;
+  overflow:hidden;
+  width:150px;
+  aspect-ratio:5 / 7;
+  margin:0;
+  background:radial-gradient(closest-side at 50% 40%, color-mix(in srgb, var(--a-star) 26%, transparent), transparent);
+  color:var(--a-text);
+  font-family:var(--a-font);
+  text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-pf--small-rail{ width:150px; }
+.m-pf--large{ width:100%; aspect-ratio:4 / 5; max-height:480px; }
+.m-pf-img,
+.m-pf-fallback{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  margin:0;
+  object-fit:cover;
+  /* Zero at every edge, so the photo's own backdrop never shows as a rectangle. */
+  -webkit-mask:linear-gradient(180deg, transparent, var(--a-night) 12%, var(--a-night) 52%, transparent 96%), linear-gradient(90deg, transparent, var(--a-night) 26%, var(--a-night) 74%, transparent);
+  -webkit-mask-composite:source-in;
+  mask:linear-gradient(180deg, transparent, var(--a-night) 12%, var(--a-night) 52%, transparent 96%), linear-gradient(90deg, transparent, var(--a-night) 26%, var(--a-night) 74%, transparent);
+  mask-composite:intersect;
+}
+.m-pf-fallback{ display:grid; place-items:center; }
+.m-pf-silhouette{ width:86%; height:auto; opacity:.9; }
+.m-pf-initials{
+  position:absolute;
+  top:38%;
+  left:50%;
+  transform:translate(-50%, -50%);
+  color:var(--a-text-2);
+  font-size:var(--m-t-row);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  letter-spacing:.04em;
+}
+.m-pf-who{
+  position:absolute;
+  right:12px;
+  bottom:10px;
+  left:12px;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+/* The name is sized to its own line by fitText, so a long handle shrinks instead of breaking mid-word. */
+.m-pf-name{
+  font-size:.9375rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.2;
+  overflow-wrap:normal;
+}
+.m-pf-pos{ color:var(--a-text-2); font-size:.75rem; line-height:1.3; }
+/* The position at a glance, at the figure's head in club blue, as on the profile. */
+.m-pf-code{
+  position:absolute;
+  top:10px;
+  left:12px;
+  z-index:1;
+  color:var(--a-star);
+  font-size:.8125rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  letter-spacing:.04em;
+  text-shadow:0 1px 10px color-mix(in srgb, var(--a-night) 80%, transparent);
+}
+/* The same three season figures for every player, under a hairline: the number bright, its label quiet. */
+.m-pf-stats{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:8px;
+  margin-top:6px;
+  padding-top:6px;
+  border-top:1px solid color-mix(in srgb, var(--a-ice) 22%, transparent);
+  color:var(--a-text-2);
+  font-size:.6875rem;
+  font-weight:600;
+  line-height:1.2;
+}
+.m-pf-stat{ display:flex; flex-direction:column; min-width:0; }
+.m-pf-stat b{ color:var(--a-text); font-size:.9375rem; font-weight:800; line-height:1.1; }
+/* Night rises behind the words at the foot, so they read on any kit. */
+.m-pf::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(0deg, color-mix(in srgb, var(--a-night) 92%, transparent), color-mix(in srgb, var(--a-night) 70%, transparent) 30%, transparent 56%);
+  /* Faded at the sides and foot like the photo, so the night never shows as a rectangle against the sky. */
+  -webkit-mask:linear-gradient(90deg, transparent, var(--a-night) 16%, var(--a-night) 84%, transparent), linear-gradient(0deg, transparent, var(--a-night) 8%);
+  -webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg, transparent, var(--a-night) 16%, var(--a-night) 84%, transparent), linear-gradient(0deg, transparent, var(--a-night) 8%);
+  mask-composite:intersect;
+  pointer-events:none;
+}
+.m-pf--large .m-pf-name{ font-size:var(--m-t-section); }
+.m-pf--large .m-pf-pos{ font-size:var(--m-t-body); }
+.m-pf--large .m-pf-who{ right:20px; bottom:18px; left:20px; }
+.m-pf--large .m-pf-code{ top:16px; left:20px; font-size:var(--m-t-body); }
+.m-pf--large .m-pf-stats{ margin-top:10px; padding-top:10px; font-size:var(--m-t-label); }
+.m-pf--large .m-pf-stat b{ font-size:var(--m-t-section); }
+/* Two up, a large figure is about as wide as a rail figure: its code and season line keep rail sizes. */
+.m-sq-large--2 .m-pf--large .m-pf-code{ top:12px; left:14px; font-size:.8125rem; }
+.m-sq-large--2 .m-pf--large .m-pf-stats{ margin-top:6px; padding-top:6px; font-size:.6875rem; }
+.m-sq-large--2 .m-pf--large .m-pf-stat b{ font-size:var(--m-t-row); }
+.m-pf--skeleton .m-pf-silhouette{ opacity:.35; }
+a.m-pf:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+/* Press feedback, as on the buttons. */
+.m-pf{ transition:transform .12s ease, filter .12s ease; }
+a.m-pf:active{ transform:scale(.98); filter:brightness(.94); }
+
+/* Tablet widths inside the shell: rails simply show more figures at the same size. */
+@media (min-width:768px){
+  /* Home stays a column the width of a phone held wide, so the face-off and the figures do not drift apart. */
+  .m-home-body{ max-width:560px; margin-inline:auto; }
+  /* Large squad figures keep a portrait's size instead of stretching across a tablet. */
+  .m-sq-large--1{ grid-template-columns:minmax(0, 340px); }
+  .m-sq-large--2{ grid-template-columns:repeat(2, minmax(0, 260px)); }
+}
