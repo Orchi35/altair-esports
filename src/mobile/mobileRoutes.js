@@ -69,3 +69,6 @@ export function isMobileViewHash(route) {
   }
   return false;
 }
+
+/** The site has two languages: a tap on the top bar's language button always goes to the other one. */
+export const otherLanguage = (locale) => (locale === "en" ? "tr" : "en");

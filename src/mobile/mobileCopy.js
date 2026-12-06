@@ -246,6 +246,7 @@ const COPY = Object.freeze({
   tr:Object.freeze({
     skip:"İçeriğe geç",
     back:"Geri",
+    switchLanguage:"Türkçe seçili, İngilizceye geç",
     navLabel:"Ana gezinme",
     tabs:Object.freeze({ home:"Ana sayfa", matches:"Maçlar", squad:"Kadro", play:"Oyna", club:"Kulüp" }),
     home:homeCopy("TR", {
@@ -291,6 +292,7 @@ const COPY = Object.freeze({
   en:Object.freeze({
     skip:"Skip to content",
     back:"Back",
+    switchLanguage:"English selected, switch to Turkish",
     navLabel:"Main navigation",
     tabs:Object.freeze({ home:"Home", matches:"Matches", squad:"Squad", play:"Play", club:"Club" }),
     home:homeCopy("EN", {

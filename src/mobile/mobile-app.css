@@ -103,42 +103,62 @@
 /* The metallic wordmark from the desktop navigation; its 460 x 64 artwork scales by height. */
 .m-mark-wordmark{ display:block; width:auto; height:13px; }
 .m-back{ justify-content:center; margin-left:-10px; }
-/* The site language at the bar's right on every screen: a small pill pair in the bar's glass, the current one lit. */
+/* The site language at the bar's right on every screen, as a light switch: TR and EN on one recessed track, a lit
+   lamp behind the current one (light on) and the other dark (light off). A tap anywhere moves the lamp across. */
 .m-lang{
-  display:flex;
+  position:relative;
+  isolation:isolate;
+  display:grid;
   flex:none;
-  gap:2px;
-  margin-left:auto;
-  padding:3px;
-  border-radius:999px;
-  background:color-mix(in srgb, var(--a-panel-3) 45%, transparent);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 16%, transparent);
-}
-.m-lang > button{
-  min-width:44px;
-  height:36px;
-  margin:0;
-  padding:0 10px;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  width:92px;
+  height:44px;
+  margin:0 -4px 0 auto;
+  padding:4px;
   border:0;
   border-radius:999px;
-  background:none;
-  color:var(--a-text-2);
+  background:color-mix(in srgb, var(--a-night) 60%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 18%, transparent),
+    inset 0 2px 6px color-mix(in srgb, var(--a-night) 70%, transparent);
   font-family:var(--a-font);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+/* The lamp: lit glass with a glow around it, under the current code. */
+.m-lang-light{
+  position:absolute;
+  top:4px;
+  bottom:4px;
+  left:4px;
+  z-index:-1;
+  width:calc(50% - 4px);
+  border-radius:999px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 40%, transparent), color-mix(in srgb, var(--a-star) 22%, transparent));
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--a-star) 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--a-text) 32%, transparent);
+  transition:transform .3s cubic-bezier(.2, .8, .2, 1), filter .15s ease;
+}
+.m-lang--en .m-lang-light{ transform:translateX(100%); }
+.m-lang:active .m-lang-light{ filter:brightness(1.2); }
+/* The codes: the lit one bright with a halo, the dark one dimmed. */
+.m-lang-opt{
+  color:color-mix(in srgb, var(--a-muted) 80%, transparent);
   font-size:.8125rem;
   font-stretch:var(--a-wide);
   font-weight:800;
   letter-spacing:.04em;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-  transition:background-color .2s ease, color .2s ease;
+  text-align:center;
+  transition:color .2s ease, text-shadow .2s ease;
 }
-.m-lang > [aria-pressed="true"]{
-  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 26%, transparent), color-mix(in srgb, var(--a-ice) 10%, transparent));
-  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 18%, transparent);
-  color:var(--a-text);
+.m-lang-opt.is-on{ color:var(--a-text); text-shadow:0 0 10px color-mix(in srgb, var(--a-ice) 70%, transparent); }
+.m-lang:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+@media (forced-colors:active){
+  .m-lang{ border:1px solid ButtonText; }
+  .m-lang-light{ border:2px solid Highlight; }
 }
-.m-lang > button:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
-@media (forced-colors:active){ .m-lang > [aria-pressed="true"]{ outline:2px solid Highlight; } }
 .m-topbar-title{
   margin:0;
   color:var(--a-text);
@@ -1932,7 +1952,8 @@ a.m-pp-match-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:
   .m-seg--pills > *,
   .m-seg--pills > .m-seg-lens,
   .m-sq-jump button,
-  .m-lang > button,
+  .m-lang-light,
+  .m-lang-opt,
   .m-mx-columns{ transition:none; }
   .m-tab:active svg,
   .m-btn:active,

@@ -489,17 +489,21 @@ test("a player's name is sized to its own length: a long handle shrinks onto one
   }
 });
 
-test("the top bar's language switch opens the same page in the other language, on any screen", async () => {
+test("the top bar's language light switch moves the same page to English on one tap and back to Turkish on the next", async () => {
+  const code = "document.querySelector('.m-topbar .m-lang .m-lang-opt.is-on')?.textContent";
   try {
     for (const width of [320, 390]) {
       await page.setViewport(width, 700);
       await freshLoad(`${server.baseUrl}/tr/kadro`);
-      await page.waitFor("Boolean(document.querySelector('.m-topbar .m-lang button[lang=tr][aria-pressed=true]'))", { message:"Turkish pressed in the bar" });
-      const bar = await page.evaluate("(() => { const b = document.querySelector('.m-topbar').getBoundingClientRect(); const l = document.querySelector('.m-lang').getBoundingClientRect(); return { inside:l.right <= b.right && l.left >= b.left, page:document.documentElement.scrollWidth <= innerWidth }; })()");
-      assert.deepEqual(bar, { inside:true, page:true }, `the switch sits inside the bar at ${width}`);
-      await page.clickTrusted(".m-topbar .m-lang button[lang=en]");
+      await page.waitFor(`${code} === 'TR'`, { message:"Turkish shown in the bar" });
+      const bar = await page.evaluate("(() => { const b = document.querySelector('.m-topbar').getBoundingClientRect(); const l = document.querySelector('.m-lang').getBoundingClientRect(); return { inside:l.right <= b.right && l.left >= b.left, target:l.width >= 44 && l.height >= 44, page:document.documentElement.scrollWidth <= innerWidth }; })()");
+      assert.deepEqual(bar, { inside:true, target:true, page:true }, `the button sits inside the bar at full touch size at ${width}`);
+      await page.clickTrusted(".m-topbar .m-lang");
       await page.waitFor("location.pathname === '/en/squad'", { message:"English squad" });
-      await page.waitFor("Boolean(document.querySelector('.m-topbar .m-lang button[lang=en][aria-pressed=true]'))", { message:"English pressed in the bar" });
+      await page.waitFor(`${code} === 'EN'`, { message:"English shown in the bar" });
+      await page.clickTrusted(".m-topbar .m-lang");
+      await page.waitFor("location.pathname === '/tr/kadro'", { message:"back to the Turkish squad" });
+      await page.waitFor(`${code} === 'TR'`, { message:"Turkish shown again" });
     }
   } finally {
     await page.setViewport(1280, 900);

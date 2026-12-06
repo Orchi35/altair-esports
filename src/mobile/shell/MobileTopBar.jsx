@@ -1,4 +1,5 @@
 import { getRoutePath } from "../../app/routes.js";
+import { otherLanguage } from "../mobileRoutes.js";
 import { BackIcon } from "./MobileIcons.jsx";
 
 // When this entry was opened in the app from the back target (useLocaleRoute records the path each entry came
@@ -13,17 +14,20 @@ function stepBack(event, backHref) {
 
 const LANGUAGES = ["tr", "en"];
 
-// The site language at the bar's right on every screen: TR and EN, the current one lit. Each button says its
-// language in full to a screen reader and carries its own lang.
+// The site language at the bar's right on every screen, as a light switch: TR and EN both shown, a light behind the
+// current one and the other dark. A tap anywhere on it moves the light: one tap to English, the next back to Turkish.
+// Its name is its own text, so a screen reader hears both codes, which one is on and what a tap does.
 function LanguageSwitch({ locale, copy, onChange }) {
+  const current = locale === "en" ? "en" : "tr";
   return (
-    <div className="m-lang" role="group" aria-label={copy.club.languageTitle}>
+    <button type="button" className={`m-lang m-lang--${current}`} onClick={() => onChange(otherLanguage(current))}>
+      <span className="m-sr">{`${copy.club.languageTitle}: `}</span>
+      <span className="m-lang-light" aria-hidden="true"/>
       {LANGUAGES.map((code) => (
-        <button type="button" key={code} lang={code} aria-label={copy.club.languages[code]} aria-pressed={locale === code} onClick={() => onChange(code)}>
-          {code.toUpperCase()}
-        </button>
+        <span key={code} className={code === current ? "m-lang-opt is-on" : "m-lang-opt"} lang={code}>{code.toUpperCase()}</span>
       ))}
-    </div>
+      <span className="m-sr">{`. ${copy.switchLanguage}`}</span>
+    </button>
   );
 }
 

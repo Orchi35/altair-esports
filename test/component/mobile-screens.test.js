@@ -12,6 +12,7 @@ const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url
 let vite;
 let MobileTabBar;
 let MobileTopBar;
+let otherLanguage;
 let getMobileCopy;
 let MobileHomeView;
 let MobileMatchesView;
@@ -34,6 +35,7 @@ before(async () => {
     });
     ({ MobileTabBar } = await vite.ssrLoadModule("/src/mobile/shell/MobileTabBar.jsx"));
     ({ MobileTopBar } = await vite.ssrLoadModule("/src/mobile/shell/MobileTopBar.jsx"));
+    ({ otherLanguage } = await vite.ssrLoadModule("/src/mobile/mobileRoutes.js"));
     ({ getMobileCopy } = await vite.ssrLoadModule("/src/mobile/mobileCopy.js"));
     ({ MobileHomeView } = await vite.ssrLoadModule("/src/mobile/home/MobileHome.jsx"));
     ({ MobileMatchesView } = await vite.ssrLoadModule("/src/mobile/matches/MobileMatches.jsx"));
@@ -577,19 +579,27 @@ test("club follow rows carry each platform's icon; the language lives in the top
   assert.doesNotMatch(markup, /m-cl-lang|m-cl-language|Site Dili/);
 });
 
-test("the top bar carries the site language at its right on every screen: TR and EN, the current one pressed", () => {
+test("the top bar's language is one light switch showing TR and EN: the current side lit, each tap moves the light", () => {
   const copy = getMobileCopy("tr");
   for (const props of [{ title:null }, { title:"Kadro", backHref:"/tr/kadro" }, { title:null, overlay:true }]) {
     const markup = renderToStaticMarkup(React.createElement(MobileTopBar, { ...props, locale:"tr", copy, onLanguageChange:() => {} }));
-    const group = markup.match(/<div class="m-lang" role="group" aria-label="Site Dili">[\s\S]*?<\/div>/);
-    assert.ok(group, "language group in the bar");
-    assert.ok(markup.indexOf('class="m-lang"') > markup.indexOf('class="m-' + (props.backHref ? "back" : "mark") + '"'), "after the mark or back arrow");
-    assert.match(group[0], /<button type="button" lang="tr" aria-label="Türkçe" aria-pressed="true">TR<\/button>/);
-    assert.match(group[0], /<button type="button" lang="en" aria-label="English" aria-pressed="false">EN<\/button>/);
+    const buttons = markup.match(/<button type="button" class="m-lang[ "][\s\S]*?<\/button>/g) || [];
+    assert.equal(buttons.length, 1, "one language button in the bar");
+    assert.ok(markup.indexOf('class="m-lang ') > markup.indexOf('class="m-' + (props.backHref ? "back" : "mark") + '"'), "after the mark or back arrow");
+    // Both languages are shown; the current one is lit, with the light behind it; a screen reader hears which is on and
+    // what a tap does.
+    assert.match(buttons[0], /^<button type="button" class="m-lang m-lang--tr">/);
+    assert.match(buttons[0], /<span class="m-lang-light" aria-hidden="true"><\/span>/);
+    assert.match(buttons[0], /<span class="m-lang-opt is-on" lang="tr">TR<\/span><span class="m-lang-opt" lang="en">EN<\/span>/);
+    assert.match(buttons[0], /<span class="m-sr">Site Dili: <\/span>[\s\S]*<span class="m-sr">\. Türkçe seçili, İngilizceye geç<\/span><\/button>$/);
+    assert.doesNotMatch(buttons[0], /aria-pressed|aria-label/, "its name is its text, which includes both visible codes");
   }
   const en = renderToStaticMarkup(React.createElement(MobileTopBar, { title:null, locale:"en", copy:getMobileCopy("en"), onLanguageChange:() => {} }));
-  assert.match(en, /aria-label="Site Language"|aria-label="Site language"/);
-  assert.match(en, /lang="en" aria-label="English" aria-pressed="true"/);
+  assert.match(en, /class="m-lang m-lang--en"/);
+  assert.match(en, /<span class="m-lang-opt" lang="tr">TR<\/span><span class="m-lang-opt is-on" lang="en">EN<\/span>/);
+  assert.match(en, /<span class="m-sr">\. English selected, switch to Turkish<\/span>/);
+  assert.equal(otherLanguage("tr"), "en");
+  assert.equal(otherLanguage("en"), "tr");
 });
 
 test("club kit figure offers 480 and 800 sources", () => {
