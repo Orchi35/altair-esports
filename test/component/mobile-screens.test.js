@@ -219,6 +219,32 @@ test("matches shows one picker and one segmented control", () => {
   assert.doesNotMatch(markup, /undefined|NaN/);
 });
 
+test("standings open on ALTAIR's place: rank, then points, played and goal difference, before the table", () => {
+  const markup = renderMatches();
+  assert.match(markup, /class="m-mx-spot"[\s\S]*?<span class="m-figure">7\.<\/span> <span class="m-mx-spot-label">sıra<\/span>[\s\S]*?ALTAIR eSports[\s\S]*?92 puan · 37 maç · averaj \+24[\s\S]*?<table/);
+  const en = renderMatches({ locale:"en", copy:getMobileCopy("en") });
+  assert.match(en, /<span class="m-figure">7th<\/span> <span class="m-mx-spot-label">place<\/span>/);
+  assert.match(en, /92 pts · 37 played · GD \+24/);
+  const without = renderMatches({ data:{ ...READY_STANDINGS, rows:MATCH_ROWS.map((row) => ({ ...row, isAltair:false })) } });
+  assert.doesNotMatch(without, /m-mx-spot/, "no summary when ALTAIR is not in the table");
+});
+
+test("fixtures mark the first match as next; results colour the row by outcome and light the winning score", () => {
+  const match = { href:"/tr/maclar/m", external:false, startsAt:"2026-12-07T20:45:00.000Z", home:"ALTAIR eSports", away:"MBK FOLD", isAltairHome:true, isAltairAway:false };
+  const fixtures = renderMatches({ view:"fixtures", data:{ ...READY_STANDINGS, rows:[], matches:[
+    { ...match, id:1, score:null, outcome:null }, { ...match, id:2, score:null, outcome:null },
+  ] } });
+  assert.equal((fixtures.match(/m-mx-item--next/g) || []).length, 1);
+  assert.match(fixtures, /m-mx-item--next[\s\S]*?<span class="m-mx-flag">Sıradaki<\/span>/);
+  const results = renderMatches({ view:"results", data:{ ...READY_STANDINGS, rows:[], matches:[
+    { ...match, id:3, score:{ home:3, away:0 }, outcome:"win" }, { ...match, id:4, score:{ home:1, away:1 }, outcome:"draw" },
+  ] } });
+  assert.match(results, /class="m-mx-item m-mx-item--win"/);
+  assert.match(results, /class="m-mx-item m-mx-item--draw"/);
+  assert.equal((results.match(/m-mx-side--lead/g) || []).length, 1, "only the winning side of a decided match");
+  assert.doesNotMatch(results, /m-mx-flag/);
+});
+
 test("unavailable data shows the source link, not an empty table", () => {
   const markup = renderMatches({ data:{ ...READY_STANDINGS, status:"unavailable", rows:[], updatedAt:null } });
   assert.match(markup, /VPG resmî kaynağı/);

@@ -866,9 +866,22 @@
 
 /* Matches: the competition as the title in a band of crest light, one view switch, then a borderless table or list. */
 .m-mx-head{
-  margin:-20px calc(var(--m-side) * -1) 16px;
-  padding:20px var(--m-side) 8px;
-  background:radial-gradient(110% 150px at 14% 0%, color-mix(in srgb, var(--a-star) 22%, transparent), transparent 72%) no-repeat;
+  position:relative;
+  margin:-20px calc(var(--m-side) * -1) 20px;
+  padding:28px var(--m-side) 16px;
+  background:
+    radial-gradient(72% 170px at 22% 30%, color-mix(in srgb, var(--a-star) 24%, transparent), transparent 74%) no-repeat,
+    radial-gradient(60% 130px at 88% 0%, color-mix(in srgb, var(--a-ice) 12%, transparent), transparent 76%) no-repeat;
+}
+/* The same horizon as the squad's title band: brightest where the light falls, gone at both edges. */
+.m-mx-head::after{
+  content:"";
+  position:absolute;
+  right:var(--m-side);
+  bottom:0;
+  left:var(--m-side);
+  height:1px;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-star) 55%, transparent) 30%, color-mix(in srgb, var(--a-rule-2) 60%, transparent) 70%, transparent);
 }
 .m-picker{
   display:inline-flex;
@@ -882,10 +895,11 @@
   background:none;
   color:var(--a-text);
   font-family:var(--a-font);
-  font-size:var(--m-t-section);
+  font-size:clamp(1.75rem, 8vw, 2.25rem);
+  font-stretch:var(--a-wide);
   font-weight:800;
-  line-height:1.15;
-  letter-spacing:-.02em;
+  line-height:1.1;
+  letter-spacing:-.025em;
   text-align:left;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
@@ -908,6 +922,34 @@
   line-height:1.5;
 }
 
+/* ALTAIR's place: the rank as a lit figure on the left, the name and its numbers beside it, between two
+   fading rules, in a wash of crest light. */
+.m-mx-spot{
+  position:relative;
+  display:grid;
+  grid-template-columns:auto minmax(0, 1fr);
+  align-items:center;
+  column-gap:18px;
+  margin:4px calc(var(--m-side) * -1) 12px;
+  padding:16px var(--m-side);
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-star) 45%, transparent) 25%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 40%, transparent) bottom / 100% 1px no-repeat,
+    radial-gradient(70% 100% at 0% 50%, color-mix(in srgb, var(--a-star) 18%, transparent), transparent 80%);
+}
+.m-mx-spot-rank{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:3.5rem;
+  margin:0;
+  font-family:var(--a-font);
+}
+.m-mx-spot-rank .m-figure{ color:var(--a-star); font-size:var(--m-t-figure); line-height:1; }
+.m-mx-spot-label{ margin:4px 0 0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; }
+.m-mx-spot-copy{ display:flex; flex-direction:column; gap:4px; min-width:0; margin:0; font-family:var(--a-font); }
+.m-mx-spot-name{ color:var(--a-text); font-size:var(--m-t-row); font-stretch:var(--a-wide); font-weight:800; line-height:1.2; }
+.m-mx-spot-line{ color:var(--a-text-2); font-size:.9rem; font-weight:600; font-variant-numeric:tabular-nums; }
 .m-mx-meta{
   display:flex;
   align-items:center;
@@ -1052,6 +1094,63 @@
   -webkit-tap-highlight-color:transparent;
 }
 .m-mx-match:active{ background:linear-gradient(90deg, var(--a-ice-soft), transparent 85%); }
+.m-mx-match{ position:relative; isolation:isolate; }
+.m-mx-lead{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+/* A result carries its outcome as a light at the screen's edge, the colour washing a little into the row. */
+.m-mx-item--win{ --m-mx-tone:var(--a-win); }
+.m-mx-item--draw{ --m-mx-tone:var(--a-draw); }
+.m-mx-item--loss{ --m-mx-tone:var(--a-loss); }
+/* Washes start at the screen's edge, so they fade in light instead of starting at the margin. */
+.m-mx-item--win .m-mx-match::before,
+.m-mx-item--draw .m-mx-match::before,
+.m-mx-item--loss .m-mx-match::before,
+.m-mx-item--next .m-mx-match::before{
+  content:"";
+  position:absolute;
+  inset:0 40% 0 calc(var(--m-side) * -1);
+  z-index:-1;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--m-mx-tone) 11%, transparent), transparent);
+  pointer-events:none;
+}
+.m-mx-item--win .m-mx-match::after,
+.m-mx-item--draw .m-mx-match::after,
+.m-mx-item--loss .m-mx-match::after{
+  content:"";
+  position:absolute;
+  top:14px;
+  bottom:14px;
+  left:calc(var(--m-side) * -1);
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background:var(--m-mx-tone);
+  box-shadow:0 0 14px color-mix(in srgb, var(--m-mx-tone) 70%, transparent);
+}
+/* The winning score is lit; the losing one steps back. */
+.m-mx-match:has(.m-mx-side--lead) .m-mx-side:not(.m-mx-side--lead) .m-mx-goals{ opacity:.45; }
+.m-mx-side--lead .m-mx-goals{ color:var(--a-text); }
+.m-mx-side--altair.m-mx-side--lead .m-mx-goals{ color:var(--a-star); }
+/* The next fixture stands in a pool of crest light, flagged above its date. */
+.m-mx-item--next{ --m-mx-tone:var(--a-star); }
+.m-mx-item--next .m-mx-match{ min-height:84px; }
+.m-mx-item--next .m-mx-match::before{ right:20%; background:linear-gradient(90deg, color-mix(in srgb, var(--a-star) 18%, transparent), transparent); }
+.m-mx-flag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--a-star);
+  font-family:var(--a-font);
+  font-size:var(--m-t-label);
+  font-weight:700;
+}
+.m-mx-flag::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--a-star);
+  box-shadow:0 0 10px var(--a-star);
+}
+.m-mx-item--next .m-mx-time{ color:var(--a-star); font-size:1.125rem; }
 .m-mx-when{
   margin:0;
   color:var(--a-text-2);

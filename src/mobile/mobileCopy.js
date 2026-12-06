@@ -29,6 +29,12 @@ function homeCopy(langCode, own) {
 }
 
 // Matches reuses the desktop match-centre wording: table abbreviations, source names, status lines.
+function ordinal(n) {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] || "th"}`;
+}
+
 function matchesCopy(langCode, own) {
   const { matchCenter } = getMessages(langCode);
   const { table } = matchCenter;
@@ -51,6 +57,12 @@ function matchesCopy(langCode, own) {
     outcomes:Object.freeze(tr
       ? { win:["G", "Galibiyet"], draw:["B", "Beraberlik"], loss:["M", "Mağlubiyet"] }
       : { win:["W", "Win"], draw:["D", "Draw"], loss:["L", "Loss"] }),
+    // ALTAIR's place above the table: the rank as a figure with its word, then the line under the name.
+    place:tr ? (position) => [`${position}.`, "sıra"] : (position) => [ordinal(position), "place"],
+    spot:Object.freeze(tr
+      ? { points:(n) => `${n} puan`, played:(n) => `${n} maç`, goalDifference:(value) => `averaj ${value}` }
+      : { points:(n) => `${n} pts`, played:(n) => `${n} played`, goalDifference:(value) => `GD ${value}` }),
+    next:tr ? "Sıradaki" : "Next",
     sources:Object.freeze({
       vpg:Object.freeze({
         label:tr ? "VPG resmî kaynağı" : "Official VPG source",

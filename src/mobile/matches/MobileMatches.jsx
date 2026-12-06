@@ -47,6 +47,25 @@ function readRestored(restoredRef) {
   return restoredRef.current;
 }
 
+// ALTAIR's place before the table: the rank large, the name, then points, played and goal difference.
+function Spot({ row, copy }) {
+  const [figure, word] = copy.place(row.position);
+  const parts = [
+    row.points !== null && row.points !== undefined ? copy.spot.points(row.points) : null,
+    row.played !== null && row.played !== undefined ? copy.spot.played(row.played) : null,
+    row.goalDifference !== null && row.goalDifference !== undefined ? copy.spot.goalDifference(signed(row.goalDifference)) : null,
+  ].filter(Boolean);
+  return (
+    <div className="m-mx-spot">
+      <p className="m-mx-spot-rank"><span className="m-figure">{figure}</span> <span className="m-mx-spot-label">{word}</span></p>
+      <p className="m-mx-spot-copy">
+        <span className="m-mx-spot-name" translate="no">{row.name}</span>
+        {parts.length > 0 && <span className="m-mx-spot-line">{parts.join(" · ")}</span>}
+      </p>
+    </div>
+  );
+}
+
 function Standings({ rows, label, copy, competition, restoredRef, mountCompetition }) {
   const [allColumns, setAllColumns] = useState(false);
   const tableId = useId();
@@ -67,8 +86,10 @@ function Standings({ rows, label, copy, competition, restoredRef, mountCompetiti
     if (rect.top < top || rect.bottom > bottom) row.scrollIntoView({ block:"center", behavior:"instant" });
   }, [competition, mountCompetition, restoredRef]);
 
+  const altair = rows.find((row) => row.isAltair);
   return (
     <>
+      {altair && Number.isFinite(altair.position) && <Spot row={altair} copy={copy}/>}
       <div className="m-mx-meta">
         <p className="m-mx-count">{copy.teams(rows.length)}</p>
         <button
@@ -136,9 +157,9 @@ function MatchWhen({ match, view, locale, copy }) {
   );
 }
 
-function Side({ name, goals, altair }) {
+function Side({ name, goals, altair, lead }) {
   return (
-    <span className={`m-mx-side${altair ? " m-mx-side--altair" : ""}`}>
+    <span className={`m-mx-side${altair ? " m-mx-side--altair" : ""}${lead ? " m-mx-side--lead" : ""}`}>
       <span className="m-mx-name" translate={altair ? "no" : undefined}>{name}</span>
       {goals !== null && <span className="m-figure m-mx-goals">{goals}</span>}
     </span>
@@ -148,20 +169,29 @@ function Side({ name, goals, altair }) {
 function MatchRows({ matches, view, locale, copy }) {
   return (
     <ol className="m-mx-list">
-      {matches.map((match) => {
+      {matches.map((match, index) => {
         const [short, full] = match.outcome ? copy.outcomes[match.outcome] : [];
+        const home = match.score ? match.score.home : null;
+        const away = match.score ? match.score.away : null;
+        const decided = Number.isFinite(home) && Number.isFinite(away) && home !== away;
+        // The first fixture is the next match; a result carries its outcome so the row can show it.
+        const next = view === "fixtures" && index === 0;
+        const modifier = next ? " m-mx-item--next" : match.outcome ? ` m-mx-item--${match.outcome}` : "";
         return (
-          <li key={match.id} className="m-mx-item">
+          <li key={match.id} className={`m-mx-item${modifier}`}>
             <a
               className="m-mx-match"
               href={match.href}
               target={match.external ? "_blank" : undefined}
               rel={match.external ? "noopener noreferrer" : undefined}
             >
-              <MatchWhen match={match} view={view} locale={locale} copy={copy}/>
+              <span className="m-mx-lead">
+                {next && <span className="m-mx-flag">{copy.next}</span>}
+                <MatchWhen match={match} view={view} locale={locale} copy={copy}/>
+              </span>
               <span className="m-mx-teams">
-                <Side name={match.home} goals={match.score ? match.score.home : null} altair={match.isAltairHome}/>
-                <Side name={match.away} goals={match.score ? match.score.away : null} altair={match.isAltairAway}/>
+                <Side name={match.home} goals={home} altair={match.isAltairHome} lead={decided && home > away}/>
+                <Side name={match.away} goals={away} altair={match.isAltairAway} lead={decided && away > home}/>
               </span>
               {match.outcome && (
                 <span className={`m-mx-outcome m-mx-outcome--${match.outcome}`}>
