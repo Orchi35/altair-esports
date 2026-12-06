@@ -65,6 +65,34 @@ test("mobile tab bar is keyboard reachable", async () => {
   }
 });
 
+// The desktop header keeps its menu button from 901 to 1100 px; below 901 px the mobile shell has no menu.
+test("desktop menu opens and closes from the keyboard and restores focus", async () => {
+  await page.setViewport(1024, 768);
+  try {
+    await page.navigate(`${baseUrl}/tr`);
+    await page.waitFor("Boolean(document.querySelector('.site .nav-menu-toggle'))", { message:"desktop menu button" });
+    await page.focus(".nav-menu-toggle");
+    await page.press("Enter");
+    await page.waitFor("Boolean(document.querySelector('#mobile-navigation'))", { message:"menu dialog" });
+    assert.equal(await page.evaluate("document.querySelector('.nav-menu-toggle').getAttribute('aria-expanded')"), "true");
+    await page.press("Escape");
+    await page.waitFor("!document.querySelector('#mobile-navigation')", { message:"menu close" });
+    await page.waitFor("document.activeElement === document.querySelector('.nav-menu-toggle')", { message:"menu trigger focus restore" });
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("desktop club kit link lands on the jersey section", async () => {
+  await page.setViewport(1280, 900);
+  await page.navigate(`${baseUrl}/tr/kulup#forma`);
+  await page.waitFor("Boolean(document.querySelector('#jersey:not(.deferred-section-placeholder)'))", { message:"jersey section" });
+  // The route scroll runs on the next frame and again once the content settles.
+  await page.waitFor("new Promise((resolve) => setTimeout(() => resolve(true), 400))");
+  await page.waitFor("Math.abs(document.getElementById('jersey').getBoundingClientRect().top) < 160", { message:"jersey near the top" });
+  assert.ok(await page.evaluate("window.scrollY > 0"), "the page scrolled down to the jersey");
+});
+
 test("Match Center tabs change panel and expose selected state", async () => {
   await page.setViewport(1280, 900);
   await page.navigate(`${baseUrl}/tr`);
