@@ -339,3 +339,22 @@ test("Home's full table link opens the Elite B standings, whatever Matches showe
     await page.setViewport(1280, 900);
   }
 });
+
+test("printing does not swap the layout; it follows the width again afterwards", async () => {
+  await page.setViewport(1280, 900);
+  try {
+    await page.navigate(`${server.baseUrl}/tr/kadro`);
+    await page.waitFor("Boolean(document.querySelector('.site'))", { message:"desktop site" });
+    await page.cdp.send("Emulation.setEmulatedMedia", { media:"print" });
+    await page.waitFor("matchMedia('print').matches", { message:"print media" });
+    await page.setViewport(390, 844);
+    await page.waitFor("matchMedia('(max-width: 900px)').matches", { message:"narrow while printing" });
+    await page.waitFor(pause(200));
+    assert.equal(await page.evaluate("Boolean(document.querySelector('.site')) && !document.querySelector('.m-app')"), true, "desktop tree kept while printing");
+    await page.cdp.send("Emulation.setEmulatedMedia", { media:"" });
+    await page.waitFor("Boolean(document.querySelector('.m-app .m-tabbar'))", { message:"mobile shell after printing" });
+  } finally {
+    await page.cdp.send("Emulation.setEmulatedMedia", { media:"" });
+    await page.setViewport(1280, 900);
+  }
+});
