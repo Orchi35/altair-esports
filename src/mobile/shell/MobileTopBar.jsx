@@ -11,7 +11,9 @@ function stepBack(event, backHref) {
   window.history.back();
 }
 
-export function MobileTopBar({ title, backHref, locale, copy, overlay = false }) {
+// The wordmark names the club where nothing else does: Home, and screens without a title. A tab root whose hero
+// carries its own title passes wordmark={false} and keeps only the crest.
+export function MobileTopBar({ title, backHref, locale, copy, overlay = false, wordmark = !title }) {
   return (
     <header className={overlay ? "m-topbar m-topbar--overlay" : "m-topbar"}>
       {backHref ? (
@@ -19,7 +21,7 @@ export function MobileTopBar({ title, backHref, locale, copy, overlay = false })
       ) : (
         <a className="m-mark" href={getRoutePath("home", locale)} aria-label="ALTAIR eSports">
           <img className="m-mark-crest" src="/altair-crest-96.webp" alt="" width="96" height="96" decoding="async"/>
-          {title ? null : <img className="m-mark-wordmark" src="/altair-wordmark.svg" alt="" width="460" height="64" decoding="async"/>}
+          {wordmark ? <img className="m-mark-wordmark" src="/altair-wordmark.svg" alt="" width="460" height="64" decoding="async"/> : null}
         </a>
       )}
       {title ? <p className="m-topbar-title">{title}</p> : null}

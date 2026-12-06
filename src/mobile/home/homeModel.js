@@ -28,3 +28,18 @@ export function selectStanding(vpgData) {
   if (!Number.isFinite(position) || !Number.isFinite(points)) return null;
   return { position, points, teams:rows.length };
 }
+
+// The desktop's form guide: the newest five ALTAIR results with a score, read oldest to newest.
+export function selectForm(vpgData) {
+  return [...(vpgData?.results || [])]
+    .filter((match) => match?.score && (isAltair(match.homeTeam) || isAltair(match.awayTeam)))
+    .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt))
+    .slice(0, 5)
+    .map((match) => {
+      const home = isAltair(match.homeTeam);
+      const own = Number(home ? match.score.home : match.score.away);
+      const other = Number(home ? match.score.away : match.score.home);
+      return own > other ? "W" : own < other ? "L" : "D";
+    })
+    .reverse();
+}

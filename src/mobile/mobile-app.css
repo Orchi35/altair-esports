@@ -43,7 +43,7 @@
   border-bottom-color:transparent;
 }
 /* A screen that opens on a hero starts under the bar, so the image runs to the top edge. */
-.m-screen--hero{
+.m-screen.m-screen--hero{
   margin-top:calc(-1 * (var(--m-topbar-h) + env(safe-area-inset-top, 0px)));
   padding-top:0;
 }
@@ -309,10 +309,6 @@
 .m-title,
 .m-next-teams,
 .m-next-value,
-.m-home-score,
-.m-home-points,
-.m-home-rank,
-.m-home-row--altair .m-home-name,
 .m-picker,
 .m-table .m-col-points,
 .m-mx-goals,
@@ -324,73 +320,82 @@
 .m-cl-h,
 .m-cl-mark{ font-stretch:var(--a-wide); }
 
-/* Home: who we are first, then what is happening. Borderless rows, hairlines and one pool of light. */
-/* The crest's light reaches past the right edge; the screen clips it so the page never scrolls sideways. */
-.m-home{
-  overflow-x:clip;
-  background:radial-gradient(130% 360px at 88% -40px, color-mix(in srgb, var(--a-panel-3) 85%, transparent), transparent 72%) no-repeat;
-}
-/* The screen's one strong moment: the club crest, large at the top right in a pool of ALTAIR-blue light, with the
-   motto in the desktop's wide display type in front of it. The crest is decoration (the motto is the heading), so
-   it sits behind the text and the motto keeps clear of its brightest part. */
-.m-home-intro{
-  --m-crest:clamp(132px, 40vw, 176px);
+/* Home: the day's player full bleed under the clear bar, then what is happening, then the squad. */
+.m-screen.m-home{ overflow-x:clip; padding-inline:0; }
+.m-home-body{ padding:0 var(--m-side); }
+.m-hero{
   position:relative;
   isolation:isolate;
   display:flex;
   flex-direction:column;
-  min-height:calc(var(--m-crest) - 8px);
+  justify-content:flex-end;
+  box-sizing:border-box;
+  height:min(68svh, 560px);
+  min-height:460px;
   margin:0 0 32px;
-  padding:6px 0 0;
+  padding:0 var(--m-side) 24px;
+  overflow:hidden;
   color:var(--a-text);
   font-family:var(--a-font);
+  background:var(--a-night);
 }
-.m-home-intro::before{
+.m-hero-img{
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  display:block;
+  width:100%;
+  height:100%;
+  margin:0;
+  object-fit:cover;
+}
+/* The portrait fades into the night behind the copy, so the motto always sits on dark ground. */
+.m-hero::after{
   content:"";
   position:absolute;
-  z-index:-2;
-  top:calc(var(--m-crest) * -.45);
-  right:calc(var(--m-crest) * -.55);
-  width:calc(var(--m-crest) * 2);
-  height:calc(var(--m-crest) * 2);
-  border-radius:50%;
-  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-star) 34%, transparent), color-mix(in srgb, var(--a-star) 10%, transparent) 55%, transparent);
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(180deg, transparent 28%, color-mix(in srgb, var(--a-night) 62%, transparent) 58%, var(--a-night) 100%);
   pointer-events:none;
 }
-.m-home-crest{
+/* Who the player is, top right under the bar. Its box is always there, so filling it in moves nothing. */
+.m-hero-caption{
   position:absolute;
-  z-index:-1;
-  top:-10px;
-  right:-12px;
-  display:block;
-  width:var(--m-crest);
-  height:var(--m-crest);
+  top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  right:var(--m-side);
+  max-width:55%;
+  min-height:40px;
   margin:0;
-  filter:drop-shadow(0 14px 34px color-mix(in srgb, var(--a-star) 45%, transparent));
+  text-align:right;
+  text-shadow:0 1px 12px color-mix(in srgb, var(--a-night) 85%, transparent);
 }
-.m-home-motto{
-  max-width:calc(100% - var(--m-crest) * .62);
-  margin:0;
+.m-hero-caption-link{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-end;
+  min-height:44px;
+  justify-content:center;
   color:var(--a-text);
-  font-family:var(--a-font);
-  font-size:clamp(1.6rem, 7.4vw, 2.1rem);
-  font-stretch:var(--a-wide);
-  font-weight:600;
-  line-height:1.02;
-  letter-spacing:-.025em;
-  text-shadow:0 2px 18px color-mix(in srgb, var(--a-night) 80%, transparent);
+  text-decoration:none;
 }
-.m-home-motto-line{ display:block; }
-/* Each half of the motto is a pair of lines; the gap between the pairs is wider than inside them, so the second
-   "BİRLİKTE" reads as the start of a new phrase, not the end of "oynarız,". */
-.m-home-motto-line + .m-home-motto-line{ margin-top:.34em; }
-.m-home-motto strong{ display:block; color:var(--a-text); font-weight:800; letter-spacing:-.01em; }
+.m-hero-caption-link:active{ opacity:.7; }
+.m-hero-caption-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+.m-hero-caption-name{
+  font-size:var(--m-t-body);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.m-hero-caption-meta{ color:var(--a-text-2); font-size:.75rem; font-weight:600; line-height:1.35; }
+.m-hero-copy{ position:relative; }
+.m-home-motto{ max-width:14ch; text-shadow:none; }
 .m-home-lede{
   max-width:34ch;
-  margin:16px 0 0;
+  margin:12px 0 0;
   color:var(--a-text-2);
   font-family:var(--a-font);
-  font-size:.95rem;
+  font-size:var(--m-t-body);
   line-height:1.5;
 }
 .m-home-actions{
@@ -398,9 +403,8 @@
   flex-wrap:wrap;
   align-items:center;
   gap:8px 24px;
-  margin:24px 0 0;
+  margin:20px 0 0;
 }
-.m-home-join{ padding:0 24px; }
 .m-home-meet{ white-space:nowrap; }
 
 .m-home-head{ line-height:1.35; }
@@ -409,42 +413,64 @@
   box-sizing:border-box;
   display:flex;
   flex-direction:column;
-  min-height:316px;
+  min-height:268px;
   margin:0 0 32px;
-  padding:24px 0 0;
   color:var(--a-text);
   font-family:var(--a-font);
-  background:linear-gradient(90deg, var(--a-rule-2), transparent 85%) top left / 100% 1px no-repeat;
 }
 .m-next-teams{
   margin:6px 0 0;
   color:var(--a-text);
   font-family:var(--a-font);
   font-size:clamp(1.45rem, 6.4vw, 1.75rem);
-  font-weight:700;
+  font-weight:800;
   line-height:1.12;
-  letter-spacing:-.015em;
+  letter-spacing:-.02em;
   overflow-wrap:break-word;
 }
 .m-next-away{ display:block; }
 .m-next-vs{ color:var(--a-muted); font-size:.7em; font-weight:500; letter-spacing:0; }
 .m-next-team--altair{ color:var(--a-star); }
-.m-next-when{
-  margin:8px 0 0;
-  color:var(--a-text-2);
-  font-family:var(--a-font);
-  font-size:.95rem;
-  line-height:1.4;
+/* Kick-off, a hairline, then the time left: one row that reads "when" and "how long". */
+.m-next-row{
+  --m-next-fig:clamp(1.5rem, 7vw, 2.25rem);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:16px 20px;
+  margin:20px 0 0;
 }
-.m-next-when time{ color:var(--a-text); font-weight:600; }
-.m-next-count{ margin:20px 0 0; }
-.m-next-units{ display:flex; gap:clamp(20px, 7vw, 32px); margin:0; }
+.m-next-when{
+  display:flex;
+  flex-direction:column;
+  margin:0;
+  padding:0 20px 0 0;
+  border-right:1px solid var(--a-rule-2);
+}
+.m-next-time{
+  color:var(--a-text);
+  font-size:var(--m-next-fig);
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.m-next-day{
+  margin:6px 0 0;
+  color:var(--a-muted);
+  font-size:var(--m-t-label);
+  font-weight:600;
+  white-space:nowrap;
+}
+.m-next-count{ margin:0; }
+.m-next-units{ display:flex; gap:clamp(12px, 4vw, 20px); margin:0; }
 .m-next-unit{ display:block; margin:0; }
 .m-next-value{
   display:block;
   color:var(--a-text);
   font-family:var(--a-font);
-  font-size:clamp(2.1rem, 10vw, 2.6rem);
+  font-size:var(--m-next-fig);
   font-weight:800;
   line-height:1;
   letter-spacing:-.02em;
@@ -459,7 +485,7 @@
   font-weight:600;
 }
 .m-next-now{
-  margin:20px 0 0;
+  margin:0;
   color:var(--a-ice);
   font-family:var(--a-font);
   font-size:1.1rem;
@@ -472,82 +498,72 @@
   font-size:1rem;
   line-height:1.5;
 }
-/* The one filled button on the screen; it sits at the foot of the block so every state has the same height. */
+/* The section's one filled button; it sits at the foot of the block so every state has the same height. */
 .m-next-watch{ width:100%; margin:auto 0 0; }
 .m-next > :nth-last-child(2){ margin-bottom:24px; }
 
-.m-home-block{
-  margin:0 0 32px;
-  color:var(--a-text);
-  font-family:var(--a-font);
+/* Status: last result and league place side by side on one hairline, then the form. */
+.m-home-status{ margin:0 0 8px; color:var(--a-text); font-family:var(--a-font); }
+.m-home-stats{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:20px;
+  padding:20px 0 0;
+  background:linear-gradient(90deg, var(--a-rule-2), transparent 92%) top left / 100% 1px no-repeat;
 }
-.m-home-row{ border-top:0; }
-.m-home-name{
-  flex:1 1 auto;
-  min-width:0;
-  margin:0;
-  color:var(--a-text);
-  font-family:var(--a-font);
-  font-size:1rem;
-  font-weight:600;
-  line-height:1.3;
-}
-.m-home-score{
-  flex:none;
-  margin:0;
+.m-home-stat{ min-width:0; margin:0; }
+.m-home-figure{ margin:4px 0 0; color:var(--a-text-2); }
+.m-home-own{ color:var(--a-text); }
+.m-home-rank{ color:var(--a-star); }
+.m-home-sub{
+  margin:8px 0 0;
   color:var(--a-text-2);
-  font-family:var(--a-font);
-  font-size:1.5rem;
-  font-weight:700;
-  line-height:1;
-  letter-spacing:-.01em;
-  font-variant-numeric:tabular-nums;
+  font-size:.875rem;
+  line-height:1.4;
+  overflow-wrap:anywhere;
 }
-.m-home-own{ color:var(--a-text); font-weight:800; }
-.m-home-outcome{
-  flex:none;
-  margin:0;
-  font-family:var(--a-font);
-  font-size:.85rem;
-  font-weight:700;
-}
+.m-home-sub--empty{ color:var(--a-muted); }
+.m-home-name{ color:var(--a-text); font-weight:600; }
+.m-home-outcome{ font-weight:700; white-space:nowrap; }
 .m-home-outcome--w{ color:var(--a-win); }
 .m-home-outcome--l{ color:var(--a-loss); }
 .m-home-outcome--d{ color:var(--a-draw); }
-.m-home-row--altair .m-home-name{ color:var(--a-star); font-weight:700; }
-.m-home-points{
-  flex:none;
-  margin:0;
-  color:var(--a-star);
-  font-family:var(--a-font);
-  font-size:1.5rem;
+.m-home-form{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:20px 0 0; }
+.m-home-form-title{ margin:0; }
+.m-form-letters{ display:flex; gap:6px; }
+/* The desktop's form letters: the outcome colour on a faint wash of itself. */
+.m-form-letter{
+  display:inline-grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  border-radius:var(--a-r1);
+  font-size:var(--m-t-label);
+  font-stretch:var(--a-wide);
   font-weight:800;
-  line-height:1;
-  font-variant-numeric:tabular-nums;
 }
-.m-home-rank{
-  flex:none;
-  min-width:2.4rem;
+.m-form-letter--w{ color:var(--a-win); background:color-mix(in srgb, var(--a-win) 16%, transparent); }
+.m-form-letter--l{ color:var(--a-loss); background:color-mix(in srgb, var(--a-loss) 16%, transparent); }
+.m-form-letter--d{ color:var(--a-draw); background:color-mix(in srgb, var(--a-draw) 16%, transparent); }
+.m-home-more{ margin:8px 0 0; }
+
+/* Squad rail: the players as portraits; the rail runs to the screen edges so it is plain that it scrolls. */
+.m-home-squad{ margin:32px 0 0; }
+.m-home-squad-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 12px; }
+.m-section-title{
   margin:0;
-  color:var(--a-star);
+  color:var(--a-text);
   font-family:var(--a-font);
-  font-size:1.5rem;
+  font-size:var(--m-t-section);
+  font-stretch:var(--a-wide);
   font-weight:800;
-  line-height:1;
-  font-variant-numeric:tabular-nums;
+  line-height:1.15;
+  letter-spacing:-.02em;
 }
-/* The unit is a label next to the value: normal width, small and muted. */
-.m-home-unit{ color:var(--a-muted); font-size:.75rem; font-stretch:100%; font-weight:600; letter-spacing:.04em; }
-.m-home-row--empty{
-  color:var(--a-muted);
-  font-size:.95rem;
-  line-height:1.4;
-}
-.m-home-more{ margin:4px 0 0; }
 /* Freshness line: one fixed line, so it takes the same space with or without a timestamp. */
 .m-home-note{
   min-height:1.4em;
-  margin:8px 0 0;
+  margin:24px 0 0;
   color:var(--a-muted);
   font-family:var(--a-font);
   font-size:.8rem;

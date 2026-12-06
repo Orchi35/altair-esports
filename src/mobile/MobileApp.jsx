@@ -165,7 +165,7 @@ export default function MobileApp() {
     <div className={`m-app${keyboardOpen ? " m-app--keyboard" : ""}${gameMode ? " m-app--game" : ""}`}>
       <a className="skip-link" href="#main-content">{copy.skip}</a>
       <TopBarOverlayProvider initial={overlayGuess} resetKey={route.key}>
-      <ShellTopBar title={heroRoot ? null : title} backHref={backHref} locale={locale} copy={copy}/>
+      <ShellTopBar title={heroRoot ? null : title} wordmark={heroRoot ? route.name === "home" : !title} backHref={backHref} locale={locale} copy={copy}/>
       {route.name === "home" ? <MobileHome locale={locale}/>
         : route.name === "matches" ? <MobileMatches locale={locale} hash={route.hash} matchCenter={matchCenter}/>
           : route.name === "squad" ? <MobileSquad locale={locale}/>

@@ -416,7 +416,7 @@ test("the back arrow steps back through history when it came from its tab, and l
 const overlayBar = "document.querySelector('.m-topbar')?.classList.contains('m-topbar--overlay') === true";
 
 test("top bar is clear over the home hero and solid after it", async () => {
-  // A short screen, so Home can scroll its hero fully behind the bar.
+  // A short screen, so Home scrolls its hero fully behind the bar even when the test roster has no portraits.
   await page.setViewport(390, 560);
   try {
     await freshLoad(`${server.baseUrl}/tr`);
@@ -430,7 +430,7 @@ test("top bar is clear over the home hero and solid after it", async () => {
 });
 
 test("a restored scroll below the hero arrives with a solid bar", async () => {
-  // A short screen, so Home can scroll its hero fully behind the bar.
+  // A short screen, so Home scrolls its hero fully behind the bar even when the test roster has no portraits.
   await page.setViewport(390, 560);
   try {
     await freshLoad(`${server.baseUrl}/tr`);
@@ -450,6 +450,35 @@ test("a restored scroll below the hero arrives with a solid bar", async () => {
     const after = await page.evaluate("scrollY");
     assert.ok(Math.abs(after - before) <= 3, `home scroll ${before} → ${after}`);
     assert.equal(await page.evaluate(overlayBar), false, "the bar is solid over content");
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("home shows the next match above the fold under its portrait hero", async () => {
+  await page.setViewport(390, 844);
+  try {
+    await freshLoad(`${server.baseUrl}/tr`);
+    await page.waitFor("Boolean(document.querySelector('.m-home #m-next-title'))", { message:"home next match" });
+    const title = await page.evaluate(rect("#m-next-title"));
+    const fold = await page.evaluate("innerHeight - document.querySelector('.m-tabbar').getBoundingClientRect().height");
+    assert.ok(title.top < fold, `next match title at ${title.top}, fold at ${fold}`);
+    const hero = await page.evaluate(rect(".m-home-hero"));
+    assert.ok(hero.top <= 0, `the hero starts at the top edge, not ${hero.top}`);
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("home never scrolls sideways at 320 with the longest names", async () => {
+  await page.setViewport(320, 640);
+  try {
+    await freshLoad(`${server.baseUrl}/tr`);
+    await page.waitFor("Boolean(document.querySelector('.m-home #m-next-title'))", { message:"home next match" });
+    await page.evaluate(`document.querySelectorAll('.m-pf-name, .m-next-team, .m-home-name, .m-hero-caption-name').forEach((node) => { node.textContent = "SV Fühlingen-Chorweiler eSports"; }), true`);
+    await page.evaluate(nextFrames);
+    const widths = await page.evaluate("({ scroll:document.documentElement.scrollWidth, inner:innerWidth })");
+    assert.ok(widths.scroll <= widths.inner, `page is ${widths.scroll}px wide at ${widths.inner}px`);
   } finally {
     await page.setViewport(1280, 900);
   }

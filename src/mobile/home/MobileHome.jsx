@@ -9,10 +9,16 @@ import { formatLastUpdated, formatMatchDate, formatMatchTime, formatTimezoneLabe
 import { DEFAULT_COMPETITION, rememberCompetition } from "../matches/competitionModel.js";
 import { getMobileCopy } from "../mobileCopy.js";
 import { useHeroOverlay } from "../shell/topBarOverlay.js";
-import { selectLastResult, selectStanding } from "./homeModel.js";
+import { getPlayerProfileHref, getPositionName, getStandoutStat, getStatBests } from "../../features/squad/leagueRosterModel.js";
+import { useVpgRoster } from "../../hooks/useVpgRoster.js";
+import { PortraitFigure, PortraitRail, RailSkeleton } from "../shared/Portrait.jsx";
+import { dailyHeroImage, portraitPlayers } from "../shared/portraitModel.js";
+import { selectForm, selectLastResult, selectStanding } from "./homeModel.js";
 
 const WEEK_MS = 6 * 24 * 60 * 60 * 1000;
 const UNAVAILABLE_STATUSES = new Set(["error", "unavailable"]);
+const EMPTY_PLAYERS = Object.freeze([]);
+const EMPTY_ROSTER = Object.freeze({ players:EMPTY_PLAYERS, loading:false, error:false });
 
 function newTabProps() {
   return { target:"_blank", rel:"noopener noreferrer" };
@@ -78,6 +84,8 @@ function NextMatch({ hero, status, copy, lang }) {
     : unavailable
       ? copy.unavailable
       : status === "season-ended" ? copy.seasonEnded : copy.noUpcoming;
+  const counting = hero?.kind === "countdown" && hero.parts;
+  const now = hero?.kind === "broadcast" || hero?.kind === "live";
 
   return (
     <section className="m-next" aria-labelledby="m-next-title" aria-busy={loading || undefined}>
@@ -85,22 +93,28 @@ function NextMatch({ hero, status, copy, lang }) {
       {match && !loading ? (
         <>
           <Teams match={match} versus={copy.versus}/>
-          {kickoff && (
-            <p className="m-next-when">
-              <time dateTime={hero.startsAt || undefined}>{kickoff.day} {kickoff.time}</time> {kickoff.zone}
-            </p>
+          {(kickoff || counting || now) && (
+            // The kick-off and the time left read as one line: when, a hairline, how long.
+            <div className="m-next-row">
+              {kickoff && (
+                <p className="m-next-when">
+                  <time className="m-next-time" dateTime={hero.startsAt || undefined}>{kickoff.time}</time>
+                  <span className="m-next-day">{kickoff.day} · {kickoff.zone}</span>
+                </p>
+              )}
+              {counting ? (
+                <Countdown parts={hero.parts} copy={copy}/>
+              ) : now ? (
+                <p className="m-next-now">{copy.matchTime}</p>
+              ) : null}
+            </div>
           )}
-          {hero.kind === "countdown" && hero.parts ? (
-            <Countdown parts={hero.parts} copy={copy}/>
-          ) : hero.kind === "broadcast" || hero.kind === "live" ? (
-            <p className="m-next-now">{copy.matchTime}</p>
-          ) : null}
         </>
       ) : (
         <p className="m-next-message" role="status">{message}</p>
       )}
       <a className="m-btn m-next-watch" href={copy.twitch} {...newTabProps()}>
-        {copy.watch}
+        {copy.watch}<span aria-hidden="true">&nbsp;↗</span>
         <span className="m-sr">{copy.newTab}</span>
       </a>
     </section>
@@ -112,48 +126,156 @@ function LastResult({ lastResult, status, copy }) {
   const unavailable = UNAVAILABLE_STATUSES.has(status);
   const empty = loading ? copy.rowLoading : unavailable ? copy.rowUnavailable : copy.noResult;
   return (
-    <section className="m-home-block" aria-labelledby="m-home-last">
-      <h2 className="m-label m-home-head" id="m-home-last">{copy.lastMatch}</h2>
+    <section className="m-home-stat" aria-labelledby="m-home-last">
+      <h2 className="m-label" id="m-home-last">{copy.lastMatch}</h2>
       {lastResult && !loading ? (
-        <p className="m-row m-home-row">
-          <span className="m-home-name">{lastResult.opponent}</span>
-          <span className="m-home-score">
+        <>
+          <p className="m-figure m-home-figure">
             <span className="m-home-own">{lastResult.score.own}</span>–{lastResult.score.other}
-          </span>
-          <span className={`m-home-outcome m-home-outcome--${lastResult.outcome.toLowerCase()}`}>
-            {copy.outcomes[lastResult.outcome]}
-          </span>
-        </p>
+          </p>
+          <p className="m-home-sub">
+            <span className="m-home-name">{lastResult.opponent}</span>{" "}
+            <span className={`m-home-outcome m-home-outcome--${lastResult.outcome.toLowerCase()}`}>
+              {copy.outcomes[lastResult.outcome]}
+            </span>
+          </p>
+        </>
       ) : (
-        <p className="m-row m-home-row m-home-row--empty" role="status">{empty}</p>
+        <p className="m-home-sub m-home-sub--empty" role="status">{empty}</p>
       )}
     </section>
   );
 }
 
-function League({ standing, status, copy, locale }) {
+function League({ standing, status, copy }) {
   const loading = status === "loading";
   const unavailable = UNAVAILABLE_STATUSES.has(status);
   const empty = loading ? copy.rowLoading : unavailable ? copy.rowUnavailable : copy.noStanding;
-  const teams = standing && !loading ? ` · ${copy.teams(standing.teams)}` : "";
   return (
-    <section className="m-home-block" aria-labelledby="m-home-league">
-      <h2 className="m-label m-home-head" id="m-home-league"><span lang="en">{copy.league}</span>{teams}</h2>
+    <section className="m-home-stat" aria-labelledby="m-home-league">
+      <h2 className="m-label" id="m-home-league">{copy.leaguePosition} · <span lang="en">{copy.league}</span></h2>
       {standing && !loading ? (
-        // The values (place and points) are what a reader looks for, so they are the large figures and the
-        // team name and unit sit beside them, as in the squad list.
-        <p className="m-row m-home-row m-home-row--altair">
-          <span className="m-home-rank">{standing.position}<span className="m-sr">.</span></span>
-          <span className="m-home-name" translate="no">{ALTAIR_TEAM.name}</span>
-          <span className="m-home-points">{standing.points}<span className="m-home-unit"> {copy.pointsShort}</span></span>
-        </p>
+        <>
+          {/* The place is what a reader looks for, so it is the big figure, in ALTAIR's blue. */}
+          <p className="m-figure m-home-figure m-home-rank">{standing.position}.</p>
+          <p className="m-home-sub">{copy.points(standing.points)} · {copy.teams(standing.teams)}</p>
+        </>
       ) : (
-        <p className="m-row m-home-row m-home-row--empty" role="status">{empty}</p>
+        <p className="m-home-sub m-home-sub--empty" role="status">{empty}</p>
       )}
+    </section>
+  );
+}
+
+// The last five results as the desktop shows them: letters for the eye, a sentence in words for screen readers.
+function Form({ form, copy }) {
+  if (!form.length) return null;
+  const words = form.map((item) => copy.outcomes[item]).join(", ");
+  return (
+    <p className="m-home-form">
+      <span className="m-label m-home-form-title" aria-hidden="true">{copy.formTitle}</span>
+      <span className="m-sr">{`${copy.formTitle}, ${copy.formOrder}: ${words}`}</span>
+      <span className="m-form-letters" aria-hidden="true">
+        {form.map((item, index) => (
+          <span className={`m-form-letter m-form-letter--${item.toLowerCase()}`} key={index}>{copy.outcomes[item].charAt(0)}</span>
+        ))}
+      </span>
+    </p>
+  );
+}
+
+function Status({ lastResult, standing, form, status, copy, locale }) {
+  return (
+    <div className="m-home-status">
+      <div className="m-home-stats">
+        <LastResult lastResult={lastResult} status={status} copy={copy}/>
+        <League standing={standing} status={status} copy={copy}/>
+      </div>
+      <Form form={form} copy={copy}/>
       {/* The row shows Elite B (the VPG feed), so the full table opens on Elite B, not the last competition picked. */}
       <a className="m-link m-home-more" href={`${getRoutePath("matches", locale)}#standings`} onClick={() => rememberCompetition(DEFAULT_COMPETITION)}>
         {copy.fullTable}<span aria-hidden="true">&nbsp;→</span>
       </a>
+    </div>
+  );
+}
+
+// The day's player, full bleed under the clear bar. The caption names them once the roster confirms who it is;
+// its space is kept either way, so nothing moves when it fills in.
+function Hero({ heroImage, heroPlayer, bests, locale, copy, heroRef }) {
+  const home = copy.home;
+  const href = heroPlayer ? getPlayerProfileHref(heroPlayer, "vpg", locale) : null;
+  const standout = heroPlayer ? getStandoutStat(heroPlayer, bests) : null;
+  const shown = standout && Number.isFinite(heroPlayer[standout.stat]) ? standout.value : null;
+  const intro = String(home.intro || "").split(/(?<=\.)\s/)[0];
+  return (
+    <section className="m-hero m-home-hero" aria-labelledby="m-home-motto" ref={heroRef}>
+      {heroImage && (
+        <img
+          className="m-hero-img"
+          src={heroImage.src}
+          alt=""
+          width="720"
+          height="900"
+          decoding="async"
+          fetchPriority="high"
+          style={{ objectPosition:heroImage.objectPosition || "50% 0%" }}
+        />
+      )}
+      <p className="m-hero-caption">
+        {heroPlayer && href && (
+          <a className="m-hero-caption-link" href={href}>
+            <span className="m-hero-caption-name" translate="no">{heroPlayer.name}</span>
+            <span className="m-hero-caption-meta">
+              {getPositionName(heroPlayer.position, locale) || copy.squad.noPosition}
+              {shown !== null && <> · {shown} {copy.squad.stats[standout.stat]}</>}
+            </span>
+          </a>
+        )}
+      </p>
+      <div className="m-hero-copy">
+        <h1 className="m-motto m-home-motto" id="m-home-motto">
+          {home.motto.map((line, index) => (
+            <span key={index}>
+              <strong>{line.emphasis}</strong> {line.continuation}{index < home.motto.length - 1 ? " " : ""}
+            </span>
+          ))}
+        </h1>
+        <p className="m-home-lede">{intro}</p>
+        <div className="m-home-actions">
+          <a className="m-btn m-home-join" href={home.discord} {...newTabProps()}>
+            {home.join}<span aria-hidden="true">&nbsp;↗</span>
+            <span className="m-sr">{home.newTab}</span>
+          </a>
+          <a className="m-link m-home-meet" href={getRoutePath("club", locale)}>
+            {home.meet}<span aria-hidden="true">&nbsp;→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// The squad as portraits, in squad order. Loading keeps the rail's height with silhouettes; a failed roster
+// leaves only the link to the full squad.
+function SquadRail({ roster, bests, locale, copy }) {
+  const home = copy.home;
+  const players = roster.error ? [] : portraitPlayers(roster.players, "vpg", locale);
+  return (
+    <section className="m-home-squad" aria-labelledby="m-home-squad">
+      <div className="m-home-squad-head">
+        <h2 className="m-section-title" id="m-home-squad">{home.squadTitle}</h2>
+        <a className="m-link" href={getRoutePath("squad", locale)}>{home.squadAll}<span aria-hidden="true">&nbsp;→</span></a>
+      </div>
+      {roster.loading ? (
+        <RailSkeleton size="rail"/>
+      ) : players.length > 0 ? (
+        <PortraitRail labelledBy="m-home-squad">
+          {players.map((player) => (
+            <PortraitFigure key={player.id} player={player} league="vpg" locale={locale} copy={copy.squad} bests={bests} size="rail"/>
+          ))}
+        </PortraitRail>
+      ) : null}
     </section>
   );
 }
@@ -175,50 +297,49 @@ function FreshnessNote({ updatedAt, status, copy, lang }) {
   );
 }
 
-export function MobileHomeView({ locale, copy, hero, lastResult, standing, status, updatedAt = null }) {
+export function MobileHomeView({
+  locale,
+  copy,
+  hero,
+  lastResult,
+  standing,
+  status,
+  updatedAt = null,
+  heroImage = null,
+  form = [],
+  roster = EMPTY_ROSTER,
+}) {
   const home = copy.home;
   const lang = localeToLangCode(locale);
   // With nothing scheduled, the last result is the freshest news, so it moves above the empty match block.
   // Loading and unavailable keep the usual order: the data may still arrive, and nothing should jump.
   const resultFirst = hero?.kind === "no-match" && status !== "loading" && !UNAVAILABLE_STATUSES.has(status);
-  const last = <LastResult lastResult={lastResult} status={status} copy={home}/>;
   const heroRef = useRef(null);
   useHeroOverlay(heroRef);
+  const players = roster.players || EMPTY_PLAYERS;
+  const bests = useMemo(() => getStatBests(players), [players]);
+  const heroPlayer = heroImage ? players.find((player) => String(player.id) === String(heroImage.id)) || null : null;
+  const statusBlock = <Status lastResult={lastResult} standing={standing} form={form} status={status} copy={home} locale={locale}/>;
 
   return (
-    <main className="m-screen m-home" id="main-content" tabIndex="-1">
-      <section className="m-home-intro" aria-labelledby="m-home-motto" ref={heroRef}>
-        <img className="m-home-crest" src="/altair-crest-384.webp" alt="" width="384" height="384" decoding="async" fetchPriority="high"/>
-        <h1 className="m-home-motto" id="m-home-motto">
-          {home.motto.map((line, index) => (
-            <span className="m-home-motto-line" key={index}>
-              <strong>{line.emphasis}</strong> {line.continuation}{index < home.motto.length - 1 ? " " : ""}
-            </span>
-          ))}
-        </h1>
-        <p className="m-home-lede">{home.intro}</p>
-        <div className="m-home-actions">
-          <a className="m-btn m-btn--outline m-home-join" href={home.discord} {...newTabProps()}>
-            {home.join}
-            <span className="m-sr">{home.newTab}</span>
-          </a>
-          <a className="m-link m-home-meet" href={getRoutePath("club", locale)}>
-            {home.meet}<span aria-hidden="true">&nbsp;→</span>
-          </a>
-        </div>
-      </section>
-
-      {resultFirst && last}
-      <NextMatch hero={hero} status={status} copy={home} lang={lang}/>
-      {!resultFirst && last}
-      <League standing={standing} status={status} copy={home} locale={locale}/>
-      <FreshnessNote updatedAt={updatedAt} status={status} copy={home} lang={lang}/>
+    <main className="m-screen m-home m-screen--hero" id="main-content" tabIndex="-1">
+      <Hero heroImage={heroImage} heroPlayer={heroPlayer} bests={bests} locale={locale} copy={copy} heroRef={heroRef}/>
+      <div className="m-home-body">
+        {resultFirst && statusBlock}
+        <NextMatch hero={hero} status={status} copy={home} lang={lang}/>
+        {!resultFirst && statusBlock}
+        <SquadRail roster={roster} bests={bests} locale={locale} copy={copy}/>
+        <FreshnessNote updatedAt={updatedAt} status={status} copy={home} lang={lang}/>
+      </div>
     </main>
   );
 }
 
 export function MobileHome({ locale }) {
   const { data, loading, failed } = useVpgData();
+  const rosterState = useVpgRoster();
+  // The day's portrait is known before any data, so it is picked once per visit and painted first.
+  const [heroImage] = useState(() => dailyHeroImage(Date.now()));
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 30_000);
@@ -236,6 +357,13 @@ export function MobileHome({ locale }) {
   const hero = { ...heroState, parts:countdown.parts };
   const lastResult = useMemo(() => selectLastResult(data), [data]);
   const standing = useMemo(() => selectStanding(data), [data]);
+  const form = useMemo(() => selectForm(data), [data]);
+  const rosterPlayers = rosterState.data?.players;
+  const roster = useMemo(() => ({
+    players:rosterPlayers || EMPTY_PLAYERS,
+    loading:Boolean(rosterState.loading) && !rosterPlayers,
+    error:Boolean(rosterState.error) && !rosterPlayers,
+  }), [rosterPlayers, rosterState.loading, rosterState.error]);
 
   return (
     <MobileHomeView
@@ -246,6 +374,9 @@ export function MobileHome({ locale }) {
       standing={standing}
       status={matchCenter.meta.status}
       updatedAt={data?.updatedAt || null}
+      heroImage={heroImage}
+      form={form}
+      roster={roster}
     />
   );
 }
