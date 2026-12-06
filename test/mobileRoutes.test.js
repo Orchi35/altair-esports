@@ -97,3 +97,9 @@ test("club story and kit hashes are views; follow stays an anchor", () => {
   assert.equal(isMobileViewHash(club("/en/club", "#follow")), false);
   assert.equal(isMobileViewHash(club("/tr/maclar", "#forma")), false, "club views only on the club route");
 });
+
+test("mobile CSS takes its colours from the Atlas tokens, with no literal colour values", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/mobile/mobile-app.css", import.meta.url), "utf8");
+  assert.deepEqual(css.match(/rgba?\(|hsla?\(|#[0-9a-fA-F]{3,8}\b/g) ?? [], []);
+});

@@ -676,11 +676,11 @@
   background:linear-gradient(180deg, var(--a-panel-2), var(--a-panel) 70%);
   color:var(--a-text);
   font-family:var(--a-font);
-  box-shadow:0 -20px 48px rgba(0, 0, 0, .45);
+  box-shadow:0 -20px 48px color-mix(in srgb, var(--a-night) 45%, transparent);
 }
 /* Where modal dialogs are missing, the closed sheet must still stay hidden. */
 .m-sheet:not([open]){ display:none; }
-.m-sheet::backdrop{ background:rgba(3, 8, 18, .62); }
+.m-sheet::backdrop{ background:color-mix(in srgb, var(--a-night) 62%, transparent); }
 .m-sheet[open]{ animation:m-sheet-in .18s ease-out; }
 .m-sheet[open]::backdrop{ animation:m-fade-in .18s ease-out; }
 @keyframes m-sheet-in{ from{ transform:translateY(24px); opacity:0; } }
