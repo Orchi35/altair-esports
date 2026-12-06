@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { isKeyboardOpen } from "../src/mobile/shell/keyboard.js";
 import { selectLastResult, selectStanding } from "../src/mobile/home/homeModel.js";
 import { loadWeeklyLeaders, topEntries } from "../src/mobile/play/leaderboardModel.js";
-import { COMPETITIONS, selectCompetitionView } from "../src/mobile/matches/competitionModel.js";
+import { COMPETITIONS, DEFAULT_COMPETITION, getRememberedCompetition, rememberCompetition, selectCompetitionView } from "../src/mobile/matches/competitionModel.js";
 
 test("keyboard is open when the visual viewport shrinks by more than 150px", () => {
   assert.equal(isKeyboardOpen(500, 844), true);
@@ -214,4 +214,14 @@ test("weekly leaders load the top three and never throw", async () => {
   assert.deepEqual(await loadWeeklyLeaders(async () => ({ ok:true, json:async () => { throw new SyntaxError("bad json"); } }), signal), []);
   assert.deepEqual(await loadWeeklyLeaders(ok({}), signal), []);
   assert.deepEqual(await loadWeeklyLeaders(ok(null), signal), []);
+});
+
+test("Matches remembers the competition picked last, and a link can pick one before it opens", () => {
+  assert.equal(getRememberedCompetition(), DEFAULT_COMPETITION);
+  rememberCompetition("nex");
+  assert.equal(getRememberedCompetition(), "nex");
+  // An unknown id falls back to the first competition, as getCompetition does.
+  rememberCompetition("no-such-league");
+  assert.equal(getRememberedCompetition(), "vpg-elite");
+  rememberCompetition(DEFAULT_COMPETITION);
 });

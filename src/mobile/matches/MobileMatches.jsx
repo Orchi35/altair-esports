@@ -8,7 +8,7 @@ import { formatLastUpdated, formatTimezoneLabel } from "../../utils/dateTime.js"
 import { getMobileCopy } from "../mobileCopy.js";
 import { getMatchesViewFromHash } from "../mobileRoutes.js";
 import { CompetitionSheet } from "./CompetitionSheet.jsx";
-import { DEFAULT_COMPETITION, getCompetition, MATCH_VIEWS, selectCompetitionView } from "./competitionModel.js";
+import { getCompetition, getRememberedCompetition, MATCH_VIEWS, rememberCompetition, selectCompetitionView } from "./competitionModel.js";
 
 const TIMEZONE = "Europe/Istanbul";
 const SOURCE_COPY = Object.freeze({ "vpg-elite":"vpg", "vpg-cup":"vpg", nex:"nex", "eml-archive":"eml" });
@@ -256,16 +256,16 @@ export function MobileMatchesView({ locale, copy, competition, view, data, onCom
   );
 }
 
-// The last competition and view survive a trip to another tab, so the restored scroll position
-// lands on the same page the reader left.
-const remembered = { competition:DEFAULT_COMPETITION, view:"standings" };
+// The last competition (competitionModel) and view survive a trip to another tab, so the restored scroll
+// position lands on the same page the reader left.
+const remembered = { view:"standings" };
 
 export function MobileMatches({ locale, hash, matchCenter }) {
   // Each feed starts fetching when its hook mounts, so all of them are read here, as on desktop.
   const vpg = useVpgData();
   const vpgCup = useVpgCupData();
   const nex = useNexData();
-  const [competition, setCompetition] = useState(() => remembered.competition);
+  const [competition, setCompetition] = useState(getRememberedCompetition);
   const [view, setView] = useState(() => getMatchesViewFromHash(hash) || remembered.view);
   const [seenHash, setSeenHash] = useState(hash);
   if (hash !== seenHash) {
@@ -287,7 +287,7 @@ export function MobileMatches({ locale, hash, matchCenter }) {
   );
 
   const chooseCompetition = (id) => {
-    remembered.competition = id;
+    rememberCompetition(id);
     setCompetition(id);
   };
 

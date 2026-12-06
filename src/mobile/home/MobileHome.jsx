@@ -6,6 +6,7 @@ import { resolveHeroState } from "../../features/hero/heroState.js";
 import { useHeroCountdown } from "../../features/hero/useHeroCountdown.js";
 import { useVpgData } from "../../hooks/useVpgData.js";
 import { formatLastUpdated, formatMatchDate, formatMatchTime, formatTimezoneLabel } from "../../utils/dateTime.js";
+import { DEFAULT_COMPETITION, rememberCompetition } from "../matches/competitionModel.js";
 import { getMobileCopy } from "../mobileCopy.js";
 import { selectLastResult, selectStanding } from "./homeModel.js";
 
@@ -147,7 +148,8 @@ function League({ standing, status, copy, locale }) {
       ) : (
         <p className="m-row m-home-row m-home-row--empty" role="status">{empty}</p>
       )}
-      <a className="m-link m-home-more" href={`${getRoutePath("matches", locale)}#standings`}>
+      {/* The row shows Elite B (the VPG feed), so the full table opens on Elite B, not the last competition picked. */}
+      <a className="m-link m-home-more" href={`${getRoutePath("matches", locale)}#standings`} onClick={() => rememberCompetition(DEFAULT_COMPETITION)}>
         {copy.fullTable}<span aria-hidden="true">&nbsp;→</span>
       </a>
     </section>

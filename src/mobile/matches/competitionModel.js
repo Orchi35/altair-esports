@@ -21,6 +21,14 @@ export function getCompetition(id) {
   return COMPETITIONS.find((competition) => competition.id === id) || COMPETITIONS[0];
 }
 
+// The competition the Matches screen opens on: the last one picked, kept for the page's lifetime so a trip to
+// another tab comes back to it. A link into Matches for one competition (Home's league row) picks it first.
+let rememberedCompetition = DEFAULT_COMPETITION;
+export const getRememberedCompetition = () => rememberedCompetition;
+export function rememberCompetition(id) {
+  rememberedCompetition = getCompetition(id).id;
+}
+
 // Same source pages the desktop match centre links to.
 const VPG_TEAM_MATCHES = "https://virtualprogaming.com/team/ALTAIR-eSports/matches";
 const VPG_ELITE_TABLE = "https://virtualprogaming.com/league/Elite-B";

@@ -317,3 +317,25 @@ test("the squad tab keeps its scroll position across a trip to Matches", async (
     await page.setViewport(1280, 900);
   }
 });
+
+test("Home's full table link opens the Elite B standings, whatever Matches showed last", async () => {
+  await page.setViewport(390, 844);
+  try {
+    await freshLoad(`${server.baseUrl}/tr/maclar`);
+    await page.waitFor("Boolean(document.querySelector('.m-picker'))", { message:"competition picker" });
+    await page.clickTrusted(".m-picker");
+    await page.waitFor(sheetOpen, { message:"competition sheet open" });
+    await page.evaluate("[...document.querySelectorAll('.m-sheet-option')].find((option) => option.textContent.includes('Nex')).click(), true");
+    await page.waitFor(`!(${sheetOpen}) && document.querySelector('.m-picker').textContent.includes('Nex')`, { message:"Nex picked" });
+    await page.clickTrusted('.m-seg button:nth-child(3)');
+    await page.clickTrusted('.m-tabbar a[href="/tr"]');
+    await page.waitFor("Boolean(document.querySelector('.m-home .m-home-more'))", { message:"home league row" });
+    await page.clickTrusted(".m-home .m-home-more");
+    await page.waitFor("location.pathname === '/tr/maclar' && Boolean(document.querySelector('.m-picker'))", { message:"matches from home" });
+    assert.equal(await page.evaluate("location.hash"), "#standings");
+    assert.match(await page.evaluate("document.querySelector('.m-picker').textContent"), /Elite B/);
+    assert.equal(await page.evaluate("document.querySelector('.m-seg button[aria-pressed=true]').textContent"), "Puan");
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
