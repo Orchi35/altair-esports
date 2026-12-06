@@ -34,7 +34,7 @@ function formatKickoff(match, startsAt, remainingMs, lang) {
 // Each side's mark: the club crest for ALTAIR, the opponent's logo when the feed has one, otherwise its monogram.
 function Badge({ team, altair }) {
   if (altair) {
-    return <span className="m-vs-badge m-vs-badge--crest"><img src="/altair-crest-96.webp" alt="" width="96" height="96" decoding="async"/></span>;
+    return <span className="m-vs-badge m-vs-badge--crest"><img src="/altair-brand-logo-240.webp" alt="" width="240" height="240" decoding="async" loading="lazy"/></span>;
   }
   if (team?.logo) {
     return <span className="m-vs-badge"><img src={team.logo} alt="" width="96" height="96" decoding="async" loading="lazy"/></span>;
@@ -136,14 +136,14 @@ function LastResult({ lastResult, status, copy }) {
   const empty = loading ? copy.rowLoading : unavailable ? copy.rowUnavailable : copy.noResult;
   return (
     <section className="m-home-stat" aria-labelledby="m-home-last">
-      <h2 className="m-label" id="m-home-last">{copy.lastMatch}</h2>
+      <h2 className="m-label m-home-stat-label" id="m-home-last">{copy.lastMatch}</h2>
       {lastResult && !loading ? (
         <>
           <p className="m-figure m-home-figure">
             <span className="m-home-own">{lastResult.score.own}</span>–{lastResult.score.other}
           </p>
           <p className="m-home-sub">
-            <span className="m-home-name">{lastResult.opponent}</span>{" "}
+            <span className="m-home-name">{lastResult.opponent}</span>{" · "}
             <span className={`m-home-outcome m-home-outcome--${lastResult.outcome.toLowerCase()}`}>
               {copy.outcomes[lastResult.outcome]}
             </span>
@@ -156,13 +156,13 @@ function LastResult({ lastResult, status, copy }) {
   );
 }
 
-function League({ standing, status, copy, locale }) {
+function League({ standing, status, copy }) {
   const loading = status === "loading";
   const unavailable = UNAVAILABLE_STATUSES.has(status);
   const empty = loading ? copy.rowLoading : unavailable ? copy.rowUnavailable : copy.noStanding;
   return (
     <section className="m-home-stat" aria-labelledby="m-home-league">
-      <h2 className="m-label" id="m-home-league">{copy.leaguePosition} · <span lang="en">{copy.league}</span></h2>
+      <h2 className="m-label m-home-stat-label" id="m-home-league">{copy.leaguePosition}</h2>
       {standing && !loading ? (
         <>
           {/* The place is what a reader looks for, so it is the big figure, in ALTAIR's blue. */}
@@ -172,10 +172,6 @@ function League({ standing, status, copy, locale }) {
       ) : (
         <p className="m-home-sub m-home-sub--empty" role="status">{empty}</p>
       )}
-      {/* The column shows Elite B (the VPG feed), so the full table opens on Elite B, not the last competition picked. */}
-      <a className="m-link m-home-more" href={`${getRoutePath("matches", locale)}#standings`} onClick={() => rememberCompetition(DEFAULT_COMPETITION)}>
-        {copy.fullTable}<span aria-hidden="true">&nbsp;→</span>
-      </a>
     </section>
   );
 }
@@ -190,7 +186,7 @@ function Form({ form, copy }) {
       <span className="m-sr">{`${copy.formTitle}, ${copy.formOrder}: ${words}`}</span>
       <span className="m-form-letters" aria-hidden="true">
         {form.map((item, index) => (
-          <span className={`m-form-letter m-form-letter--${item.toLowerCase()}`} key={index}>{copy.outcomes[item].charAt(0)}</span>
+          <span className={`m-form-letter m-form-letter--${item.toLowerCase()}${index === form.length - 1 ? " m-form-letter--newest" : ""}`} key={index} style={{ "--m-form-age":form.length - 1 - index }}>{copy.outcomes[item].charAt(0)}</span>
         ))}
       </span>
     </p>
@@ -200,11 +196,19 @@ function Form({ form, copy }) {
 function Status({ lastResult, standing, form, status, copy, locale }) {
   return (
     <div className="m-home-status">
-      <div className="m-home-stats">
-        <LastResult lastResult={lastResult} status={status} copy={copy}/>
-        <League standing={standing} status={status} copy={copy} locale={locale}/>
+      {/* One score band, as on the desktop: a band of light with rules fading at both ends, the two figures split by
+          a fading line, and the form on its own track inside. */}
+      <div className="m-home-band">
+        <div className="m-home-stats">
+          <LastResult lastResult={lastResult} status={status} copy={copy}/>
+          <League standing={standing} status={status} copy={copy}/>
+        </div>
+        <Form form={form} copy={copy}/>
       </div>
-      <Form form={form} copy={copy}/>
+      {/* The figures are Elite B (the VPG feed), so the link opens Elite B, not the last competition picked. */}
+      <a className="m-link m-home-more" href={`${getRoutePath("matches", locale)}#standings`} onClick={() => rememberCompetition(DEFAULT_COMPETITION)}>
+        {copy.leagueTable}<span aria-hidden="true">&nbsp;→</span>
+      </a>
     </div>
   );
 }
@@ -218,9 +222,29 @@ function Hero({ locale, copy, heroRef }) {
   const lede = cut > 0 ? intro.slice(0, cut + 1) : intro;
   return (
     <section className="m-hero m-home-hero" aria-labelledby="m-home-motto">
-      <span className="m-rays m-home-rays" aria-hidden="true"/>
-      {/* The bar stays clear only while the crest is under it; type never slides beneath the wordmark. */}
-      <img className="m-home-crest" src="/altair-crest-384.webp" alt="" width="384" height="384" decoding="async" fetchPriority="high" ref={heroRef}/>
+      {/* The desktop hero's logo, lit from behind as on the desktop: haze, a corona of rays, a bloom and a white core
+          behind it, and light pooling on the ground under it. The bar stays clear only while the logo is under it. */}
+      <div className="m-home-art">
+        <span className="m-backlight" aria-hidden="true">
+          <span className="m-backlight-haze"/>
+          <span className="m-backlight-rays"/>
+          <span className="m-backlight-bloom"/>
+          <span className="m-backlight-core"/>
+          <span className="m-backlight-floor"/>
+        </span>
+        <img
+          className="m-home-crest"
+          src="/altair-brand-logo-480.webp"
+          srcSet="/altair-brand-logo-240.webp 240w, /altair-brand-logo-480.webp 480w"
+          sizes="(min-width:768px) 260px, 58vw"
+          alt=""
+          width="480"
+          height="480"
+          decoding="async"
+          fetchPriority="high"
+          ref={heroRef}
+        />
+      </div>
       <div className="m-hero-copy">
         <h1 className="m-motto m-home-motto" id="m-home-motto">
           {home.motto.map((line, index) => (

@@ -93,10 +93,10 @@ test("top bar and home use the current club crest and the metallic wordmark, not
   const heroRoot = renderToStaticMarkup(React.createElement(MobileTopBar, { title:null, wordmark:false, locale:"tr", copy }));
   assert.match(heroRoot, /src="\/altair-crest-96\.webp"/);
   assert.doesNotMatch(heroRoot, /altair-wordmark/, "only Home names the club in the bar");
-  // The Home hero is the current crest in light, not the old 3D logo.
+  // The Home hero is the desktop hero's large brand logo in light (the bar keeps the small UI crest), not the old 3D logo.
   const screen = renderHome({ hero:null, lastResult:null, standing:null, status:"loading" });
   assert.doesNotMatch(screen, /logo-3d/);
-  assert.match(screen, /src="\/altair-crest-384\.webp"/);
+  assert.match(screen, /src="\/altair-brand-logo-480\.webp"/);
 });
 
 const HOME_MATCH = {
@@ -561,14 +561,18 @@ test("home opens on the crest and the motto", () => {
   const markup = renderHome(homeBase);
   const hero = markup.match(/<section class="m-hero m-home-hero"[\s\S]*?<\/section>/);
   assert.ok(hero, "home hero");
-  assert.match(hero[0], /<img[^>]*class="m-home-crest"[^>]*src="\/altair-crest-384\.webp"/);
+  // The desktop hero's own logo, in the desktop's backlight, so the mark belongs to the scene instead of sitting on it.
+  assert.match(hero[0], /<div class="m-home-art"><span class="m-backlight" aria-hidden="true">/);
+  assert.match(hero[0], /<img[^>]*class="m-home-crest"[^>]*src="\/altair-brand-logo-480\.webp"/);
+  assert.match(hero[0], /<img[^>]*class="m-home-crest"[^>]*srcSet="\/altair-brand-logo-240\.webp 240w, \/altair-brand-logo-480\.webp 480w"/i);
   assert.match(hero[0], /<img[^>]*class="m-home-crest"[^>]*alt=""/);
+  assert.doesNotMatch(hero[0], /altair-crest-384/);
   assert.match(hero[0], /<h1 class="m-motto/);
 });
 
 test("home form reads in words", () => {
   const markup = renderHome({ ...homeBase, form:["L", "L", "D", "L", "W"] });
-  const letters = [...markup.matchAll(/class="m-form-letter m-form-letter--[wdl]"[^>]*>([^<]+)</g)].map((match) => match[1]);
+  const letters = [...markup.matchAll(/class="m-form-letter m-form-letter--[wdl][^"]*"[^>]*>([^<]+)</g)].map((match) => match[1]);
   assert.deepEqual(letters, ["M", "M", "B", "M", "G"]);
   assert.match(markup, /eskiden yeniye: Mağlubiyet, Mağlubiyet, Beraberlik, Mağlubiyet, Galibiyet/);
 });
@@ -587,7 +591,7 @@ test("home's next match is a face-off: the club crest against the opponent's mar
   const time = stage.indexOf("m-next-time");
   const away = stage.indexOf("TSV Buchbach");
   assert.ok(altair >= 0 && altair < time && time < away, "home side, kick-off, away side");
-  assert.match(stage, /<img[^>]*src="\/altair-crest-96\.webp"[^>]*alt=""/);
+  assert.match(stage, /<img[^>]*src="\/altair-brand-logo-240\.webp"[^>]*alt=""/);
   assert.match(stage, /<span class="m-vs-mono" aria-hidden="true">TB<\/span>/);
   assert.match(stage, /<span class="m-sr">vs <\/span>/, "a screen reader hears home vs away");
 });
@@ -597,4 +601,31 @@ test("an opponent with a logo shows its logo instead of a monogram", () => {
   const stage = faceOff(renderHome({ ...homeBase, hero:{ kind:"countdown", match, startsAt:match.startsAt, parts:{ days:1, hours:2, minutes:3, seconds:0 } } }));
   assert.match(stage, /<img[^>]*src="\/teams\/tsv\.png"[^>]*alt=""/);
   assert.doesNotMatch(stage, /m-vs-mono/);
+});
+
+test("the tab bar has one lens, placed on the current tab by its index, so it slides when the tab changes", () => {
+  const markup = renderToStaticMarkup(React.createElement(MobileTabBar, { active:"play", locale:"tr", copy:getMobileCopy("tr") }));
+  assert.equal((markup.match(/class="m-tab-lens"/g) || []).length, 1, "one lens");
+  assert.ok(markup.includes('<span class="m-tab-lens" aria-hidden="true" style="--m-tab-index:3"></span>'), "play is the fourth tab");
+  const none = renderToStaticMarkup(React.createElement(MobileTabBar, { active:null, locale:"tr", copy:getMobileCopy("tr") }));
+  assert.ok(!none.includes("m-tab-lens"), "no lens outside the tabs");
+});
+
+test("home's standing reads as one score band: two matching columns and the form inside, the table link under it", () => {
+  const markup = renderHome({
+    ...homeBase,
+    lastResult:{ opponent:"MBK FOLD", outcome:"W", score:{ own:3, other:0 } },
+    standing:{ position:8, points:66, teams:26 },
+    form:["L", "L", "D", "L", "W"],
+  });
+  const band = markup.match(/<div class="m-home-band">[\s\S]*?<\/p><\/div>/)?.[0] || "";
+  assert.ok(band.includes('id="m-home-last"') && band.includes('id="m-home-league"') && band.includes("m-form-letters"), "both figures and the form sit in the band");
+  // Each column is label, figure, one line: the competition moves out of the label into the link that opens it.
+  assert.match(markup, /<h2 class="m-label m-home-stat-label" id="m-home-league">Lig sırası<\/h2>/);
+  assert.match(markup, /<p class="m-home-sub"><span class="m-home-name">MBK FOLD<\/span> · <span class="m-home-outcome m-home-outcome--w">Galibiyet<\/span><\/p>/);
+  const link = markup.indexOf("Elite B tablosu");
+  assert.ok(link > markup.indexOf("m-form-letters"), "the table link follows the band");
+  assert.ok(!band.includes("m-home-more"), "the link is outside the band");
+  // The newest result is the brightest; older ones step down.
+  assert.match(markup, /m-form-letter m-form-letter--w m-form-letter--newest/);
 });

@@ -1,6 +1,7 @@
 /* Mobile app shell. Every class sets its own font, margin and colour so legacy element rules cannot leak in. */
 .m-app{
-  --m-tabbar-h:calc(58px + env(safe-area-inset-bottom, 0px));
+  /* The space kept under every screen for the floating tab bar: its height, its gap off the edge, the safe area. */
+  --m-tabbar-h:calc(64px + 12px + env(safe-area-inset-bottom, 0px));
   --m-topbar-h:52px;
   /* One type scale for every screen: label, body, row title, section title, figure, hero. */
   --m-t-label:.8125rem;
@@ -65,10 +66,10 @@
   gap:12px;
   height:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px));
   padding:env(safe-area-inset-top, 0px) 16px 0;
-  background:color-mix(in srgb, var(--a-night) 78%, transparent);
-  -webkit-backdrop-filter:blur(14px);
-  backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--a-rule);
+  background:color-mix(in srgb, var(--a-night) 62%, transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  border-bottom:1px solid color-mix(in srgb, var(--a-text) 8%, transparent);
 }
 /* Over a hero the bar is clear: only a soft night shade at the top keeps the status bar and crest legible. */
 .m-topbar{ transition:background-color .2s ease, border-color .2s ease; }
@@ -120,20 +121,30 @@
 }
 .m-screen:focus{ outline:none; }
 
+/* The tab bar floats: a capsule of glass off the bottom edge, the page visible through it, a light edge on top and
+   a soft shadow under it. On a tablet it keeps a phone's width, centred. */
 .m-tabbar{
   position:fixed;
-  right:0;
-  bottom:0;
-  left:0;
+  right:max(12px, calc(50% - 260px));
+  bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+  left:max(12px, calc(50% - 260px));
   z-index:50;
   display:grid;
   grid-template-columns:repeat(5, 1fr);
-  height:var(--m-tabbar-h);
-  padding-bottom:env(safe-area-inset-bottom, 0px);
-  background:color-mix(in srgb, var(--a-night) 82%, transparent);
-  -webkit-backdrop-filter:blur(18px);
-  backdrop-filter:blur(18px);
-  border-top:1px solid var(--a-rule);
+  box-sizing:border-box;
+  height:64px;
+  padding:0 6px;
+  border:1px solid color-mix(in srgb, var(--a-text) 12%, transparent);
+  border-radius:999px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--a-text) 9%, transparent), transparent 55%),
+    color-mix(in srgb, var(--a-night) 58%, transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);
+  backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--a-text) 18%, transparent),
+    0 22px 44px -18px color-mix(in srgb, var(--a-night) 95%, transparent);
+  isolation:isolate;
 }
 .m-tab{
   display:flex;
@@ -152,23 +163,27 @@
   transition:color .18s ease;
   -webkit-tap-highlight-color:transparent;
 }
-.m-tab{ position:relative; }
+.m-tab{ position:relative; isolation:isolate; }
 .m-tab svg{ transition:transform .18s ease; }
 .m-tab:active svg{ transform:scale(.9); }
-/* The current tab gets a short bar of light on the bar's top edge, above its icon, as well as its colour. */
+/* The current tab sits in a lens of brighter glass. There is one lens for the bar, moved by the tab's index, so
+   on a tab change it slides across with a little overshoot. The bar's own padding is 6px each side. */
 .m-tab[aria-current]{ color:var(--a-ice); }
-.m-tab[aria-current]::before{
-  content:"";
+.m-tab{ z-index:1; }
+.m-tab-lens{
   position:absolute;
-  top:-1px;
-  left:50%;
-  width:24px;
-  height:2px;
-  border-radius:0 0 2px 2px;
-  background:var(--a-ice);
-  box-shadow:0 0 12px 1px color-mix(in srgb, var(--a-star) 70%, transparent);
-  transform:translateX(-50%);
+  top:6px;
+  bottom:6px;
+  left:6px;
+  width:calc((100% - 12px) / 5);
+  border-radius:999px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 22%, transparent), color-mix(in srgb, var(--a-ice) 8%, transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 16%, transparent);
+  transform:translateX(calc(var(--m-tab-index, 0) * 100%));
+  transition:transform .36s cubic-bezier(.3, 1.25, .5, 1);
+  pointer-events:none;
 }
+@media (forced-colors:active){ .m-tab-lens{ outline:1px solid CanvasText; background:none; } }
 .m-tab:focus-visible,
 .m-back:focus-visible,
 .m-mark:focus-visible{ outline:2px solid var(--a-ice); outline-offset:-2px; }
@@ -240,6 +255,19 @@
   color:transparent;
   -webkit-text-fill-color:transparent;
 }
+/* Headings break into even lines; paragraphs avoid a lone last word. */
+.m-motto > span,
+.m-section-title,
+.m-cl-h,
+.m-cl-title,
+.m-hero-title,
+.m-sq-hero-name{ text-wrap:balance; }
+.m-home-lede,
+.m-cl-text,
+.m-pl-desc,
+.m-pl-tagline,
+.m-next-message,
+.m-sq-note{ text-wrap:pretty; }
 /* Figures carry a soft glow of their own colour, as lit numerals on a scoreboard. */
 .m-figure{ text-shadow:0 0 28px color-mix(in srgb, currentColor 32%, transparent); }
 @media (forced-colors:active){
@@ -460,22 +488,63 @@
   text-align:center;
 }
 .m-home-hero .m-hero-copy{ display:flex; flex-direction:column; align-items:center; }
-.m-home-rays{
-  top:calc(var(--m-topbar-h) - 150px);
-  left:50%;
-  right:auto;
-  width:640px;
-  height:640px;
-  transform:translateX(-50%);
+/* The desktop hero's logo and its backlight, rebuilt in the phone's tokens: a wide haze, a corona of fine rays,
+   a blue bloom and a white core directly behind the logo, and a pool of light on the ground under it. The logo's
+   own edge catches that light (rim light), so it reads as lit by the scene, not placed on it. */
+.m-home-art{
+  position:relative;
+  isolation:isolate;
+  width:clamp(196px, 58vw, 248px);
+  aspect-ratio:1;
+  margin:0 0 20px;
+}
+.m-backlight{ position:absolute; inset:-46%; z-index:-1; pointer-events:none; }
+.m-backlight > span{ position:absolute; border-radius:50%; mix-blend-mode:screen; }
+.m-backlight-haze{
+  inset:-20%;
+  background:radial-gradient(circle, color-mix(in srgb, var(--a-star) 34%, transparent) 0%, color-mix(in srgb, var(--a-star) 18%, transparent) 26%, color-mix(in srgb, var(--a-star) 6%, transparent) 46%, transparent 64%);
+}
+.m-backlight-rays{
+  inset:6%;
+  opacity:.75;
+  background:
+    repeating-conic-gradient(from 3deg, color-mix(in srgb, var(--a-ice) 24%, transparent) 0deg .8deg, transparent .8deg 9deg),
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--a-ice) 13%, transparent) 0deg 2.2deg, transparent 2.2deg 17deg);
+  -webkit-mask:radial-gradient(circle, transparent 21%, var(--a-night) 29%, color-mix(in srgb, var(--a-night) 55%, transparent) 44%, transparent 66%);
+  mask:radial-gradient(circle, transparent 21%, var(--a-night) 29%, color-mix(in srgb, var(--a-night) 55%, transparent) 44%, transparent 66%);
+  filter:blur(1.2px);
+}
+.m-backlight-bloom{
+  inset:20%;
+  background:radial-gradient(circle, color-mix(in srgb, var(--a-ice) 62%, transparent) 0%, color-mix(in srgb, var(--a-star) 36%, transparent) 24%, color-mix(in srgb, var(--a-star) 16%, transparent) 44%, transparent 68%);
+  filter:blur(10px);
+}
+.m-backlight-core{
+  inset:31%;
+  background:radial-gradient(circle, var(--a-text) 0%, color-mix(in srgb, var(--a-text) 92%, transparent) 22%, color-mix(in srgb, var(--a-ice) 55%, transparent) 44%, transparent 70%);
+  filter:blur(14px);
+}
+.m-backlight-floor{
+  top:76%;
+  right:24%;
+  left:24%;
+  height:9%;
+  background:radial-gradient(ellipse at center, color-mix(in srgb, var(--a-ice) 42%, transparent) 0%, color-mix(in srgb, var(--a-star) 16%, transparent) 45%, transparent 72%);
+  filter:blur(10px);
 }
 .m-home-crest{
+  position:relative;
   display:block;
-  width:clamp(112px, 34vw, 144px);
+  width:100%;
   height:auto;
   aspect-ratio:1;
-  margin:0 0 24px;
-  filter:drop-shadow(0 18px 44px color-mix(in srgb, var(--a-star) 55%, transparent));
+  filter:
+    drop-shadow(0 0 1px color-mix(in srgb, var(--a-text) 95%, transparent))
+    drop-shadow(0 0 10px color-mix(in srgb, var(--a-ice) 60%, transparent))
+    drop-shadow(0 0 34px color-mix(in srgb, var(--a-star) 40%, transparent))
+    drop-shadow(0 30px 34px color-mix(in srgb, var(--a-night) 60%, transparent));
 }
+@media (forced-colors:active){ .m-backlight{ display:none; } }
 .m-home-motto{ max-width:none; font-size:clamp(2.25rem, 10.4vw, 2.75rem); text-shadow:none; }
 .m-home-lede{
   max-width:32ch;
@@ -497,6 +566,16 @@
 /* Home's one entrance: the crest fades in, then the motto, the line and the actions rise 12px into place,
    60ms apart, all done within 450ms. Nothing else on the phone moves on its own. */
 @keyframes m-rise{ from{ opacity:0; transform:translateY(12px); } }
+/* Scroll-driven depth, where the browser has scroll timelines: the logo settles back and dims as the page leaves
+   it, and the picture heroes move slower than the page. Tied to scroll position, never to time, and off for
+   reduced motion. */
+@keyframes m-art-settle{ to{ transform:translateY(24px) scale(.84); opacity:.18; } }
+@keyframes m-hero-drift{ to{ transform:translateY(96px) scale(1.04); } }
+@supports (animation-timeline: scroll()){
+  .m-home-art{ animation:m-art-settle linear both; animation-timeline:scroll(root); animation-range:0 380px; }
+  .m-sq-hero .m-hero-img,
+  .m-pl-hero .m-hero-img{ animation:m-hero-drift linear both; animation-timeline:scroll(root); animation-range:0 480px; }
+}
 .m-home-hero .m-home-crest{ animation:m-fade-in .45s ease-out both; }
 .m-home-hero .m-home-motto{ animation:m-rise .27s ease-out .06s both; }
 .m-home-hero .m-home-lede{ animation:m-rise .27s ease-out .12s both; }
@@ -531,6 +610,15 @@
   transform:translateX(-50%);
   background:radial-gradient(50% 50% at 50% 48%, color-mix(in srgb, var(--a-star) 20%, transparent), transparent);
   pointer-events:none;
+}
+/* The face-off sizes to its own width, not the screen's: narrow, the marks and names step down. */
+.m-next{ container-type:inline-size; }
+@container (max-width:340px){
+  .m-vs-badge{ width:60px; height:60px; }
+  .m-vs-badge img{ width:46px; height:46px; }
+  .m-vs-badge--crest img{ width:66px; height:66px; }
+  .m-vs-mono{ font-size:1.125rem; }
+  .m-vs-name{ font-size:var(--m-t-label); }
 }
 .m-vs{
   display:grid;
@@ -645,49 +733,102 @@
 .m-next-watch{ width:100%; margin:auto 0 0; text-align:center; }
 .m-next > :nth-last-child(2){ margin-bottom:24px; }
 
-/* Status: last result and league place side by side, then the form. Space separates the blocks, not rules. */
+/* Status as the desktop's score band: a band of light across the screen with rules that fade at both ends, the
+   last result and the league place as two matching columns (label, figure, one line) split by a fading line, and
+   the form on a track of its own inside the band. The link to the table sits centred under it. */
 .m-home-status{ margin:0 0 40px; color:var(--a-text); font-family:var(--a-font); }
+.m-home-band{
+  position:relative;
+  isolation:isolate;
+  padding:28px 0 26px;
+  background:
+    linear-gradient(90deg, transparent, var(--a-rule-2) 22%, var(--a-rule-2) 78%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--a-rule-2) 22%, var(--a-rule-2) 78%, transparent) bottom / 100% 1px no-repeat;
+}
+.m-home-band::before{
+  content:"";
+  position:absolute;
+  inset:0 calc(var(--m-side) * -1);
+  z-index:-1;
+  background:radial-gradient(60% 70% at 50% 42%, color-mix(in srgb, var(--a-star) 14%, transparent), transparent);
+  pointer-events:none;
+}
 .m-home-stats{
+  position:relative;
   display:grid;
   grid-template-columns:repeat(2, minmax(0, 1fr));
-  gap:20px;
+  gap:0 24px;
+}
+.m-home-stats::after{
+  content:"";
+  position:absolute;
+  top:4px;
+  bottom:4px;
+  left:50%;
+  width:1px;
+  background:linear-gradient(180deg, transparent, var(--a-rule-2) 30%, var(--a-rule-2) 70%, transparent);
 }
 /* Home keeps one centre line from the crest down: the two figures, the form and the freshness line sit on it. */
-.m-home-stat{ min-width:0; margin:0; text-align:center; }
-.m-home-figure{ margin:4px 0 0; color:var(--a-text-2); }
+.m-home-stat{ display:flex; flex-direction:column; align-items:center; min-width:0; margin:0; text-align:center; }
+.m-home-stat-label{ margin:0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; letter-spacing:.02em; }
+.m-home-figure{ margin:10px 0 0; color:var(--a-text-2); font-size:clamp(2.5rem, 12vw, 3rem); }
 .m-home-own{ color:var(--a-text); }
 .m-home-rank{ color:var(--a-star); }
 .m-home-sub{
-  margin:8px 0 0;
+  margin:10px 0 0;
   color:var(--a-text-2);
-  font-size:.875rem;
+  font-size:var(--m-t-label);
   line-height:1.4;
   overflow-wrap:anywhere;
+  text-wrap:balance;
 }
 .m-home-sub--empty{ color:var(--a-muted); }
-.m-home-name{ color:var(--a-text); font-weight:600; }
+.m-home-name{ color:var(--a-text); font-weight:700; }
 .m-home-outcome{ font-weight:700; white-space:nowrap; }
 .m-home-outcome--w{ color:var(--a-win); }
 .m-home-outcome--l{ color:var(--a-loss); }
 .m-home-outcome--d{ color:var(--a-draw); }
-.m-home-form{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 12px; margin:28px 0 0; }
-.m-home-form-title{ margin:0; }
-.m-form-letters{ display:flex; gap:6px; }
-/* The desktop's form letters: the outcome colour on a faint wash of itself. */
+/* The form: its label above, then five marks on a thin track, oldest left; each older mark a step dimmer, the
+   newest at full strength with a glow of its colour. */
+.m-home-form{ display:flex; flex-direction:column; align-items:center; gap:12px; margin:26px 0 0; }
+.m-home-form-title{ margin:0; color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; letter-spacing:.02em; }
+.m-form-letters{
+  position:relative;
+  display:flex;
+  gap:12px;
+}
+.m-form-letters::before{
+  content:"";
+  position:absolute;
+  top:50%;
+  right:6px;
+  left:6px;
+  z-index:-1;
+  height:1px;
+  background:linear-gradient(90deg, transparent, var(--a-rule-2) 15%, var(--a-rule-2) 85%, transparent);
+}
 .m-form-letter{
+  --m-form-colour:var(--a-draw);
   display:inline-grid;
   place-items:center;
-  width:28px;
-  height:28px;
-  border-radius:var(--a-r1);
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  color:var(--m-form-colour);
+  background:color-mix(in srgb, var(--m-form-colour) 14%, var(--a-night));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--m-form-colour) 38%, transparent);
   font-size:var(--m-t-label);
   font-stretch:var(--a-wide);
   font-weight:800;
+  opacity:calc(1 - var(--m-form-age, 0) * .12);
 }
-.m-form-letter--w{ color:var(--a-win); background:color-mix(in srgb, var(--a-win) 16%, transparent); }
-.m-form-letter--l{ color:var(--a-loss); background:color-mix(in srgb, var(--a-loss) 16%, transparent); }
-.m-form-letter--d{ color:var(--a-draw); background:color-mix(in srgb, var(--a-draw) 16%, transparent); }
-.m-home-more{ margin:8px 0 0; }
+.m-form-letter--w{ --m-form-colour:var(--a-win); }
+.m-form-letter--l{ --m-form-colour:var(--a-loss); }
+.m-form-letter--newest{
+  opacity:1;
+  box-shadow:inset 0 0 0 1.5px var(--m-form-colour), 0 0 18px color-mix(in srgb, var(--m-form-colour) 45%, transparent);
+}
+.m-home-status > .m-home-more{ display:table; margin:18px auto 0; }
 
 .m-section-title{
   margin:0;
@@ -1053,12 +1194,16 @@
   .m-tab svg,
   .m-btn,
   .m-pf,
+  .m-tab-lens,
   .m-seg--pills > *{ transition:none; }
   .m-tab:active svg,
   .m-btn:active,
   a.m-pf:active{ transform:none; }
   .m-sheet[open],
   .m-sheet[open]::backdrop,
+  .m-home-art,
+  .m-sq-hero .m-hero-img,
+  .m-pl-hero .m-hero-img,
   .m-home-hero .m-home-crest,
   .m-home-hero .m-home-motto,
   .m-home-hero .m-home-lede,
@@ -1174,8 +1319,7 @@
 .m-screen.m-club{ overflow-x:clip; padding-inline:0; }
 .m-cl-body{ padding:0 var(--m-side); }
 .m-hero.m-cl-hero{ height:auto; min-height:min(64svh, 500px); padding-top:calc(var(--m-topbar-h) + env(safe-area-inset-top, 0px) + 200px); }
-/* The desktop's ray light: fine conic rays and a blue glow, fading out at the edge. Home and Club share it. */
-.m-rays,
+/* The desktop's ray light: fine conic rays and a blue glow, fading out at the edge. */
 .m-cl-rays{
   position:absolute;
   z-index:-2;

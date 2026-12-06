@@ -546,7 +546,7 @@ test("on a tablet the home cover stays one centred column with no player image",
         crestMid:crest.left + crest.width / 2,
         copyMid:copy.left + copy.width / 2,
         images:document.querySelectorAll('.m-home img[src*="/players/"], .m-home .m-hero-img').length,
-        inner:innerWidth,
+        inner:document.documentElement.clientWidth,
       };
     })()`);
     assert.equal(layout.images, 0, "no player image on Home");
