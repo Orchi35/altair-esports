@@ -26,6 +26,8 @@ export function MobilePlayView({ locale, copy, leaders }) {
         </div>
       </section>
       <a className="m-row m-pl-builder" href={getRoutePath("builder", locale)}>
+        {/* Builder's own blank-player silhouette, so the row shows what the tool makes. */}
+        <img className="m-pl-figure" src="/builder/player-silhouette-192.webp" alt="" width="192" height="192" decoding="async" loading="lazy"/>
         <span className="m-pl-who">
           <span className="m-pl-name">{play.builderTitle}</span>
           <span className="m-pl-desc">{play.builderText}</span>

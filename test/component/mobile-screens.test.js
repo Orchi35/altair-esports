@@ -79,6 +79,21 @@ test("top bar shows back on detail pages and the mark on home", () => {
   assert.match(home, /aria-label="ALTAIR eSports"/);
 });
 
+test("top bar and home use the current club crest and the metallic wordmark, not the old 3D logo", () => {
+  const copy = getMobileCopy("tr");
+  const home = renderToStaticMarkup(React.createElement(MobileTopBar, { title:null, locale:"tr", copy }));
+  assert.match(home, /src="\/altair-crest-96\.webp"/);
+  assert.match(home, /src="\/altair-wordmark\.svg"/);
+  const root = renderToStaticMarkup(React.createElement(MobileTopBar, { title:"Kadro", locale:"tr", copy }));
+  assert.match(root, /src="\/altair-crest-96\.webp"/);
+  assert.doesNotMatch(root, /altair-wordmark/, "a tab root names its screen instead of the club");
+  const screen = renderHome({ hero:null, lastResult:null, standing:null, status:"loading" });
+  assert.match(screen, /class="m-home-crest"[^>]*src="\/altair-crest-384\.webp"|src="\/altair-crest-384\.webp"[^>]*class="m-home-crest"/);
+  assert.doesNotMatch(screen, /logo-3d/);
+  // Decoration only: the motto is the heading, so the crest is silent for screen readers.
+  assert.match(screen, /<img[^>]*class="m-home-crest"[^>]*alt=""|<img[^>]*alt=""[^>]*class="m-home-crest"/);
+});
+
 const HOME_MATCH = {
   id:"vpg-1",
   homeTeam:{ id:"altair-esports", name:"ALTAIR eSports", shortName:"ALT" },

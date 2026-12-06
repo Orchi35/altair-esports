@@ -18,8 +18,8 @@ export function MobileTopBar({ title, backHref, locale, copy }) {
         <a className="m-back" href={backHref} aria-label={copy.back} onClick={(event) => stepBack(event, backHref)}><BackIcon/></a>
       ) : (
         <a className="m-mark" href={getRoutePath("home", locale)} aria-label="ALTAIR eSports">
-          <img src="/logo-ui.png" alt="" width="28" height="28" decoding="async"/>
-          {title ? null : <span aria-hidden="true">ALTAIR</span>}
+          <img className="m-mark-crest" src="/altair-crest-96.webp" alt="" width="96" height="96" decoding="async"/>
+          {title ? null : <img className="m-mark-wordmark" src="/altair-wordmark.svg" alt="" width="460" height="64" decoding="async"/>}
         </a>
       )}
       {title ? <p className="m-topbar-title">{title}</p> : null}

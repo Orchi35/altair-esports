@@ -139,11 +139,12 @@ function League({ standing, status, copy, locale }) {
     <section className="m-home-block" aria-labelledby="m-home-league">
       <h2 className="m-kicker m-home-head" id="m-home-league"><span lang="en">{copy.league}</span>{teams}</h2>
       {standing && !loading ? (
+        // The values (place and points) are what a reader looks for, so they are the large figures and the
+        // team name and unit sit beside them, as in the squad list.
         <p className="m-row m-home-row m-home-row--altair">
-          <span className="m-home-name">
-            {standing.position} · <span translate="no">{ALTAIR_TEAM.name}</span>
-          </span>
-          <span className="m-home-points">{standing.points} {copy.pointsShort}</span>
+          <span className="m-home-rank">{standing.position}<span className="m-sr">.</span></span>
+          <span className="m-home-name" translate="no">{ALTAIR_TEAM.name}</span>
+          <span className="m-home-points">{standing.points}<span className="m-home-unit"> {copy.pointsShort}</span></span>
         </p>
       ) : (
         <p className="m-row m-home-row m-home-row--empty" role="status">{empty}</p>
@@ -184,7 +185,7 @@ export function MobileHomeView({ locale, copy, hero, lastResult, standing, statu
   return (
     <main className="m-screen m-home" id="main-content" tabIndex="-1">
       <section className="m-home-intro" aria-labelledby="m-home-motto">
-        <img className="m-home-crest" src="/logo-3d-320.webp" alt="" width="72" height="72" decoding="async"/>
+        <img className="m-home-crest" src="/altair-crest-384.webp" alt="" width="384" height="384" decoding="async" fetchPriority="high"/>
         <h1 className="m-home-motto" id="m-home-motto">
           {home.motto.map((line, index) => (
             <span className="m-home-motto-line" key={index}>
