@@ -1382,7 +1382,12 @@
 .m-screen.m-play{ overflow-x:clip; padding-inline:0; }
 .m-pl-body{ padding:0 var(--m-side); }
 .m-hero.m-pl-hero{ height:min(62svh, 520px); min-height:440px; }
-.m-pl-img{ object-position:50% 40%; }
+/* The stand's roof would end in a hard line under the clear bar; the stadium fades in from the sky instead. */
+.m-pl-img{
+  object-position:50% 40%;
+  -webkit-mask:linear-gradient(180deg, transparent 0, var(--a-night) 18%, var(--a-night) 34%, color-mix(in srgb, var(--a-night) 40%, transparent) 66%, transparent 92%);
+  mask:linear-gradient(180deg, transparent 0, var(--a-night) 18%, var(--a-night) 34%, color-mix(in srgb, var(--a-night) 40%, transparent) 66%, transparent 92%);
+}
 .m-pl-title{ color:var(--a-text); }
 .m-pl-tagline{ margin:10px 0 20px; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.45; }
 .m-pl-cta{ min-width:148px; }
@@ -1529,6 +1534,223 @@
 .m-app--game .m-screen--legacy{ padding-inline:0; padding-bottom:env(safe-area-inset-bottom, 0px); }
 /* Taking the field scrolls the play area to the top, where it stops under the top bar rather than the desktop nav. */
 .m-app .m-legacy .pen-play-area{ scroll-margin-top:var(--a-nav-h); }
+
+/* Penalty Arena on a phone. Same markup and the same game; the page is laid out for one hand:
+   a one-line title, who is playing in one quiet strip, the pitch full width, and under it only what a shot needs —
+   round and score, shot type, the meter and one large shoot button — so pitch and button share a screen once
+   play starts. Explanations a player reads once (ID rules, the Panenka note, the meter hint) leave the screen but
+   stay with assistive technology, and the full rules are below the game. No boxes: rules and light, as elsewhere. */
+.m-app .m-legacy .pen-page{ padding:8px 0 32px; }
+.m-app .m-legacy .pen-page :is(.pen-heading, .pen-board){ padding-inline:var(--m-side); }
+.m-app .m-legacy .pen-page .pen-heading{ display:block; margin:0 0 12px; }
+.m-app .m-legacy .pen-page .pen-heading > div:first-child{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
+.m-app .m-legacy .pen-page .pen-heading .pen-eyebrow,
+.m-app .m-legacy .pen-page .pen-season{ display:none; }
+.m-app .m-legacy .pen-page .pen-heading h1{ margin:0; font-size:var(--m-t-section); line-height:1.1; letter-spacing:-.025em; }
+.m-app .m-legacy .pen-page .pen-heading p{ margin:0; color:var(--a-text-2); font-size:var(--m-t-label); }
+.m-app .m-legacy .pen-page .pen-layout{ display:block; }
+.m-app .m-legacy .pen-page .pen-game{ display:block; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; }
+/* Read once, kept for screen readers. */
+.m-app .m-legacy .pen-page :is(#pen-player-id-help, #pen-panenka-help, .pen-power small, .pen-keeper-select small, .pen-shot-options small:not(:has(strong))){
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+
+/* Who is playing: the ID field and the two keepers on one strip between two fading rules. */
+.m-app .m-legacy .pen-page .pen-game > .pen-player-identity,
+.m-app .m-legacy .pen-page .pen-game > .pen-keeper-select{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 12px;
+  padding:10px var(--m-side);
+  border:0;
+  background:none;
+}
+.m-app .m-legacy .pen-page .pen-game > .pen-player-identity{
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 30%, transparent) top / 100% 1px no-repeat;
+}
+.m-app .m-legacy .pen-page .pen-player-identity label{
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  gap:12px;
+  color:var(--a-text-2);
+  font-size:var(--m-t-label);
+  font-weight:600;
+  white-space:nowrap;
+}
+.m-app .m-legacy .pen-page .pen-player-identity input{
+  flex:1 1 auto;
+  min-width:0;
+  min-height:44px;
+  padding:8px 14px;
+  border:0;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-ice) 8%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule-2);
+  color:var(--a-text);
+  font-size:16px;
+}
+.m-app .m-legacy .pen-page .pen-player-identity input[aria-invalid="true"]{ box-shadow:inset 0 0 0 1.5px var(--a-loss); }
+.m-app .m-legacy .pen-page .pen-player-identity .pen-identity-error{ margin:0; color:var(--a-loss); font-size:var(--m-t-label); white-space:normal; }
+.m-app .m-legacy .pen-page .pen-keeper-select > div:first-child{ flex:none; }
+.m-app .m-legacy .pen-page .pen-keeper-select .pen-eyebrow{ color:var(--a-text-2); font-size:var(--m-t-label); font-weight:600; letter-spacing:0; }
+.m-app .m-legacy .pen-page .pen-keeper-options{ display:flex; flex:1 1 auto; gap:8px; width:auto; }
+.m-app .m-legacy .pen-page .pen-keeper-option{
+  flex:1 1 0;
+  min-width:0;
+  min-height:44px;
+  padding:2px 10px 2px 4px;
+  gap:8px;
+  border:0;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-ice) 6%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+}
+.m-app .m-legacy .pen-page .pen-keeper-option[aria-pressed="true"]{
+  background:color-mix(in srgb, var(--a-ice) 16%, transparent);
+  box-shadow:inset 0 0 0 1.5px var(--a-ice);
+}
+.m-app .m-legacy .pen-page .pen-keeper-option img{ width:36px; height:36px; border-radius:50%; object-fit:cover; object-position:50% 12%; }
+.m-app .m-legacy .pen-page .pen-keeper-option span small{ display:none; }
+.m-app .m-legacy .pen-page .pen-keeper-option strong{ font-size:var(--m-t-label); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.m-app .m-legacy .pen-page .pen-keeper-option i{ display:none; }
+
+/* The pitch, edge to edge. The intro card keeps its title and two buttons; the tagline and input hint go. */
+.m-app .m-legacy .pen-page .pen-field{ background:none; }
+.m-app .m-legacy .pen-page .pen-overlay{ padding:12px var(--m-side); }
+.m-app .m-legacy .pen-page .pen-overlay .pen-eyebrow,
+.m-app .m-legacy .pen-page .pen-overlay > small{ display:none; }
+.m-app .m-legacy .pen-page .pen-overlay h2{ margin:0 0 6px; font-size:var(--m-t-section); }
+.m-app .m-legacy .pen-page .pen-overlay p{ margin:0 0 14px; font-size:var(--m-t-label); }
+
+/* Under the pitch: one line of round, score and the restart icon, the ten shots on their own line. */
+.m-app .m-legacy .pen-page .pen-round-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 16px;
+  padding:12px var(--m-side) 10px;
+  border:0;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 40%, transparent) bottom / 100% 1px no-repeat;
+  box-shadow:none;
+}
+.m-app .m-legacy .pen-page .pen-round-stats{ gap:20px; }
+.m-app .m-legacy .pen-page .pen-round-stats > div{ display:flex; align-items:baseline; gap:8px; min-width:0; }
+.m-app .m-legacy .pen-page .pen-round-stats > div + div{ padding-left:20px; }
+.m-app .m-legacy .pen-page .pen-round-stats small{ color:var(--a-text-2); font-size:var(--m-t-label); letter-spacing:0; }
+.m-app .m-legacy .pen-page .pen-round-stats strong{ font-size:1.5rem; }
+.m-app .m-legacy .pen-page .pen-restart{
+  margin-left:auto;
+  min-width:44px;
+  min-height:44px;
+  padding:10px;
+  border:0;
+  border-radius:50%;
+  background:color-mix(in srgb, var(--a-ice) 8%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule-2);
+}
+.m-app .m-legacy .pen-page .pen-restart span{
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+.m-app .m-legacy .pen-page .pen-round-bar .pen-shots{ order:3; flex-basis:100%; justify-content:space-between; max-width:none; gap:4px; }
+.m-app .m-legacy .pen-page .pen-shots span{ width:24px; height:24px; font-size:14px; }
+
+/* Shot type: two pills side by side; Panenka shows how many are left. */
+.m-app .m-legacy .pen-page .pen-shot-picker{ display:block; padding:12px var(--m-side) 0; }
+.m-app .m-legacy .pen-page .pen-shot-options{ gap:8px; }
+.m-app .m-legacy .pen-page .pen-shot-options button{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  min-height:52px;
+  padding:6px 12px;
+  border:0;
+  border-radius:var(--a-r3);
+  background:color-mix(in srgb, var(--a-ice) 6%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+  font-size:var(--m-t-label);
+}
+.m-app .m-legacy .pen-page .pen-shot-options button[aria-pressed="true"]{
+  background:color-mix(in srgb, var(--a-ice) 16%, transparent);
+  box-shadow:inset 0 0 0 1.5px var(--a-ice);
+}
+.m-app .m-legacy .pen-page .pen-shot-options button[data-shot-option="panenka"][aria-pressed="true"]{
+  background:color-mix(in srgb, var(--a-star) 16%, transparent);
+  box-shadow:inset 0 0 0 1.5px var(--a-star);
+}
+.m-app .m-legacy .pen-page .pen-shot-options button small{ color:var(--a-text-2); font-size:.75rem; white-space:nowrap; }
+
+/* The meter and one large shoot button the thumb can find without looking. */
+.m-app .m-legacy .pen-page .pen-controls{ display:grid; grid-template-columns:1fr; gap:16px; padding:16px var(--m-side) 4px; }
+.m-app .m-legacy .pen-page .pen-power > div:first-child{ margin-bottom:4px; }
+.m-app .m-legacy .pen-page .pen-meter{ margin-top:24px; }
+.m-app .m-legacy .pen-page .pen-meter-scale{ margin-top:8px; }
+.m-app .m-legacy .pen-page .pen-controls > .pen-primary{ width:100%; min-height:56px; border-radius:999px; font-size:var(--m-t-body); }
+.m-app .m-legacy .pen-page .pen-aim-controls{ padding:8px var(--m-side) 12px; }
+/* On a touchscreen the goal itself is the aim; the arrow-key control is for keyboards. */
+@media (pointer:coarse){
+  .m-app .m-legacy .pen-page .pen-aim-controls > span,
+  .m-app .m-legacy .pen-page .pen-aim-controls > button{ display:none; }
+  .m-app .m-legacy .pen-page .pen-aim-controls small{ margin:0 auto; text-align:center; }
+}
+.m-app .m-legacy .pen-page .pen-finish{ flex-wrap:wrap; padding:20px var(--m-side); border:0; background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 40%, transparent) top / 100% 1px no-repeat; }
+.m-app .m-legacy .pen-page .pen-notice{ padding:0 var(--m-side) 12px; }
+
+/* Leaderboard and rules below the game, on the sky: no panel, the tabs as the pill track used on every screen. */
+.m-app .m-legacy .pen-page .pen-board{
+  display:block;
+  margin:28px 0 0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  overflow:visible;
+}
+.m-app .m-legacy .pen-page .pen-board-heading{ padding:0; }
+.m-app .m-legacy .pen-page .pen-board-heading .pen-eyebrow,
+.m-app .m-legacy .pen-page .pen-board h2 span,
+.m-app .m-legacy .pen-page .pen-board-empty > div,
+.m-app .m-legacy .pen-page .pen-board-empty > span,
+.m-app .m-legacy .pen-page .pen-brand{ display:none; }
+.m-app .m-legacy .pen-page .pen-board h2{ margin:0 0 4px; font-size:var(--m-t-section); }
+.m-app .m-legacy .pen-page .pen-board-heading .pen-id-help{ margin:0 0 14px; color:var(--a-text-2); font-size:var(--m-t-label); }
+.m-app .m-legacy .pen-page .pen-tabs{
+  margin:0;
+  padding:4px;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-ice) 6%, transparent);
+  box-shadow:inset 0 0 0 1px var(--a-rule);
+}
+.m-app .m-legacy .pen-page .pen-tabs button{ min-height:40px; border-radius:999px; font-size:var(--m-t-label); }
+.m-app .m-legacy .pen-page .pen-tabs button[aria-pressed="true"]{ background:color-mix(in srgb, var(--a-ice) 18%, transparent); box-shadow:none; color:var(--a-text); }
+.m-app .m-legacy .pen-page .pen-board ol{ padding:8px 0; }
+.m-app .m-legacy .pen-page .pen-board li{ border-bottom-color:color-mix(in srgb, var(--a-rule) 55%, transparent); }
+.m-app .m-legacy .pen-page .pen-board-empty{ padding:20px 0 4px; text-align:left; }
+.m-app .m-legacy .pen-page .pen-board-empty h3{ margin:0 0 4px; font-size:var(--m-t-row); }
+.m-app .m-legacy .pen-page .pen-board-empty p{ margin:0; color:var(--a-text-2); font-size:var(--m-t-label); line-height:1.5; }
+.m-app .m-legacy .pen-page .pen-rules{
+  margin:24px 0 0;
+  padding:20px 0 0;
+  border:0;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-rule-2) 70%, transparent) 40%, transparent) top / 100% 1px no-repeat;
+}
+.m-app .m-legacy .pen-page .pen-rules h3{ margin:0 0 4px; font-size:var(--m-t-row); }
+.m-app .m-legacy .pen-page .pen-rules p{ gap:14px; margin:12px 0 0; color:var(--a-text-2); font-size:var(--m-t-label); line-height:1.55; }
+.m-app .m-legacy .pen-page .pen-rules b{ flex:none; min-width:1.5em; color:var(--a-ice); font-size:var(--m-t-label); font-variant-numeric:tabular-nums; }
 /* Builder: on phones its dock is fixed to the bottom edge, which is the tab bar's place, so it sits on the tab bar
    instead (the tab bar already pads for the safe area). With the keyboard open the tab bar is gone and the dock
    takes the edge back. On wider shell widths the dock is sticky and stops under the top bar.
