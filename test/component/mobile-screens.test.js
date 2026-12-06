@@ -245,6 +245,26 @@ test("fixtures mark the first match as next; results colour the row by outcome a
   assert.doesNotMatch(results, /m-mx-flag/);
 });
 
+test("matches keep the view switch in a sticky bar and list fixtures under one heading per day", () => {
+  const match = { href:"/tr/maclar/m", external:false, home:"ALTAIR eSports", away:"MBK FOLD", isAltairHome:true, isAltairAway:false, score:null, outcome:null };
+  const markup = renderMatches({ view:"fixtures", now:Date.parse("2026-12-06T12:00:00.000Z"), data:{ ...READY_STANDINGS, rows:[], matches:[
+    { ...match, id:1, startsAt:"2026-12-07T20:45:00.000Z" },
+    { ...match, id:2, startsAt:"2026-12-07T21:15:00.000Z" }, // 00:15 on the 8th in Istanbul
+    { ...match, id:3, startsAt:"2026-12-08T20:45:00.000Z" },
+  ] } });
+  assert.match(markup, /<div class="m-mx-bar"><div class="m-seg m-seg--pills"/);
+  const heads = [...markup.matchAll(/<h2 class="m-mx-day-head">([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, "|"));
+  assert.equal(heads.length, 2);
+  assert.match(heads[0], /Yarın/);
+  assert.match(heads[0], /7 Aralık Pazartesi/);
+  assert.match(heads[1], /8 Aralık Salı/);
+  assert.doesNotMatch(heads[1], /Yarın|Bugün/);
+  assert.equal((markup.match(/class="m-mx-day"/g) || []).length, 2);
+  assert.equal((markup.match(/m-mx-item--next/g) || []).length, 1);
+  // Under a day heading a fixture shows its kick-off only.
+  assert.match(markup, /<time[^>]*dateTime="2026-12-07T20:45:00.000Z"[^>]*>23:45<\/time>/i);
+});
+
 test("unavailable data shows the source link, not an empty table", () => {
   const markup = renderMatches({ data:{ ...READY_STANDINGS, status:"unavailable", rows:[], updatedAt:null } });
   assert.match(markup, /VPG resmî kaynağı/);
@@ -307,6 +327,26 @@ test("squad lists players by position: portrait, name and position, no numbers",
   assert.doesNotMatch(markup, /undefined|NaN/);
 });
 
+test("squad has a sticky position bar that jumps to each group, the first marked current", () => {
+  const markup = renderSquad();
+  const bar = markup.match(/<nav class="m-sq-jump"[^>]*>[\s\S]*?<\/nav>/);
+  assert.ok(bar, "position bar");
+  assert.match(bar[0], /aria-label="Pozisyonlar"/);
+  const chips = [...bar[0].matchAll(/<button type="button"[^>]*>([^<]+)<\/button>/g)].map((match) => match[1]);
+  assert.deepEqual(chips, ["Kaleciler", "Defans", "Hücum"]);
+  assert.equal((bar[0].match(/aria-current="true"/g) || []).length, 1);
+  assert.match(bar[0], /aria-current="true"[^>]*>Kaleciler</);
+  assert.ok(markup.indexOf('class="m-sq-jump"') < markup.indexOf('class="m-sq-group"'), "the bar comes before the groups");
+  assert.doesNotMatch(renderSquad({ feed:{ data:null, loading:true, error:false, refetch:() => {} } }), /m-sq-jump/, "no bar while loading");
+});
+
+test("pill switches carry one sliding lens after their buttons", () => {
+  const squad = renderSquad();
+  assert.match(squad, /<button[^>]*>Nex Leagues<\/button><span class="m-seg-lens" aria-hidden="true" style="--m-seg-index:0;--m-seg-count:2"><\/span><\/div>/);
+  const matches = renderMatches({ view:"results" });
+  assert.match(matches, /<button[^>]*>Sonuçlar<\/button><span class="m-seg-lens" aria-hidden="true" style="--m-seg-index:2;--m-seg-count:3"><\/span><\/div>/);
+});
+
 test("squad keeps its height while loading and offers retry on error", () => {
   const loading = renderSquad({ feed:{ data:null, loading:true, error:false, refetch:() => {} } });
   assert.ok((loading.match(/class="m-rail m-rail--skeleton" aria-hidden="true"/g) || []).length >= 2, "rails of empty figures");
@@ -361,7 +401,7 @@ test("squad opens on its own title band: no player singled out, the league and i
 test("a group of one or two shows large figures, three or more a rail", () => {
   const markup = renderSquad({ feed:artFeed });
   const section = (label) => {
-    const start = markup.indexOf(`>${label}<`);
+    const start = markup.indexOf(`>${label}<span class="m-sq-count">`);
     return markup.slice(start, markup.indexOf("</section>", start));
   };
   assert.match(section("Defans"), /class="m-rail"/);

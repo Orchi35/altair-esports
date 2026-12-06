@@ -7,8 +7,10 @@ import { useVpgData } from "../../hooks/useVpgData.js";
 import { formatLastUpdated, formatTimezoneLabel } from "../../utils/dateTime.js";
 import { getMobileCopy } from "../mobileCopy.js";
 import { getMatchesViewFromHash } from "../mobileRoutes.js";
+import { PillSwitch } from "../shared/PillSwitch.jsx";
 import { CompetitionSheet } from "./CompetitionSheet.jsx";
 import { getCompetition, getRememberedCompetition, MATCH_VIEWS, rememberCompetition, selectCompetitionView } from "./competitionModel.js";
+import { groupMatchesByDay } from "./matchDays.js";
 
 const TIMEZONE = "Europe/Istanbul";
 const SOURCE_COPY = Object.freeze({ "vpg-elite":"vpg", "vpg-cup":"vpg", nex:"nex", "eml-archive":"eml" });
@@ -81,7 +83,10 @@ function Standings({ rows, label, copy, competition, restoredRef, mountCompetiti
     altairShown.add(competition);
     if (competition === mountCompetition && readRestored(restoredRef)) return;
     const rect = row.getBoundingClientRect();
-    const top = document.querySelector(".m-topbar")?.getBoundingClientRect().bottom ?? 0;
+    // The row is hidden while it is under the top bar, the sticky view band or the sticky table head.
+    const band = document.querySelector(".m-mx-bar") || document.querySelector(".m-topbar");
+    const head = document.querySelector(".m-table thead")?.getBoundingClientRect().height ?? 0;
+    const top = (band?.getBoundingClientRect().bottom ?? 0) + head;
     const bottom = document.querySelector(".m-tabbar")?.getBoundingClientRect().top ?? window.innerHeight;
     if (rect.top < top || rect.bottom > bottom) row.scrollIntoView({ block:"center", behavior:"instant" });
   }, [competition, mountCompetition, restoredRef]);
@@ -142,19 +147,11 @@ function Standings({ rows, label, copy, competition, restoredRef, mountCompetiti
   );
 }
 
-function MatchWhen({ match, view, locale, copy }) {
-  if (view === "results") {
-    const day = formatDate(match.startsAt, locale, { day:"numeric", month:"short" });
-    return <span className="m-mx-when">{day ? <time dateTime={match.startsAt}>{day}</time> : copy.tba}</span>;
-  }
-  const day = formatDate(match.startsAt, locale, { weekday:"short", day:"numeric", month:"short" });
+// The day is the heading above the rows, so a fixture shows its kick-off only.
+function MatchWhen({ match, locale }) {
   const time = formatDate(match.startsAt, locale, { hour:"2-digit", minute:"2-digit", hour12:false });
-  if (!day) return <span className="m-mx-when">{copy.tba}</span>;
-  return (
-    <span className="m-mx-when">
-      <time dateTime={match.startsAt}>{day}<span className="m-mx-time"> {time}</span></time>
-    </span>
-  );
+  if (!time) return null;
+  return <span className="m-mx-when"><time className="m-mx-time" dateTime={match.startsAt}>{time}</time></span>;
 }
 
 function Side({ name, goals, altair, lead }) {
@@ -166,16 +163,16 @@ function Side({ name, goals, altair, lead }) {
   );
 }
 
-function MatchRows({ matches, view, locale, copy }) {
+function MatchRows({ matches, view, locale, copy, first }) {
   return (
-    <ol className="m-mx-list">
+    <ol className={`m-mx-list m-mx-list--${view}`}>
       {matches.map((match, index) => {
         const [short, full] = match.outcome ? copy.outcomes[match.outcome] : [];
         const home = match.score ? match.score.home : null;
         const away = match.score ? match.score.away : null;
         const decided = Number.isFinite(home) && Number.isFinite(away) && home !== away;
         // The first fixture is the next match; a result carries its outcome so the row can show it.
-        const next = view === "fixtures" && index === 0;
+        const next = view === "fixtures" && first && index === 0;
         const modifier = next ? " m-mx-item--next" : match.outcome ? ` m-mx-item--${match.outcome}` : "";
         return (
           <li key={match.id} className={`m-mx-item${modifier}`}>
@@ -185,10 +182,12 @@ function MatchRows({ matches, view, locale, copy }) {
               target={match.external ? "_blank" : undefined}
               rel={match.external ? "noopener noreferrer" : undefined}
             >
-              <span className="m-mx-lead">
-                {next && <span className="m-mx-flag">{copy.next}</span>}
-                <MatchWhen match={match} view={view} locale={locale} copy={copy}/>
-              </span>
+              {view === "fixtures" && (
+                <span className="m-mx-lead">
+                  {next && <span className="m-mx-flag">{copy.next}</span>}
+                  <MatchWhen match={match} locale={locale}/>
+                </span>
+              )}
               <span className="m-mx-teams">
                 <Side name={match.home} goals={home} altair={match.isAltairHome} lead={decided && home > away}/>
                 <Side name={match.away} goals={away} altair={match.isAltairAway} lead={decided && away > home}/>
@@ -206,6 +205,23 @@ function MatchRows({ matches, view, locale, copy }) {
         );
       })}
     </ol>
+  );
+}
+
+// One heading per day, sticky under the bars while its matches pass; the days around today are named.
+function MatchDays({ matches, view, locale, copy, now }) {
+  return (
+    <div className="m-mx-days">
+      {groupMatchesByDay(matches, now).map((group, index) => (
+        <section className="m-mx-day" key={`${group.key}-${index}`}>
+          <h2 className="m-mx-day-head">
+            {group.relative && <><span className="m-mx-day-rel">{copy.days[group.relative]}</span> </>}
+            <span className="m-mx-day-date">{group.date ? formatDate(group.date.toISOString(), locale, { weekday:"long", day:"numeric", month:"long" }) : copy.tba}</span>
+          </h2>
+          <MatchRows matches={group.matches} view={view} locale={locale} copy={copy} first={index === 0}/>
+        </section>
+      ))}
+    </div>
   );
 }
 
@@ -231,8 +247,11 @@ function Footer({ data, source, copy, locale }) {
   );
 }
 
-export function MobileMatchesView({ locale, copy, competition, view, data, onCompetition, onView }) {
+export function MobileMatchesView({ locale, copy, competition, view, data, onCompetition, onView, now }) {
   const matchesCopy = copy.matches;
+  // "Today" is read once when the screen opens, so the day names hold still while it is open.
+  const [openedAt] = useState(() => Date.now());
+  const today = now ?? openedAt;
   const [sheetOpen, setSheetOpen] = useState(false);
   const pickerRef = useRef(null);
   const [mountCompetition] = useState(competition);
@@ -246,7 +265,7 @@ export function MobileMatchesView({ locale, copy, competition, view, data, onCom
   if (loading) body = <p className="m-mx-message" role="status">{source.loading}</p>;
   else if (data.status === "unavailable") body = <p className="m-mx-message" role="status">{source.unavailable}</p>;
   else if (view === "standings" && data.rows.length) body = <Standings rows={data.rows} label={label} copy={matchesCopy} competition={current.id} restoredRef={restoredRef} mountCompetition={mountCompetition}/>;
-  else if (view !== "standings" && data.matches.length) body = <MatchRows matches={data.matches} view={view} locale={locale} copy={matchesCopy}/>;
+  else if (view !== "standings" && data.matches.length) body = <MatchDays matches={data.matches} view={view} locale={locale} copy={matchesCopy} now={today}/>;
   else body = <p className="m-mx-message">{matchesCopy.empty[view]}</p>;
 
   return (
@@ -267,10 +286,9 @@ export function MobileMatchesView({ locale, copy, competition, view, data, onCom
           <span className="m-picker-caret" aria-hidden="true">▾</span>
         </button>
       </div>
-      <div className="m-seg m-seg--pills" role="group" aria-label={matchesCopy.viewsLabel}>
-        {MATCH_VIEWS.map((item) => (
-          <button type="button" key={item} aria-pressed={item === view} onClick={() => onView(item)}>{matchesCopy.views[item]}</button>
-        ))}
+      {/* The view switch stays reachable: it sticks under the top bar as one glass band with it. */}
+      <div className="m-mx-bar">
+        <PillSwitch label={matchesCopy.viewsLabel} options={MATCH_VIEWS.map((id) => ({ id, label:matchesCopy.views[id] }))} value={view} onChange={onView}/>
       </div>
       <section className="m-mx-body" aria-label={`${label} · ${matchesCopy.views[view]}`} aria-busy={loading || undefined}>
         {body}

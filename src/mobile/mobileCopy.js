@@ -63,6 +63,7 @@ function matchesCopy(langCode, own) {
       ? { points:(n) => `${n} puan`, played:(n) => `${n} maç`, goalDifference:(value) => `averaj ${value}` }
       : { points:(n) => `${n} pts`, played:(n) => `${n} played`, goalDifference:(value) => `GD ${value}` }),
     next:tr ? "Sıradaki" : "Next",
+    days:Object.freeze(tr ? { yesterday:"Dün", today:"Bugün", tomorrow:"Yarın" } : { yesterday:"Yesterday", today:"Today", tomorrow:"Tomorrow" }),
     sources:Object.freeze({
       vpg:Object.freeze({
         label:tr ? "VPG resmî kaynağı" : "Official VPG source",
@@ -91,7 +92,7 @@ function matchesCopy(langCode, own) {
 function squadCopy(tr) {
   return Object.freeze({
     title:tr ? "Kadro" : "Squad",
-    mostApps:tr ? "En çok maç" : "Most appearances",
+    positionsLabel:tr ? "Pozisyonlar" : "Positions",
     count:(n) => (tr ? `${n} oyuncu` : n === 1 ? "1 player" : `${n} players`),
     leagueLabel:tr ? "Lig seçimi" : "Select league",
     leagues:Object.freeze({ vpg:"VPG", nex:"Nex Leagues" }),
