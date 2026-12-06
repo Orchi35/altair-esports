@@ -1721,26 +1721,81 @@
 .m-pl-title{ color:var(--a-text); }
 .m-pl-tagline{ margin:10px 0 20px; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.45; }
 .m-pl-cta{ min-width:148px; }
+/* Builder is a second game, so it opens a chapter of its own: a band of panel-blue light from edge to edge under
+   a horizon, centred where Penalty Arena is set left, fading out at its foot instead of ending in an edge. */
 .m-pl-builder{
-  display:flex;
-  align-items:center;
-  gap:20px;
-  margin:8px 0 0;
-  padding:8px 0;
+  position:relative;
+  isolation:isolate;
+  margin:8px calc(var(--m-side) * -1) 0;
+  padding:44px var(--m-side) 40px;
+  text-align:center;
 }
-/* Builder's blank player, large, in a pool of the club blue. */
+.m-pl-builder::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-ice) 55%, transparent) 50%, transparent) top / 100% 1px no-repeat,
+    radial-gradient(80% 240px at 50% 0%, color-mix(in srgb, var(--a-ice) 16%, transparent), transparent 78%),
+    linear-gradient(180deg, color-mix(in srgb, var(--a-panel-2) 30%, transparent) 0, color-mix(in srgb, var(--a-panel-2) 85%, transparent) 72px, color-mix(in srgb, var(--a-panel-2) 55%, transparent) 62%, transparent);
+  pointer-events:none;
+}
+.m-pl-desc{ max-width:30ch; margin:10px auto 0; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.45; }
+/* Its blank player stands over the row of archetype emblems it is built from; the row fades at both edges. */
+.m-pl-stage{ position:relative; margin:22px 0 0; }
 .m-pl-figure{
-  flex:none;
   display:grid;
   place-items:center;
-  width:120px;
-  height:120px;
+  width:156px;
+  height:156px;
+  margin:0 auto;
   border-radius:50%;
-  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-star) 34%, transparent), color-mix(in srgb, var(--a-star) 8%, transparent) 65%, transparent);
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--a-star) 38%, transparent), color-mix(in srgb, var(--a-star) 10%, transparent) 62%, transparent);
 }
-.m-pl-figure img{ display:block; width:112px; height:112px; }
-.m-pl-who{ flex:1 1 auto; min-width:0; }
-.m-pl-desc{ margin:6px 0 2px; color:var(--a-text-2); font-size:var(--m-t-body); line-height:1.45; }
+.m-pl-figure img{ display:block; width:148px; height:148px; }
+.m-pl-emblems{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin:-6px calc(var(--m-side) * -1) 0;
+  padding:12px 0 4px;
+  overflow:hidden;
+  list-style:none;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-ice) 40%, transparent) 50%, transparent) top / 100% 1px no-repeat;
+  -webkit-mask:linear-gradient(90deg, transparent, var(--a-night) 28%, var(--a-night) 72%, transparent);
+  mask:linear-gradient(90deg, transparent, var(--a-night) 28%, var(--a-night) 72%, transparent);
+}
+.m-pl-emblems li{ flex:none; margin:0; }
+.m-pl-emblems img{ display:block; width:34px; height:34px; opacity:.72; }
+/* The three steps of a build side by side, numbered because they come in that order. */
+.m-pl-steps{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+  margin:26px 0 0;
+  padding:0;
+  list-style:none;
+  counter-reset:m-pl-step;
+  font-family:var(--a-font);
+}
+.m-pl-steps li{ display:flex; flex-direction:column; align-items:center; gap:4px; margin:0; counter-increment:m-pl-step; }
+.m-pl-steps li::before{
+  content:counter(m-pl-step);
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  margin:0 0 6px;
+  border-radius:50%;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 45%, transparent);
+  color:var(--a-ice);
+  font-size:.85rem;
+  font-weight:800;
+}
+.m-pl-steps strong{ color:var(--a-text); font-size:.9rem; font-weight:700; line-height:1.25; }
+.m-pl-steps span{ color:var(--a-muted); font-size:var(--m-t-label); font-weight:600; line-height:1.3; }
+.m-pl-create{ width:100%; max-width:320px; min-height:52px; margin:28px auto 0; }
 .m-pl-board{ margin-top:32px; }
 .m-pl-list{ margin:0; padding:0; list-style:none; }
 .m-pl-leader{

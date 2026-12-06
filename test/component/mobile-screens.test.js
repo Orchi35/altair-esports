@@ -486,14 +486,21 @@ test("play lists the weekly leaders with rank, name and score", () => {
   assert.match(markup, /href="\/en\/penalty"/);
 });
 
-test("play builder is a section with its own heading and create link", () => {
+test("play builder is its own chapter: a title of the same rank as Penalty Arena, its archetypes, its steps and its button", () => {
   const markup = renderPlay("tr", []);
   const builder = markup.match(/<section class="m-pl-builder"[\s\S]*?<\/section>/);
   assert.ok(builder, "builder section");
-  assert.match(builder[0], /<h2[^>]*>FC27 Builder<\/h2>/);
-  assert.match(builder[0], /FC27 oyuncunu oluştur, kaydet ve paylaş\./);
-  assert.match(builder[0], /<a class="m-link[^"]*" href="\/tr\/builder">Oluştur<span aria-hidden="true">/);
+  assert.match(builder[0], /<h2 class="m-motto m-pl-title" id="m-pl-builder">FC27 Builder\.<\/h2>/);
+  assert.match(builder[0], /FC27 Pro Clubs oyuncunu kur, kaydet ve paylaş\./);
   assert.match(builder[0], /player-silhouette-192\.webp/);
+  assert.equal((builder[0].match(/\/builder\/archetypes\/\d+\.png/g) || []).length, 13, "every archetype's emblem");
+  const steps = builder[0].match(/<ol class="m-pl-steps">[\s\S]*?<\/ol>/);
+  assert.ok(steps, "the way a build is made, in order");
+  assert.match(steps[0], /<strong>Arketipini seç<\/strong><span>13 arketip<\/span>[\s\S]*?<strong>AP’ni dağıt<\/strong>[\s\S]*?<strong>Bağlantıyla paylaş<\/strong><span>Üyelik gerekmez<\/span>/);
+  assert.match(builder[0], /<a class="m-btn m-btn--outline m-pl-create" href="\/tr\/builder">Oyuncunu oluştur<\/a>/);
+  const en = renderPlay("en", []);
+  assert.match(en, /<strong>Choose your archetype<\/strong><span>13 archetypes<\/span>/);
+  assert.match(en, />Build your player<\/a>/);
 });
 
 function renderClub({ locale = "tr", view = null, honours = getVerifiedHonours(), onLanguageChange = () => {} } = {}) {

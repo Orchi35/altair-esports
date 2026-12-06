@@ -9,6 +9,8 @@ import { loadWeeklyLeaders } from "./leaderboardModel.js";
 // double, and the most a game can score.
 const SHOTS = 10;
 const BEST_KEY = "altair.penalty.best";
+// The Builder's archetypes, one emblem each (as in its data: 1.png to 13.png), without loading the data itself.
+const ARCHETYPE_EMBLEMS = Array.from({ length:13 }, (_, index) => `/builder/archetypes/${index + 1}.png`);
 
 function readDeviceBest() {
   try {
@@ -64,16 +66,26 @@ export function MobilePlayView({ locale, copy, leaders, best = 0 }) {
         ))}
       </dl>
       <div className="m-pl-body">
-        {/* Builder as an editorial figure: its own blank player in blue light, then what it does and the way in. */}
+        {/* Builder is a game of its own, so it opens its own chapter: a title of Penalty Arena's rank, its blank
+            player standing over the row of archetype emblems it is built from, the three steps of a build and its
+            own button. */}
         <section className="m-pl-builder" aria-labelledby="m-pl-builder">
-          <span className="m-pl-figure" aria-hidden="true">
-            <img src="/builder/player-silhouette-192.webp" alt="" width="192" height="192" decoding="async" loading="lazy"/>
-          </span>
-          <div className="m-pl-who">
-            <h2 className="m-section-title" id="m-pl-builder">{play.builderTitle}</h2>
-            <p className="m-pl-desc">{play.builderText}</p>
-            <a className="m-link m-pl-create" href={getRoutePath("builder", locale)}>{play.builderLink}<span aria-hidden="true">&nbsp;→</span></a>
+          <h2 className="m-motto m-pl-title" id="m-pl-builder">{play.builderTitle}</h2>
+          <p className="m-pl-desc">{play.builderText}</p>
+          <div className="m-pl-stage" aria-hidden="true">
+            <span className="m-pl-figure">
+              <img src="/builder/player-silhouette-192.webp" alt="" width="192" height="192" decoding="async" loading="lazy"/>
+            </span>
+            <ul className="m-pl-emblems">
+              {ARCHETYPE_EMBLEMS.map((src) => <li key={src}><img src={src} alt="" width="128" height="128" decoding="async" loading="lazy"/></li>)}
+            </ul>
           </div>
+          <ol className="m-pl-steps">
+            {play.builderSteps.map(([step, detail]) => (
+              <li key={step}><strong>{step}</strong><span>{detail(ARCHETYPE_EMBLEMS.length)}</span></li>
+            ))}
+          </ol>
+          <a className="m-btn m-btn--outline m-pl-create" href={getRoutePath("builder", locale)}>{play.builderLink}</a>
         </section>
         {leaders.length > 0 && (
           <section className="m-pl-board" aria-labelledby="m-pl-top">

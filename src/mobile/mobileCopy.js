@@ -132,9 +132,13 @@ function playCopy(tr) {
       ? { shots:"penaltı", panenka:"Panenka puanı", top:"tavan skor" }
       : { shots:"penalties", panenka:"Panenka points", top:"top score" }),
     best:tr ? "Rekorun" : "Your best",
-    builderTitle:"FC27 Builder",
-    builderText:tr ? "FC27 oyuncunu oluştur, kaydet ve paylaş." : "Create, save and share your FC27 player.",
-    builderLink:tr ? "Oluştur" : "Create",
+    builderTitle:"FC27 Builder.",
+    builderText:tr ? "FC27 Pro Clubs oyuncunu kur, kaydet ve paylaş." : "Build, save and share your FC27 Pro Clubs player.",
+    // How a build is made, in the Builder's own order: [step, what it means].
+    builderSteps:Object.freeze(tr
+      ? [["Arketipini seç", (n) => `${n} arketip`], ["AP’ni dağıt", () => "Özellikleri sen kur"], ["Bağlantıyla paylaş", () => "Üyelik gerekmez"]]
+      : [["Choose your archetype", (n) => `${n} archetypes`], ["Spend your AP", () => "Shape every attribute"], ["Share with a link", () => "No account needed"]]),
+    builderLink:tr ? "Oyuncunu oluştur" : "Build your player",
     topWeek:tr ? "Bu hafta zirvede" : "Top this week",
   });
 }
