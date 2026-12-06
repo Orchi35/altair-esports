@@ -1,11 +1,21 @@
 import { getRoutePath } from "../../app/routes.js";
 import { BackIcon } from "./MobileIcons.jsx";
 
+// When this entry was opened in the app from the back target (useLocaleRoute records the path each entry came
+// from), the arrow steps back through history, so the system back gesture afterwards does not return to this
+// page. Opened any other way (a deep link, a reload of a page reached from elsewhere), it stays a plain link.
+function stepBack(event, backHref) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (window.history.state?.from !== backHref) return;
+  event.preventDefault();
+  window.history.back();
+}
+
 export function MobileTopBar({ title, backHref, locale, copy }) {
   return (
     <header className="m-topbar">
       {backHref ? (
-        <a className="m-back" href={backHref} aria-label={copy.back}><BackIcon/></a>
+        <a className="m-back" href={backHref} aria-label={copy.back} onClick={(event) => stepBack(event, backHref)}><BackIcon/></a>
       ) : (
         <a className="m-mark" href={getRoutePath("home", locale)} aria-label="ALTAIR eSports">
           <img src="/logo-ui.png" alt="" width="28" height="28" decoding="async"/>

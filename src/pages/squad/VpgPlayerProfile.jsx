@@ -41,7 +41,7 @@ export default function VpgPlayerProfile({id,locale,copy}){
     window.addEventListener("hashchange",update);
     return()=>window.removeEventListener("hashchange",update);
   },[]);
-  function changeLeague(value){setLeague(value);window.history.replaceState(null,"",`#${value}`);}
+  function changeLeague(value){setLeague(value);window.history.replaceState(window.history.state,"",`#${value}`);}
   const {data:competition}=useVpgData();
   const {data:cup}=useVpgCupData();
   useEffect(()=>{

@@ -46,7 +46,10 @@ export function useLocaleRoute() {
     const url = new URL(href, window.location.origin);
     if (url.origin !== window.location.origin) return false;
     const destination = `${url.pathname}${url.search}${url.hash}`;
-    window.history[replace ? "replaceState" : "pushState"](null, "", destination);
+    // Each in-app entry records the path it was opened from, so the phone back arrow can tell when the entry
+    // before it is its back target and step back rather than stack a new entry. A replace keeps the record.
+    const state = replace ? window.history.state : { from:window.location.pathname };
+    window.history[replace ? "replaceState" : "pushState"](state, "", destination);
     syncFromLocation();
     return true;
   }, [syncFromLocation]);
