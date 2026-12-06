@@ -412,3 +412,58 @@ test("the back arrow steps back through history when it came from its tab, and l
     await page.setViewport(1280, 900);
   }
 });
+
+const overlayBar = "document.querySelector('.m-topbar')?.classList.contains('m-topbar--overlay') === true";
+
+test("top bar is clear over the home hero and solid after it", async () => {
+  // A short screen, so Home can scroll its hero fully behind the bar.
+  await page.setViewport(390, 560);
+  try {
+    await freshLoad(`${server.baseUrl}/tr`);
+    await page.waitFor("Boolean(document.querySelector('.m-home'))", { message:"home screen" });
+    await page.waitFor(overlayBar, { message:"clear bar over the hero" });
+    await page.evaluate("scrollTo({ top:document.documentElement.scrollHeight, behavior:'instant' }), true");
+    await page.waitFor(`!(${overlayBar})`, { message:"solid bar past the hero" });
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("a restored scroll below the hero arrives with a solid bar", async () => {
+  // A short screen, so Home can scroll its hero fully behind the bar.
+  await page.setViewport(390, 560);
+  try {
+    await freshLoad(`${server.baseUrl}/tr`);
+    await page.waitFor("Boolean(document.querySelector('.m-home'))", { message:"home screen" });
+    await page.waitFor(SCREEN_READY, { message:"home ready" });
+    await page.evaluate("scrollTo({ top:document.documentElement.scrollHeight, behavior:'instant' }), true");
+    await page.evaluate(nextFrames);
+    await page.waitFor(pause(150));
+    const before = await page.evaluate("scrollY");
+    await page.clickTrusted('.m-tabbar a[href="/tr/maclar"]');
+    await page.waitFor("Boolean(document.querySelector('.m-matches'))", { message:"matches screen" });
+    await page.clickTrusted('.m-tabbar a[href="/tr"]');
+    await page.waitFor("Boolean(document.querySelector('.m-home'))", { message:"home again" });
+    await page.waitFor(SCREEN_READY, { message:"home ready again" });
+    await page.evaluate(nextFrames);
+    await page.waitFor(pause(300));
+    const after = await page.evaluate("scrollY");
+    assert.ok(Math.abs(after - before) <= 3, `home scroll ${before} → ${after}`);
+    assert.equal(await page.evaluate(overlayBar), false, "the bar is solid over content");
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("Matches never shows a clear bar", async () => {
+  await page.setViewport(390, 844);
+  try {
+    await freshLoad(`${server.baseUrl}/tr/maclar`);
+    await page.waitFor("Boolean(document.querySelector('.m-matches'))", { message:"matches screen" });
+    await page.waitFor(SCREEN_READY, { message:"matches ready" });
+    await page.waitFor(pause(200));
+    assert.equal(await page.evaluate(overlayBar), false);
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});

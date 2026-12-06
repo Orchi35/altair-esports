@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getRoutePath } from "../../app/routes.js";
 import { getMobileCopy } from "../mobileCopy.js";
+import { useHeroOverlay } from "../shell/topBarOverlay.js";
 import { loadWeeklyLeaders } from "./leaderboardModel.js";
 
 export function MobilePlayView({ locale, copy, leaders }) {
   const play = copy.play;
+  const heroRef = useRef(null);
+  useHeroOverlay(heroRef);
   return (
     <main className="m-screen m-play" id="main-content" tabIndex="-1">
       <h1 className="m-sr">{copy.tabs.play}</h1>
-      <section className="m-pl-hero" aria-labelledby="m-pl-penalty">
+      <section className="m-pl-hero" aria-labelledby="m-pl-penalty" ref={heroRef}>
         <div className="m-pl-media">
           <img
             className="m-pl-img"

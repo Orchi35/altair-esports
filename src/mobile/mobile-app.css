@@ -34,6 +34,19 @@
   backdrop-filter:blur(14px);
   border-bottom:1px solid var(--a-rule);
 }
+/* Over a hero the bar is clear: only a soft night shade at the top keeps the status bar and crest legible. */
+.m-topbar{ transition:background-color .2s ease, border-color .2s ease; }
+.m-topbar--overlay{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-night) 55%, transparent), transparent);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  border-bottom-color:transparent;
+}
+/* A screen that opens on a hero starts under the bar, so the image runs to the top edge. */
+.m-screen--hero{
+  margin-top:calc(-1 * (var(--m-topbar-h) + env(safe-area-inset-top, 0px)));
+  padding-top:0;
+}
 .m-mark,
 .m-back{
   display:inline-flex;

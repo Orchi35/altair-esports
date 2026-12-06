@@ -11,9 +11,9 @@ function stepBack(event, backHref) {
   window.history.back();
 }
 
-export function MobileTopBar({ title, backHref, locale, copy }) {
+export function MobileTopBar({ title, backHref, locale, copy, overlay = false }) {
   return (
-    <header className="m-topbar">
+    <header className={overlay ? "m-topbar m-topbar--overlay" : "m-topbar"}>
       {backHref ? (
         <a className="m-back" href={backHref} aria-label={copy.back} onClick={(event) => stepBack(event, backHref)}><BackIcon/></a>
       ) : (

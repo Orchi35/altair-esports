@@ -439,3 +439,12 @@ test("portrait figure links a VPG player and shows the 360 image", () => {
   assert.match(markup, /translate="no"/);
   assert.match(markup, /class="m-pf m-pf--rail"/);
 });
+
+test("top bar is clear when asked and keeps the crest", () => {
+  const copy = getMobileCopy("tr");
+  const markup = renderToStaticMarkup(React.createElement(MobileTopBar, { title:null, overlay:true, locale:"tr", copy }));
+  assert.match(markup, /class="m-topbar m-topbar--overlay"/);
+  assert.match(markup, /altair-crest-96.webp/);
+  const solid = renderToStaticMarkup(React.createElement(MobileTopBar, { title:"Maçlar", locale:"tr", copy }));
+  assert.match(solid, /class="m-topbar"/);
+});

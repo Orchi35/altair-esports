@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getRoutePath, localeToLangCode } from "../../app/routes.js";
 import { ALTAIR_TEAM } from "../../data/matchCenter.js";
 import { buildVpgHeroMatchCenter } from "../../features/hero/vpgHeroMatchCenter.js";
@@ -8,6 +8,7 @@ import { useVpgData } from "../../hooks/useVpgData.js";
 import { formatLastUpdated, formatMatchDate, formatMatchTime, formatTimezoneLabel } from "../../utils/dateTime.js";
 import { DEFAULT_COMPETITION, rememberCompetition } from "../matches/competitionModel.js";
 import { getMobileCopy } from "../mobileCopy.js";
+import { useHeroOverlay } from "../shell/topBarOverlay.js";
 import { selectLastResult, selectStanding } from "./homeModel.js";
 
 const WEEK_MS = 6 * 24 * 60 * 60 * 1000;
@@ -181,10 +182,12 @@ export function MobileHomeView({ locale, copy, hero, lastResult, standing, statu
   // Loading and unavailable keep the usual order: the data may still arrive, and nothing should jump.
   const resultFirst = hero?.kind === "no-match" && status !== "loading" && !UNAVAILABLE_STATUSES.has(status);
   const last = <LastResult lastResult={lastResult} status={status} copy={home}/>;
+  const heroRef = useRef(null);
+  useHeroOverlay(heroRef);
 
   return (
     <main className="m-screen m-home" id="main-content" tabIndex="-1">
-      <section className="m-home-intro" aria-labelledby="m-home-motto">
+      <section className="m-home-intro" aria-labelledby="m-home-motto" ref={heroRef}>
         <img className="m-home-crest" src="/altair-crest-384.webp" alt="" width="384" height="384" decoding="async" fetchPriority="high"/>
         <h1 className="m-home-motto" id="m-home-motto">
           {home.motto.map((line, index) => (

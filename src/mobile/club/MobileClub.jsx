@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { getRoutePath } from "../../app/routes.js";
 import { ClubIdentity, JerseyShowcase } from "../../app/lazyPages.js";
 import { getVerifiedHonours } from "../../content/honours/index.js";
@@ -8,6 +8,7 @@ import { trackSocialOpen } from "../../services/analytics/actions.js";
 import { LegacyPage } from "../LegacyPage.jsx";
 import { CLUB_VIEWS, getClubView } from "../mobileRoutes.js";
 import { getMobileCopy } from "../mobileCopy.js";
+import { useHeroOverlay } from "../shell/topBarOverlay.js";
 
 const HONOURS_SHOWN = 3;
 const HONOURS = getVerifiedHonours();
@@ -37,6 +38,9 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
   const messages = getMessages(locale.toUpperCase());
   const hashes = CLUB_VIEWS[locale] || CLUB_VIEWS.tr;
   const year = new Date().getFullYear();
+  // The opening block is the root's hero; the story and kit views have none, so the ref stays empty there.
+  const heroRef = useRef(null);
+  useHeroOverlay(heroRef);
 
   if (view === "story" || view === "kit") {
     return (
@@ -56,7 +60,7 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
     <main className="m-screen m-club" id="main-content" tabIndex="-1">
       <h1 className="m-sr">{copy.tabs.club}</h1>
 
-      <section className="m-cl-block" aria-labelledby="m-cl-story">
+      <section className="m-cl-block" aria-labelledby="m-cl-story" ref={heroRef}>
         <h2 className="m-cl-h" id="m-cl-story">{club.storyTitle}</h2>
         <p className="m-cl-text">{club.storyText}</p>
         <a className="m-link" href={hashes.story}>{club.storyLink}<span aria-hidden="true">&nbsp;→</span></a>

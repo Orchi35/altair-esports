@@ -18,9 +18,19 @@ import { MobilePlay } from "./play/MobilePlay.jsx";
 import { MobileSquad } from "./squad/MobileSquad.jsx";
 import { MobileTabBar } from "./shell/MobileTabBar.jsx";
 import { MobileTopBar } from "./shell/MobileTopBar.jsx";
+import { TopBarOverlayProvider } from "./shell/TopBarOverlayProvider.jsx";
+import { useTopBarOverlay } from "./shell/topBarOverlay.js";
 import { isKeyboardOpen } from "./shell/keyboard.js";
 
 const TAB_ROOTS = new Set(["home", "matches", "squad", "play", "club"]);
+// Tab roots that open on a full-bleed hero: their title lives in the hero, so the bar shows only the crest.
+const HERO_ROOTS = new Set(["home", "squad", "play", "club"]);
+
+// The bar reads whether a hero is under it from the overlay context the screens report to.
+function ShellTopBar(props) {
+  const { overlay } = useTopBarOverlay();
+  return <MobileTopBar {...props} overlay={overlay}/>;
+}
 
 // A route key is path, query and hash; the part before the hash says which page it is.
 const pathOf = (key) => String(key).split("#")[0];
@@ -147,17 +157,22 @@ export default function MobileApp() {
   const title = route.isNotFound ? null : copy.tabs[tab];
   // Penalty Arena is game mode: the tab bar steps aside so the game keeps its own phone layout; the back arrow stays.
   const gameMode = route.name === "penalty";
+  const heroRoot = isTabRoot && HERO_ROOTS.has(route.name);
+  // Squad starts solid: only its VPG list has a hero, and that hero reports itself.
+  const overlayGuess = heroRoot && route.name !== "squad";
 
   return (
     <div className={`m-app${keyboardOpen ? " m-app--keyboard" : ""}${gameMode ? " m-app--game" : ""}`}>
       <a className="skip-link" href="#main-content">{copy.skip}</a>
-      <MobileTopBar title={route.name === "home" ? null : title} backHref={backHref} locale={locale} copy={copy}/>
+      <TopBarOverlayProvider initial={overlayGuess} resetKey={route.key}>
+      <ShellTopBar title={heroRoot ? null : title} backHref={backHref} locale={locale} copy={copy}/>
       {route.name === "home" ? <MobileHome locale={locale}/>
         : route.name === "matches" ? <MobileMatches locale={locale} hash={route.hash} matchCenter={matchCenter}/>
           : route.name === "squad" ? <MobileSquad locale={locale}/>
             : route.name === "play" ? <MobilePlay locale={locale}/>
               : route.name === "club" ? <MobileClub locale={locale} hash={route.hash} onLanguageChange={switchLocale}/>
                 : <ReusedPage route={route} matchCenter={matchCenter} refetch={refetchMatchCenter}/>}
+      </TopBarOverlayProvider>
       <MobileTabBar
         active={route.isNotFound ? null : tab}
         current={isTabRoot ? "page" : "true"}
