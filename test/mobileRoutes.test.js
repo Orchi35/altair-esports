@@ -109,3 +109,47 @@ test("mobile CSS sets no uppercase labels", async () => {
   const css = readFileSync(new URL("../src/mobile/mobile-app.css", import.meta.url), "utf8");
   assert.doesNotMatch(css, /text-transform:\s*uppercase/);
 });
+
+// Splits the stylesheet into what applies always and what applies under prefers-reduced-motion: reduce.
+function reducedMotionSplit(css) {
+  const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const inside = [];
+  let outside = "";
+  let cursor = 0;
+  const opener = /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{/g;
+  let match;
+  while ((match = opener.exec(source))) {
+    outside += source.slice(cursor, match.index);
+    let depth = 1;
+    let index = opener.lastIndex;
+    while (depth > 0 && index < source.length) {
+      if (source[index] === "{") depth += 1;
+      if (source[index] === "}") depth -= 1;
+      index += 1;
+    }
+    inside.push(source.slice(opener.lastIndex, index - 1));
+    cursor = index;
+    opener.lastIndex = index;
+  }
+  outside += source.slice(cursor);
+  return { outside, inside:inside.join("\n") };
+}
+
+function selectorsWith(css, declaration) {
+  const found = new Set();
+  for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!declaration.test(rule[2])) continue;
+    for (const selector of rule[1].split(",")) found.add(selector.trim().replace(/\s+/g, " "));
+  }
+  return found;
+}
+
+test("mobile CSS turns every animation off for reduced motion", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/mobile/mobile-app.css", import.meta.url), "utf8");
+  const { outside, inside } = reducedMotionSplit(css);
+  const animated = selectorsWith(outside, /(^|;|\s)animation(-name)?\s*:\s*(?!none\b)[^;]+/);
+  const stopped = selectorsWith(inside, /(^|;|\s)animation\s*:\s*none\b/);
+  assert.ok(animated.size >= 6, `the sheet and the Home entrance animate (found ${[...animated].join(", ")})`);
+  for (const selector of animated) assert.ok(stopped.has(selector), `${selector} keeps animating under reduced motion`);
+});

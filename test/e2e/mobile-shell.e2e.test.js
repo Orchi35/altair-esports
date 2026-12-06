@@ -217,9 +217,9 @@ test("resizing across 900 px keeps the route and hash", async () => {
   }
 });
 
-test("no tab overflows at phone widths", async () => {
+test("no tab overflows at any shell width from 320 to 900", async () => {
   try {
-    for (const width of [320, 360, 390, 414, 768, 820]) {
+    for (const width of [320, 360, 390, 414, 768, 820, 900]) {
       await page.setViewport(width, 844);
       for (const path of [...ROOTS, "/tr/maclar#fixtures", "/tr/maclar#results"]) {
         await freshLoad(`${server.baseUrl}${path}`);
@@ -512,6 +512,28 @@ test("play's pill sits in the bottom half of the screen, above the tab bar", asy
     const tabbar = await page.evaluate("document.querySelector('.m-tabbar').getBoundingClientRect().height");
     assert.ok(cta.top > innerHeight / 2, `pill top ${cta.top} is above half the screen ${innerHeight / 2}`);
     assert.ok(cta.bottom < innerHeight - tabbar, `pill bottom ${cta.bottom} is under the tab bar at ${innerHeight - tabbar}`);
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
+test("on a tablet the home hero puts the portrait on the right of the copy", async () => {
+  await page.setViewport(820, 1180);
+  try {
+    // The test roster has no portraits, so Squad shows no image hero here; its split shares these rules.
+    for (const [path, hero] of [["/tr", ".m-home-hero"]]) {
+      await freshLoad(`${server.baseUrl}${path}`);
+      await page.waitFor(`Boolean(document.querySelector('${hero} .m-hero-copy'))`, { message:`${path} hero` });
+      const layout = await page.evaluate(`(() => {
+        const hero = document.querySelector('${hero}').getBoundingClientRect();
+        const image = document.querySelector('${hero} .m-hero-img')?.getBoundingClientRect();
+        const copy = document.querySelector('${hero} .m-hero-copy').getBoundingClientRect();
+        return { height:hero.height, imageLeft:image ? image.left : null, copyRight:copy.right, inner:innerWidth };
+      })()`);
+      assert.ok(layout.height <= 520, `${path} hero is ${layout.height}px tall`);
+      if (layout.imageLeft !== null) assert.ok(layout.imageLeft >= layout.inner * 0.4, `${path} portrait starts at ${layout.imageLeft}`);
+      assert.ok(layout.copyRight <= layout.inner * 0.6, `${path} copy runs to ${layout.copyRight}`);
+    }
   } finally {
     await page.setViewport(1280, 900);
   }

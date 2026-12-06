@@ -442,6 +442,13 @@
   margin:20px 0 0;
 }
 .m-home-meet{ white-space:nowrap; }
+/* Home's one entrance: the portrait fades in, then the motto, the line and the actions rise 12px into place,
+   60ms apart, all done within 450ms. Nothing else on the phone moves on its own. */
+@keyframes m-rise{ from{ opacity:0; transform:translateY(12px); } }
+.m-home-hero .m-hero-img{ animation:m-fade-in .45s ease-out both; }
+.m-home-hero .m-home-motto{ animation:m-rise .27s ease-out .06s both; }
+.m-home-hero .m-home-lede{ animation:m-rise .27s ease-out .12s both; }
+.m-home-hero .m-home-actions{ animation:m-rise .27s ease-out .18s both; }
 
 .m-home-head{ line-height:1.35; }
 
@@ -947,11 +954,18 @@
 @media (prefers-reduced-motion: reduce){
   .m-tab,
   .m-tab svg,
-  .m-btn{ transition:none; }
+  .m-btn,
+  .m-pf,
+  .m-seg--pills > *{ transition:none; }
   .m-tab:active svg,
-  .m-btn:active{ transform:none; }
+  .m-btn:active,
+  a.m-pf:active{ transform:none; }
   .m-sheet[open],
-  .m-sheet[open]::backdrop{ animation:none; }
+  .m-sheet[open]::backdrop,
+  .m-home-hero .m-hero-img,
+  .m-home-hero .m-home-motto,
+  .m-home-hero .m-home-lede,
+  .m-home-hero .m-home-actions{ animation:none; }
 }
 
 /* Squad: the most capped VPG player full bleed, then the league switch and each position as portraits. */
@@ -1269,3 +1283,32 @@
 .m-pf--large .m-pf-stat{ top:auto; right:20px; bottom:18px; }
 .m-pf--skeleton .m-pf-silhouette{ opacity:.35; }
 a.m-pf:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+/* Press feedback, as on the buttons. */
+.m-pf{ transition:transform .12s ease, filter .12s ease; }
+a.m-pf:active{ transform:scale(.98); filter:brightness(.94); }
+
+/* Tablet widths inside the shell: the portrait heroes split, copy on the left and the player on the right,
+   capped in height; rails simply show more figures at the same size. */
+@media (min-width:768px){
+  .m-hero.m-home-hero,
+  .m-hero.m-sq-hero{
+    display:grid;
+    grid-template-columns:minmax(0, 45fr) minmax(0, 55fr);
+    align-content:end;
+    max-height:520px;
+  }
+  .m-hero.m-home-hero{ height:520px; min-height:0; }
+  .m-home-hero .m-hero-img,
+  .m-sq-hero .m-hero-img{ left:45%; width:55%; }
+  .m-home-hero::after,
+  .m-sq-hero::after{
+    background:
+      linear-gradient(90deg, var(--a-night) 44%, transparent 64%),
+      linear-gradient(180deg, transparent 62%, var(--a-night));
+  }
+  .m-home-hero .m-hero-copy,
+  .m-sq-hero .m-hero-copy{ grid-column:1; }
+  /* Large squad figures keep a portrait's size instead of stretching across a tablet. */
+  .m-sq-large--1{ grid-template-columns:minmax(0, 340px); }
+  .m-sq-large--2{ grid-template-columns:repeat(2, minmax(0, 260px)); }
+}
