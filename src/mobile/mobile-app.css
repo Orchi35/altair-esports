@@ -103,6 +103,42 @@
 /* The metallic wordmark from the desktop navigation; its 460 x 64 artwork scales by height. */
 .m-mark-wordmark{ display:block; width:auto; height:13px; }
 .m-back{ justify-content:center; margin-left:-10px; }
+/* The site language at the bar's right on every screen: a small pill pair in the bar's glass, the current one lit. */
+.m-lang{
+  display:flex;
+  flex:none;
+  gap:2px;
+  margin-left:auto;
+  padding:3px;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--a-panel-3) 45%, transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--a-ice) 16%, transparent);
+}
+.m-lang > button{
+  min-width:44px;
+  height:36px;
+  margin:0;
+  padding:0 10px;
+  border:0;
+  border-radius:999px;
+  background:none;
+  color:var(--a-text-2);
+  font-family:var(--a-font);
+  font-size:.8125rem;
+  font-stretch:var(--a-wide);
+  font-weight:800;
+  letter-spacing:.04em;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .2s ease, color .2s ease;
+}
+.m-lang > [aria-pressed="true"]{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--a-ice) 26%, transparent), color-mix(in srgb, var(--a-ice) 10%, transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--a-text) 18%, transparent);
+  color:var(--a-text);
+}
+.m-lang > button:focus-visible{ outline:2px solid var(--a-ice); outline-offset:2px; }
+@media (forced-colors:active){ .m-lang > [aria-pressed="true"]{ outline:2px solid Highlight; } }
 .m-topbar-title{
   margin:0;
   color:var(--a-text);
@@ -1896,6 +1932,7 @@ a.m-pp-match-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:
   .m-seg--pills > *,
   .m-seg--pills > .m-seg-lens,
   .m-sq-jump button,
+  .m-lang > button,
   .m-mx-columns{ transition:none; }
   .m-tab:active svg,
   .m-btn:active,
@@ -2209,10 +2246,10 @@ a.m-pp-match-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:
   gap:16px;
   min-height:64px;
   padding:12px 0;
-  background:radial-gradient(40% 70% at 12% 50%, color-mix(in srgb, var(--a-star) 12%, transparent), transparent 80%);
 }
 .m-cl-honour + .m-cl-honour{ border-top:1px solid color-mix(in srgb, var(--a-rule) 55%, transparent); }
-.m-cl-mark{ flex:none; min-width:clamp(4.5rem, 24vw, 6rem); color:var(--a-star); font-size:clamp(2rem, 9vw, 2.5rem); }
+/* The figure carries its own light, so nothing is clipped at a row edge. */
+.m-cl-mark{ flex:none; min-width:clamp(4.5rem, 24vw, 6rem); color:var(--a-star); font-size:clamp(2rem, 9vw, 2.5rem); text-shadow:0 0 22px color-mix(in srgb, var(--a-star) 45%, transparent); }
 .m-cl-who{ min-width:0; display:flex; flex-direction:column; gap:2px; }
 .m-cl-comp{ color:var(--a-text); font-size:var(--m-t-row); font-weight:700; overflow-wrap:anywhere; }
 .m-cl-result{ color:var(--a-text-2); font-size:var(--m-t-label); line-height:1.3; }
@@ -2285,9 +2322,7 @@ a.m-pp-match-link:focus-visible{ outline:2px solid var(--a-ice); outline-offset:
 .m-cl-channel-handle{ min-width:0; overflow:hidden; color:var(--a-text-2); font-size:var(--m-t-label); text-overflow:ellipsis; white-space:nowrap; }
 .m-cl-channel-go{ margin-left:auto; color:var(--a-ice); }
 
-/* The foot: language and the legal lines, quieter, closer together. */
-.m-cl-lang{ margin:0; border-bottom:0; }
-.m-cl-lang > button{ min-width:44px; }
+/* The foot: the legal lines, quieter, closer together. */
 .m-cl-legal{ padding-top:20px; }
 .m-cl-legal::before{ display:none; }
 .m-cl-legal-links{ display:flex; gap:24px; margin:0 0 4px; padding:0; list-style:none; }

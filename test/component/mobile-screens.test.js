@@ -508,13 +508,13 @@ test("play builder is its own chapter: a title of the same rank as Penalty Arena
   assert.match(en, />Build your player<\/a>/);
 });
 
-function renderClub({ locale = "tr", view = null, honours = getVerifiedHonours(), onLanguageChange = () => {} } = {}) {
-  return renderToStaticMarkup(React.createElement(MobileClubView, { locale, copy:getMobileCopy(locale), view, honours, onLanguageChange }));
+function renderClub({ locale = "tr", view = null, honours = getVerifiedHonours() } = {}) {
+  return renderToStaticMarkup(React.createElement(MobileClubView, { locale, copy:getMobileCopy(locale), view, honours }));
 }
 
-test("club root lists story, honours, kit, brands, follow, language, legal in order", () => {
+test("club root lists story, honours, kit, brands, follow, legal in order", () => {
   const markup = renderClub();
-  const order = ["story", "honours", "kit", "brands", "follow", "language", "legal"]
+  const order = ["story", "honours", "kit", "brands", "follow", "legal"]
     .map((name) => markup.indexOf(`id="m-cl-${name}"`));
   order.forEach((index, i) => assert.ok(index >= 0, `heading ${i} present`));
   assert.deepEqual(order, [...order].sort((a, b) => a - b), "headings are in order");
@@ -526,8 +526,7 @@ test("club root lists story, honours, kit, brands, follow, language, legal in or
   assert.match(markup, /<section[^>]*id="takip"/, "follow block is the #takip anchor");
   assert.equal((markup.match(/<h1[ >]/g) || []).length, 1);
   assert.match(markup, /src="\/jersey\/altair-jersey-front-480\.webp"/);
-  assert.equal((markup.match(/aria-pressed="true"/g) || []).length, 1);
-  assert.match(markup, /<button[^>]*aria-pressed="true"[^>]*>TR<\/button>/);
+  assert.equal((markup.match(/aria-pressed=/g) || []).length, 0, "the language switch is the top bar's, not the club's");
   assert.equal((markup.match(/rel="noopener noreferrer"/g) || []).length, 6, "four channels and two legal links open outside");
 });
 
@@ -570,14 +569,27 @@ test("club trophy cabinet shows one cup per title won, and an outline cup for a 
   for (const item of rows) assert.match(item, /<span class="m-cl-cups" aria-hidden="true">/);
 });
 
-test("club follow rows carry each platform's icon, and the language switch is the shell's pill pair", () => {
+test("club follow rows carry each platform's icon; the language lives in the top bar, not in a club section", () => {
   const markup = renderClub();
   const channels = [...markup.matchAll(/<a class="m-cl-channel"[\s\S]*?<\/a>/g)].map((match) => match[0]);
   assert.equal(channels.length, 4);
   for (const channel of channels) assert.match(channel, /<span class="m-cl-channel-icon" aria-hidden="true"><svg/);
-  const language = markup.match(/<div class="m-seg m-seg--pills m-cl-lang"[\s\S]*?<\/div>/)[0];
-  assert.match(language, /lang="tr" aria-label="Türkçe" aria-pressed="true"/);
-  assert.match(language, /<span class="m-seg-lens" aria-hidden="true" style="--m-seg-index:0;--m-seg-count:2"/);
+  assert.doesNotMatch(markup, /m-cl-lang|m-cl-language|Site Dili/);
+});
+
+test("the top bar carries the site language at its right on every screen: TR and EN, the current one pressed", () => {
+  const copy = getMobileCopy("tr");
+  for (const props of [{ title:null }, { title:"Kadro", backHref:"/tr/kadro" }, { title:null, overlay:true }]) {
+    const markup = renderToStaticMarkup(React.createElement(MobileTopBar, { ...props, locale:"tr", copy, onLanguageChange:() => {} }));
+    const group = markup.match(/<div class="m-lang" role="group" aria-label="Site Dili">[\s\S]*?<\/div>/);
+    assert.ok(group, "language group in the bar");
+    assert.ok(markup.indexOf('class="m-lang"') > markup.indexOf('class="m-' + (props.backHref ? "back" : "mark") + '"'), "after the mark or back arrow");
+    assert.match(group[0], /<button type="button" lang="tr" aria-label="Türkçe" aria-pressed="true">TR<\/button>/);
+    assert.match(group[0], /<button type="button" lang="en" aria-label="English" aria-pressed="false">EN<\/button>/);
+  }
+  const en = renderToStaticMarkup(React.createElement(MobileTopBar, { title:null, locale:"en", copy:getMobileCopy("en"), onLanguageChange:() => {} }));
+  assert.match(en, /aria-label="Site Language"|aria-label="Site language"/);
+  assert.match(en, /lang="en" aria-label="English" aria-pressed="true"/);
 });
 
 test("club kit figure offers 480 and 800 sources", () => {
@@ -647,7 +659,6 @@ test("club root links the english views and anchor in english", () => {
   assert.match(markup, /<section[^>]*id="follow"/);
   assert.match(markup, /href="\/en\/honours"/);
   assert.match(markup, /href="\/en\/partnerships"/);
-  assert.match(markup, /<button[^>]*aria-pressed="true"[^>]*>EN<\/button>/);
 });
 
 test("club root never shows unverified honours", () => {

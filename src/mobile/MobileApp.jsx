@@ -170,12 +170,12 @@ export default function MobileApp() {
     <div className={`m-app${keyboardOpen ? " m-app--keyboard" : ""}${gameMode ? " m-app--game" : ""}`}>
       <a className="skip-link" href="#main-content">{copy.skip}</a>
       <TopBarOverlayProvider initial={overlayGuess} resetKey={route.key}>
-      <ShellTopBar title={heroRoot ? null : title} wordmark={heroRoot ? route.name === "home" : !title} backHref={backHref} locale={locale} copy={copy}/>
+      <ShellTopBar title={heroRoot ? null : title} wordmark={heroRoot ? route.name === "home" : !title} backHref={backHref} locale={locale} copy={copy} onLanguageChange={switchLocale}/>
       {route.name === "home" ? <MobileHome locale={locale}/>
         : route.name === "matches" ? <MobileMatches locale={locale} hash={route.hash} matchCenter={matchCenter}/>
           : route.name === "squad" ? <MobileSquad locale={locale}/>
             : route.name === "play" ? <MobilePlay locale={locale}/>
-              : route.name === "club" ? <MobileClub locale={locale} hash={route.hash} onLanguageChange={switchLocale}/>
+              : route.name === "club" ? <MobileClub locale={locale} hash={route.hash}/>
                 : route.name === "player-detail" && VPG_PLAYER.test(route.slug || "") ? <MobilePlayer key={route.slug} locale={locale} id={route.slug.slice(4)}/>
                 : <ReusedPage route={route} matchCenter={matchCenter} refetch={refetchMatchCenter}/>}
       </TopBarOverlayProvider>

@@ -489,6 +489,23 @@ test("a player's name is sized to its own length: a long handle shrinks onto one
   }
 });
 
+test("the top bar's language switch opens the same page in the other language, on any screen", async () => {
+  try {
+    for (const width of [320, 390]) {
+      await page.setViewport(width, 700);
+      await freshLoad(`${server.baseUrl}/tr/kadro`);
+      await page.waitFor("Boolean(document.querySelector('.m-topbar .m-lang button[lang=tr][aria-pressed=true]'))", { message:"Turkish pressed in the bar" });
+      const bar = await page.evaluate("(() => { const b = document.querySelector('.m-topbar').getBoundingClientRect(); const l = document.querySelector('.m-lang').getBoundingClientRect(); return { inside:l.right <= b.right && l.left >= b.left, page:document.documentElement.scrollWidth <= innerWidth }; })()");
+      assert.deepEqual(bar, { inside:true, page:true }, `the switch sits inside the bar at ${width}`);
+      await page.clickTrusted(".m-topbar .m-lang button[lang=en]");
+      await page.waitFor("location.pathname === '/en/squad'", { message:"English squad" });
+      await page.waitFor("Boolean(document.querySelector('.m-topbar .m-lang button[lang=en][aria-pressed=true]'))", { message:"English pressed in the bar" });
+    }
+  } finally {
+    await page.setViewport(1280, 900);
+  }
+});
+
 test("a restored scroll below the hero arrives with a solid bar", async () => {
   // A short screen, so Home scrolls its hero fully behind the bar even when the test roster has no portraits.
   await page.setViewport(390, 560);

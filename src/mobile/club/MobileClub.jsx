@@ -14,7 +14,6 @@ import { useHeroOverlay } from "../shell/topBarOverlay.js";
 const HONOURS_SHOWN = 3;
 const HONOURS = getVerifiedHonours();
 const CHANNEL_KEY = Object.freeze({ ig:"instagram", tw:"twitch", yt:"youtube", dc:"discord" });
-const LANGUAGES = ["tr", "en"];
 
 // A cup: filled in club blue for a title won, drawn in outline for a final reached.
 function Cup({ kind }) {
@@ -58,7 +57,7 @@ function LegacyView({ children, copy }) {
   );
 }
 
-export function MobileClubView({ locale, copy, view, honours, onLanguageChange }) {
+export function MobileClubView({ locale, copy, view, honours }) {
   const club = copy.club;
   const messages = getMessages(locale.toUpperCase());
   const hashes = CLUB_VIEWS[locale] || CLUB_VIEWS.tr;
@@ -177,26 +176,6 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
           </ul>
         </section>
 
-        <section className="m-cl-block" aria-labelledby="m-cl-language">
-          <h2 className="m-cl-h" id="m-cl-language">{club.languageTitle}</h2>
-          {/* The shell's pill pair, as on every other switch; the buttons keep their language and its full name. */}
-          <div className="m-seg m-seg--pills m-cl-lang" role="group" aria-labelledby="m-cl-language">
-            {LANGUAGES.map((code) => (
-              <button
-                type="button"
-                key={code}
-                lang={code}
-                aria-label={club.languages[code]}
-                aria-pressed={locale === code}
-                onClick={() => onLanguageChange(code)}
-              >
-                {code.toUpperCase()}
-              </button>
-            ))}
-            <span className="m-seg-lens" aria-hidden="true" style={{ "--m-seg-index":Math.max(0, LANGUAGES.indexOf(locale)), "--m-seg-count":LANGUAGES.length }}/>
-          </div>
-        </section>
-
         <section className="m-cl-block m-cl-legal" aria-labelledby="m-cl-legal">
           <h2 className="m-sr" id="m-cl-legal">{club.legalTitle}</h2>
           <ul className="m-cl-legal-links">
@@ -211,12 +190,12 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
 }
 
 // The follow hash is an anchor on the root: nothing scrolls on a pushState, so bring the block into view.
-export function MobileClub({ locale, hash, onLanguageChange }) {
+export function MobileClub({ locale, hash }) {
   const view = getClubView(hash);
   useEffect(() => {
     if (view !== "follow") return;
     const target = document.getElementById(CLUB_VIEWS[locale].follow.slice(1));
     target?.scrollIntoView({ block:"start", behavior:"instant" });
   }, [locale, view]);
-  return <MobileClubView locale={locale} copy={getMobileCopy(locale)} view={view} honours={HONOURS} onLanguageChange={onLanguageChange}/>;
+  return <MobileClubView locale={locale} copy={getMobileCopy(locale)} view={view} honours={HONOURS}/>;
 }

@@ -11,9 +11,25 @@ function stepBack(event, backHref) {
   window.history.back();
 }
 
+const LANGUAGES = ["tr", "en"];
+
+// The site language at the bar's right on every screen: TR and EN, the current one lit. Each button says its
+// language in full to a screen reader and carries its own lang.
+function LanguageSwitch({ locale, copy, onChange }) {
+  return (
+    <div className="m-lang" role="group" aria-label={copy.club.languageTitle}>
+      {LANGUAGES.map((code) => (
+        <button type="button" key={code} lang={code} aria-label={copy.club.languages[code]} aria-pressed={locale === code} onClick={() => onChange(code)}>
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // The wordmark names the club where nothing else does: Home, and screens without a title. A tab root whose hero
 // carries its own title passes wordmark={false} and keeps only the crest.
-export function MobileTopBar({ title, backHref, locale, copy, overlay = false, wordmark = !title }) {
+export function MobileTopBar({ title, backHref, locale, copy, overlay = false, wordmark = !title, onLanguageChange }) {
   return (
     <header className={overlay ? "m-topbar m-topbar--overlay" : "m-topbar"}>
       {backHref ? (
@@ -25,6 +41,7 @@ export function MobileTopBar({ title, backHref, locale, copy, overlay = false, w
         </a>
       )}
       {title ? <p className="m-topbar-title">{title}</p> : null}
+      {onLanguageChange ? <LanguageSwitch locale={locale} copy={copy} onChange={onLanguageChange}/> : null}
     </header>
   );
 }
