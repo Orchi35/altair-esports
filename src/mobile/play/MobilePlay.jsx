@@ -20,7 +20,6 @@ export function MobilePlayView({ locale, copy, leaders }) {
           />
         </div>
         <div className="m-pl-copy">
-          <p className="m-kicker">{play.kicker}</p>
           <h2 className="m-title m-pl-title" id="m-pl-penalty">{play.penaltyTitle}</h2>
           <p className="m-pl-tagline">{play.tagline}</p>
           <a className="m-btn m-pl-cta" href={getRoutePath("penalty", locale)}>{play.cta}</a>

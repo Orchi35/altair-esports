@@ -95,7 +95,6 @@ function squadCopy(tr) {
 // Play reuses the Penalty page heading and tagline and the Builder name from the desktop navigation.
 function playCopy(tr) {
   return Object.freeze({
-    kicker:"ALTAIR / ARCADE 01",
     penaltyTitle:"Penalty Arena.",
     tagline:tr ? "On penaltı. Tek hedef: zirve." : "Ten penalties. One goal: the top.",
     cta:tr ? "Oyna" : "Play",
