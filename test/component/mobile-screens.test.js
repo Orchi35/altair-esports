@@ -328,7 +328,7 @@ function renderSquad(props = {}) {
   }));
 }
 
-test("squad lists players by position: portrait, name and position, no numbers", () => {
+test("squad lists players by position: each card has the position code, name, position and the same season line", () => {
   const markup = renderSquad();
   assert.equal((markup.match(/<h1\b/g) || []).length, 1);
   assert.equal((markup.match(/class="m-seg[ "]/g) || []).length, 1);
@@ -340,9 +340,14 @@ test("squad lists players by position: portrait, name and position, no numbers",
   assert.equal(rows.length, 5);
   for (const row of rows) assert.match(row, /href="\/tr\/oyuncular\/vpg-/);
   const text = (name) => rows.find((row) => row.includes(name)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  assert.match(text("Kaleci Bir"), /Kaleci Bir Kaleci$/, "name, then position, and nothing else");
-  assert.doesNotMatch(markup, /m-pf-stat|m-pf-num/);
-  for (const row of rows) assert.doesNotMatch(row.replace(/<[^>]+>/g, " "), /\b(maç|gol|asist)\b/);
+  // The code is the position at a glance, hidden from screen readers, which hear the position's name.
+  assert.match(rows.find((row) => row.includes("Stoper Gol")), /<span class="m-pf-code" aria-hidden="true">CB<\/span>/);
+  // Every player gets the same three figures, each with its label: no player is singled out by a different number.
+  assert.match(text("Stoper Gol"), /Stoper Gol Stoper 10 maç 4 gol 0 asist$/);
+  assert.match(text("Forvet Asist"), /Forvet Asist Forvet 8 maç 2 gol 6 asist$/);
+  assert.match(rows.find((row) => row.includes("Kaleci Bir")), /<span class="m-pf-stats"><span class="m-pf-stat"><b class="m-figure">12<\/b> maç<\/span>/);
+  // A player with no appearances on record has no season line rather than a row of blanks.
+  assert.doesNotMatch(rows.find((row) => row.includes("Yeni Gelen")), /m-pf-stats/);
   assert.doesNotMatch(markup, /undefined|NaN/);
 });
 
@@ -550,6 +555,29 @@ test("club shows a word, not a lone letter, for a final", () => {
   assert.match(honours, /class="m-figure m-cl-mark"[^>]*>Final</);
   assert.doesNotMatch(honours, />F</);
   assert.match(honours, /class="m-figure m-cl-mark"[^>]*>10×</);
+});
+
+test("club trophy cabinet shows one cup per title won, and an outline cup for a final", () => {
+  const markup = renderClub();
+  const rows = [...markup.matchAll(/<li class="m-cl-honour">[\s\S]*?<\/li>/g)].map((match) => match[0]);
+  const row = (name) => rows.find((item) => item.includes(name));
+  const cups = (item, kind) => (item.match(new RegExp(`class="m-cl-cup m-cl-cup--${kind}"`, "g")) || []).length;
+  assert.equal(cups(row("BRFC"), "won"), 10);
+  assert.equal(cups(row("EML"), "won"), 5);
+  assert.equal(cups(row("ProLeague"), "won"), 0);
+  assert.equal(cups(row("ProLeague"), "final"), 1);
+  // The cups repeat what the result line says, so they are hidden from screen readers.
+  for (const item of rows) assert.match(item, /<span class="m-cl-cups" aria-hidden="true">/);
+});
+
+test("club follow rows carry each platform's icon, and the language switch is the shell's pill pair", () => {
+  const markup = renderClub();
+  const channels = [...markup.matchAll(/<a class="m-cl-channel"[\s\S]*?<\/a>/g)].map((match) => match[0]);
+  assert.equal(channels.length, 4);
+  for (const channel of channels) assert.match(channel, /<span class="m-cl-channel-icon" aria-hidden="true"><svg/);
+  const language = markup.match(/<div class="m-seg m-seg--pills m-cl-lang"[\s\S]*?<\/div>/)[0];
+  assert.match(language, /lang="tr" aria-label="Türkçe" aria-pressed="true"/);
+  assert.match(language, /<span class="m-seg-lens" aria-hidden="true" style="--m-seg-index:0;--m-seg-count:2"/);
 });
 
 test("club kit figure offers 480 and 800 sources", () => {

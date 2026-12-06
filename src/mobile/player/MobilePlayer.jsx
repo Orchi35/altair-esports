@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getRoutePath } from "../../app/routes.js";
 import { getLeaguePlayerImage, portraitSrcSet } from "../../features/squad/leaguePlayerImages.js";
 import { getPositionName } from "../../features/squad/leagueRosterModel.js";
@@ -6,6 +6,7 @@ import { countryName, groupAccounts } from "../../features/squad/playerFacts.js"
 import { useVpgCupData } from "../../hooks/useVpgCupData.js";
 import { useVpgData } from "../../hooks/useVpgData.js";
 import { getMobileCopy } from "../mobileCopy.js";
+import { useFitText } from "../shared/fitText.js";
 import { PillSwitch } from "../shared/PillSwitch.jsx";
 import { initials } from "../shared/portraitModel.js";
 import { useHeroOverlay } from "../shell/topBarOverlay.js";
@@ -30,37 +31,6 @@ function formatDay(value, locale, options = { day:"numeric", month:"short" }) {
   return value && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(intl(locale), { timeZone:TIMEZONE, ...options }).format(date) : null;
 }
 
-// Each name gets its own size: the display size when it fits, and when a word is wider than the line (a long one-word
-// handle), the size scaled down by exactly that much, so the name stays whole on its line. Names with spaces still wrap
-// between words. Measured again when the web font arrives and when the line's width changes.
-function fitName(element) {
-  element.style.fontSize = "";
-  const room = element.clientWidth;
-  const wide = element.scrollWidth;
-  if (room > 0 && wide > room + 1) {
-    const size = parseFloat(getComputedStyle(element).fontSize);
-    element.style.fontSize = `${Math.floor((size * room / wide) * 2) / 2}px`;
-  }
-}
-
-function useFitName(ref, text) {
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-    let live = true;
-    const fit = () => { if (live) fitName(element); };
-    fit();
-    document.fonts?.ready?.then(fit);
-    let width = element.parentElement?.clientWidth;
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
-      const next = element.parentElement?.clientWidth;
-      if (next !== width) { width = next; fit(); }
-    }) : null;
-    if (element.parentElement) observer?.observe(element.parentElement);
-    return () => { live = false; observer?.disconnect(); };
-  }, [ref, text]);
-}
-
 // The portrait full bleed under the clear bar, the name large over its foot; Builder's silhouette when there is no art.
 function Hero({ id, player, locale, copy, heroRef }) {
   const image = getLeaguePlayerImage("vpg", id);
@@ -71,7 +41,7 @@ function Hero({ id, player, locale, copy, heroRef }) {
     countryName(player?.nationality, locale),
   ].filter(Boolean);
   const nameRef = useRef(null);
-  useFitName(nameRef, player?.name || copy.loadingTitle);
+  useFitText(nameRef, player?.name || copy.loadingTitle);
   return (
     <section className="m-hero m-pp-hero" aria-labelledby="m-pp-name">
       {image?.src ? (

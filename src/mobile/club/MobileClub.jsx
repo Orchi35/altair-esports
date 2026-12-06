@@ -3,6 +3,7 @@ import { getRoutePath } from "../../app/routes.js";
 import { ClubIdentity, JerseyShowcase } from "../../app/lazyPages.js";
 import { getVerifiedHonours } from "../../content/honours/index.js";
 import { SITE_LINKS, SOCIAL_CHANNELS } from "../../config/site.js";
+import { SocialPlatformIcon } from "../../features/social/SocialPlatformIcon.jsx";
 import { getMessages } from "../../i18n/messages.js";
 import { trackSocialOpen } from "../../services/analytics/actions.js";
 import { LegacyPage } from "../LegacyPage.jsx";
@@ -13,6 +14,30 @@ import { useHeroOverlay } from "../shell/topBarOverlay.js";
 const HONOURS_SHOWN = 3;
 const HONOURS = getVerifiedHonours();
 const CHANNEL_KEY = Object.freeze({ ig:"instagram", tw:"twitch", yt:"youtube", dc:"discord" });
+const LANGUAGES = ["tr", "en"];
+
+// A cup: filled in club blue for a title won, drawn in outline for a final reached.
+function Cup({ kind }) {
+  return (
+    <svg className={`m-cl-cup m-cl-cup--${kind}`} viewBox="0 0 16 18" width="16" height="18">
+      <path className="m-cl-cup-body" d="M4 1.5h8v4.5a4 4 0 0 1-8 0V1.5Z"/>
+      <path className="m-cl-cup-ears" d="M4 3H1.8v1.2A2.8 2.8 0 0 0 4.4 7M12 3h2.2v1.2A2.8 2.8 0 0 1 11.6 7"/>
+      <path className="m-cl-cup-body" d="M7 10h2v3H7ZM4.5 14h7v2.5h-7Z"/>
+    </svg>
+  );
+}
+
+// The cabinet as a shelf: one cup per title won, so 10× reads as ten cups; a final is one outline cup.
+function Cups({ mark }) {
+  const won = Number(String(mark).match(/\d+/)?.[0] || 0);
+  return (
+    <span className="m-cl-cups" aria-hidden="true">
+      {won > 0
+        ? Array.from({ length:won }, (_, index) => <Cup kind="won" key={index}/>)
+        : <Cup kind="final"/>}
+    </span>
+  );
+}
 
 function ExternalLink({ href, children, copy, onClick, className }) {
   return (
@@ -100,6 +125,7 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
                   <span className="m-cl-who">
                     <span className="m-cl-comp">{(honour.locales[locale] || honour.locales.tr).competition}</span>
                     <span className="m-cl-result">{(honour.locales[locale] || honour.locales.tr).result}</span>
+                    <Cups mark={honour.mark}/>
                   </span>
                 </li>
               ))}
@@ -142,6 +168,7 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
             {SOCIAL_CHANNELS.map((channel) => (
               <li key={channel.cls}>
                 <ExternalLink className="m-cl-channel" href={channel.url} copy={club} onClick={() => trackSocialOpen(CHANNEL_KEY[channel.cls], locale)}>
+                  <span className="m-cl-channel-icon" aria-hidden="true"><SocialPlatformIcon platform={channel.cls}/></span>
                   <span className="m-cl-channel-name">{channel.platform}</span><span className="m-cl-channel-handle" translate="no">{channel.handle}</span>
                   <span className="m-cl-channel-go" aria-hidden="true">↗</span>
                 </ExternalLink>
@@ -152,8 +179,9 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
 
         <section className="m-cl-block" aria-labelledby="m-cl-language">
           <h2 className="m-cl-h" id="m-cl-language">{club.languageTitle}</h2>
-          <div className="m-seg m-cl-lang" role="group" aria-labelledby="m-cl-language">
-            {["tr", "en"].map((code) => (
+          {/* The shell's pill pair, as on every other switch; the buttons keep their language and its full name. */}
+          <div className="m-seg m-seg--pills m-cl-lang" role="group" aria-labelledby="m-cl-language">
+            {LANGUAGES.map((code) => (
               <button
                 type="button"
                 key={code}
@@ -165,6 +193,7 @@ export function MobileClubView({ locale, copy, view, honours, onLanguageChange }
                 {code.toUpperCase()}
               </button>
             ))}
+            <span className="m-seg-lens" aria-hidden="true" style={{ "--m-seg-index":Math.max(0, LANGUAGES.indexOf(locale)), "--m-seg-count":LANGUAGES.length }}/>
           </div>
         </section>
 
