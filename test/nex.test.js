@@ -9,7 +9,37 @@ const standings=await readFile(new URL("./fixtures/nex/standings.html",import.me
 const fixtures=await readFile(new URL("./fixtures/nex/fixtures.html",import.meta.url),"utf8");
 const now=()=>Date.parse("2026-11-21T12:00:00Z");
 const offline=async()=>{throw new Error("offline");};
-const fetchImpl=async url=>({ok:true,text:async()=>url.includes("?section")?fixtures:standings});
+import {parseTeamFeed, TEAM_FEED} from "../server/nex/teamFeed.js";
+
+function feed(played=false) {
+  const teams=["ALT","BTN","ANT"].map(tag=>({tag,name:tag}));
+  const rows=teams.map((team,i)=>({team,rank:i+1,played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,goalDifference:0,points:0}));
+  const match={id:"abc",matchweek:1,kickoffAt:"2026-11-24T19:00:00Z",homeTeam:teams[1],awayTeam:teams[0],
+    status:played?"COMPLETED":"SCHEDULED",score:played?{home:2,away:1}:null};
+  return {data:{version:1,team:teams[0],generatedAt:new Date(now()+Number(played)*300000).toISOString(),
+    competitions:[{league:{slug:"nex-super-lig"},season:{key:"2026",name:"FC 27"},standings:rows,
+      fixtures:[match,{...match,id:"other",awayTeam:teams[2]}]}]}};
+}
+const fetchImpl=async (url,played=false)=>{
+  assert.equal(url,TEAM_FEED);
+  return {ok:true,text:async()=>JSON.stringify(feed(played))};
+};
+
+test("team API filters other clubs, respects final status and rejects invalid results",()=>{
+  const payload=feed(true);
+  const match=payload.data.competitions[0].fixtures[0];
+  match.status="LIVE";
+  const data=parseTeamFeed(payload);
+  assert.equal(data.fixtures.length,1);
+  assert.equal(data.fixtures[0].score,null);
+  assert.equal(data.results.length,0);
+  assert.equal(data.updatedAt,payload.data.generatedAt);
+  match.status="COMPLETED";
+  match.score=null;
+  assert.throws(()=>parseTeamFeed(payload),/score/);
+  payload.data.team.tag="OTHER";
+  assert.throws(()=>parseTeamFeed(payload),/team feed/);
+});
 
 test("Nex public HTML preserves tied ranks, Turkish names, UTC times and scheduled scores",()=>{
   const data=parseNex(standings,fixtures);
@@ -46,7 +76,7 @@ test("service deduplicates requests, caches for five minutes and preserves times
   const [a,b]=await Promise.all([load(),load()]);
   assert.deepEqual(a,b);
   await load();
-  assert.equal(requests,2);
+  assert.equal(requests,1);
   fail=true; time+=300001;
   const stale=await load();
   assert.equal(stale.status,"stale");
@@ -59,16 +89,12 @@ test("cold outage returns unavailable, then refresh picks up a newly completed f
   const load=createNexService({now:()=>time,fetchImpl:async url=>{
     requests++;
     if(!healthy) return offline();
-    if(!played || !url.includes("?section")) return fetchImpl(url);
-    const html=fixtures.replace(/<li\b[^>]*>[\s\S]*?<\/li>/g,row=>
-      row.replaceAll("Planlandı","Tamamlandı").replace(">VS</span>",">2 – 1</span>")
-    );
-    return {ok:true,text:async()=>html};
+    return fetchImpl(url,played);
   }});
   assert.equal((await load()).status,"unavailable");
   healthy=true;
   await load();
-  assert.equal(requests,2);
+  assert.equal(requests,1);
   time+=60001;
   const first=await load();
   assert.equal(first.status,"fresh");

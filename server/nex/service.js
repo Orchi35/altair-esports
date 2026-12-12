@@ -1,13 +1,16 @@
-import { NEX_SOURCE, parseNex } from "./parser.js";
-import { createNexFeed, readNexPage, readNexBackup } from "./liveSource.js";
+import { parseTeamFeed, TEAM_FEED } from "./teamFeed.js";
+import { createNexFeed, readNexBackup } from "./liveSource.js";
 
 export function createNexService({ fetchImpl = fetch, now = Date.now, readBackup } = {}) {
   return createNexFeed("league", async () => {
-    const [standings, fixtures] = await Promise.all([
-      readNexPage(NEX_SOURCE, fetchImpl),
-      readNexPage(`${NEX_SOURCE}?section=fixtures&week=all`, fetchImpl),
-    ]);
-    return parseNex(standings, fixtures, new Date(now()).toISOString());
+    const response = await fetchImpl(TEAM_FEED, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error(`Nex HTTP ${response.status}`);
+    const body = await response.text();
+    if (body.length > 4_000_000) throw new Error("Nex feed too large");
+    return parseTeamFeed(JSON.parse(body));
   }, { status: "unavailable", updatedAt: null, standings: [], fixtures: [], results: [] }, now, readBackup);
 }
 

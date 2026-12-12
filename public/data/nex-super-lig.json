@@ -1,6 +1,6 @@
 {
   "status": "fresh",
-  "updatedAt": "2026-11-24T15:16:27.043Z",
+  "updatedAt": "2026-12-12T22:33:44.574Z",
   "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig",
   "season": "FC 27 1. SEZON",
   "standings": [
@@ -8,356 +8,212 @@
       "slug": "ALT",
       "name": "ALTAIR eSports",
       "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
+      "played": 9,
+      "won": 8,
+      "drawn": 1,
       "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
-    },
-    {
-      "slug": "BTN",
-      "name": "BETON UNİTED",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
-    },
-    {
-      "slug": "DUS",
-      "name": "Redus EFC",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
-    },
-    {
-      "slug": "MNZ",
-      "name": "Manz eFC",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
-    },
-    {
-      "slug": "BES",
-      "name": "Beykoz Espor",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
-    },
-    {
-      "slug": "TRN",
-      "name": "Turan-eSK",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
-    },
-    {
-      "slug": "RBB",
-      "name": "RB BORİON",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
-    },
-    {
-      "slug": "SNS",
-      "name": "SENSE FC",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
+      "goalsFor": 39,
+      "goalsAgainst": 2,
+      "goalDifference": 37,
+      "points": 25
     },
     {
       "slug": "ANT",
       "name": "Anatolian Lions",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
+      "position": 2,
+      "played": 9,
+      "won": 7,
+      "drawn": 2,
       "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
+      "goalsFor": 28,
+      "goalsAgainst": 3,
+      "goalDifference": 25,
+      "points": 23
     },
     {
-      "slug": "ISB",
-      "name": "İstanbulbirliği FK",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
+      "slug": "DUS",
+      "name": "Redus EFC",
+      "position": 3,
+      "played": 9,
+      "won": 6,
+      "drawn": 1,
+      "lost": 2,
+      "goalsFor": 18,
+      "goalsAgainst": 7,
+      "goalDifference": 11,
+      "points": 19
     },
     {
       "slug": "VSG",
       "name": "Visage",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
-    },
-    {
-      "slug": "AFC",
-      "name": "ANATOMY",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
-    },
-    {
-      "slug": "RED",
-      "name": "REDBOURNE",
-      "position": 1,
-      "played": 0,
-      "won": 0,
-      "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
+      "position": 4,
+      "played": 9,
+      "won": 5,
+      "drawn": 3,
+      "lost": 1,
+      "goalsFor": 26,
+      "goalsAgainst": 9,
+      "goalDifference": 17,
+      "points": 18
     },
     {
       "slug": "3S",
       "name": "3 Silahşörler",
-      "position": 1,
-      "played": 0,
-      "won": 0,
+      "position": 5,
+      "played": 9,
+      "won": 5,
+      "drawn": 3,
+      "lost": 1,
+      "goalsFor": 17,
+      "goalsAgainst": 7,
+      "goalDifference": 10,
+      "points": 18
+    },
+    {
+      "slug": "MNZ",
+      "name": "Velar eFC",
+      "position": 6,
+      "played": 9,
+      "won": 5,
+      "drawn": 1,
+      "lost": 3,
+      "goalsFor": 13,
+      "goalsAgainst": 15,
+      "goalDifference": -2,
+      "points": 16
+    },
+    {
+      "slug": "TRN",
+      "name": "Turan-eSK",
+      "position": 7,
+      "played": 9,
+      "won": 5,
       "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
+      "lost": 4,
+      "goalsFor": 11,
+      "goalsAgainst": 8,
+      "goalDifference": 3,
+      "points": 15
+    },
+    {
+      "slug": "BES",
+      "name": "Beykoz Espor",
+      "position": 8,
+      "played": 9,
+      "won": 3,
+      "drawn": 2,
+      "lost": 4,
+      "goalsFor": 15,
+      "goalsAgainst": 16,
+      "goalDifference": -1,
+      "points": 11
+    },
+    {
+      "slug": "VNM",
+      "name": "Venom FC",
+      "position": 9,
+      "played": 9,
+      "won": 3,
+      "drawn": 1,
+      "lost": 5,
+      "goalsFor": 4,
+      "goalsAgainst": 14,
+      "goalDifference": -10,
+      "points": 10
+    },
+    {
+      "slug": "ISB",
+      "name": "İstanbulbirliği FK",
+      "position": 10,
+      "played": 9,
+      "won": 3,
+      "drawn": 1,
+      "lost": 5,
+      "goalsFor": 11,
+      "goalsAgainst": 23,
+      "goalDifference": -12,
+      "points": 10
+    },
+    {
+      "slug": "AFC",
+      "name": "ANATOMY",
+      "position": 11,
+      "played": 9,
+      "won": 3,
+      "drawn": 1,
+      "lost": 5,
+      "goalsFor": 13,
+      "goalsAgainst": 17,
+      "goalDifference": -4,
+      "points": 10
+    },
+    {
+      "slug": "SNS",
+      "name": "SENSE FC",
+      "position": 12,
+      "played": 9,
+      "won": 3,
+      "drawn": 1,
+      "lost": 5,
+      "goalsFor": 10,
+      "goalsAgainst": 15,
+      "goalDifference": -5,
+      "points": 10
     },
     {
       "slug": "BFC",
       "name": "Baston Villa FC",
-      "position": 1,
-      "played": 0,
-      "won": 0,
+      "position": 13,
+      "played": 9,
+      "won": 3,
       "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
+      "lost": 6,
+      "goalsFor": 10,
+      "goalsAgainst": 24,
+      "goalDifference": -14,
+      "points": 9
     },
     {
       "slug": "YAN",
       "name": "Yankutball",
-      "position": 1,
-      "played": 0,
-      "won": 0,
+      "position": 14,
+      "played": 9,
+      "won": 2,
+      "drawn": 1,
+      "lost": 6,
+      "goalsFor": 9,
+      "goalsAgainst": 17,
+      "goalDifference": -8,
+      "points": 7
+    },
+    {
+      "slug": "BTN",
+      "name": "BETON UNİTED",
+      "position": 15,
+      "played": 9,
+      "won": 1,
       "drawn": 0,
-      "lost": 0,
-      "goalsFor": 0,
-      "goalsAgainst": 0,
-      "goalDifference": 0,
-      "points": 0
+      "lost": 8,
+      "goalsFor": 12,
+      "goalsAgainst": 30,
+      "goalDifference": -18,
+      "points": 3
+    },
+    {
+      "slug": "BBY",
+      "name": "BABATOMYFC",
+      "position": 16,
+      "played": 9,
+      "won": 1,
+      "drawn": 0,
+      "lost": 8,
+      "goalsFor": 2,
+      "goalsAgainst": 31,
+      "goalDifference": -29,
+      "points": 3
     }
   ],
   "fixtures": [
-    {
-      "id": "eabab595-fce6-4ac2-b92c-4b094d93471c",
-      "round": 2,
-      "startsAt": "2026-11-24T19:30:00.000Z",
-      "homeTeam": {
-        "slug": "DUS",
-        "name": "Redus EFC"
-      },
-      "awayTeam": {
-        "slug": "ALT",
-        "name": "ALTAIR eSports"
-      },
-      "score": null,
-      "status": "Planlandı",
-      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/eabab595-fce6-4ac2-b92c-4b094d93471c"
-    },
-    {
-      "id": "ac1f37ed-040c-42c1-8433-985e964e6509",
-      "round": 3,
-      "startsAt": "2026-11-24T20:00:00.000Z",
-      "homeTeam": {
-        "slug": "ALT",
-        "name": "ALTAIR eSports"
-      },
-      "awayTeam": {
-        "slug": "MNZ",
-        "name": "Manz eFC"
-      },
-      "score": null,
-      "status": "Planlandı",
-      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/ac1f37ed-040c-42c1-8433-985e964e6509"
-    },
-    {
-      "id": "91d0e97d-9c31-4286-b1f7-8c2137a48c3f",
-      "round": 1,
-      "startsAt": "2026-11-24T20:20:00.000Z",
-      "homeTeam": {
-        "slug": "ALT",
-        "name": "ALTAIR eSports"
-      },
-      "awayTeam": {
-        "slug": "BTN",
-        "name": "BETON UNİTED"
-      },
-      "score": null,
-      "status": "Planlandı",
-      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/91d0e97d-9c31-4286-b1f7-8c2137a48c3f"
-    },
-    {
-      "id": "d02aef5e-d6ef-4265-98eb-3b69840282d8",
-      "round": 4,
-      "startsAt": "2026-12-01T19:00:00.000Z",
-      "homeTeam": {
-        "slug": "BES",
-        "name": "Beykoz Espor"
-      },
-      "awayTeam": {
-        "slug": "ALT",
-        "name": "ALTAIR eSports"
-      },
-      "score": null,
-      "status": "Planlandı",
-      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/d02aef5e-d6ef-4265-98eb-3b69840282d8"
-    },
-    {
-      "id": "4213f5b0-78d4-4f82-9e1a-9b83af599c7e",
-      "round": 5,
-      "startsAt": "2026-12-01T19:30:00.000Z",
-      "homeTeam": {
-        "slug": "ALT",
-        "name": "ALTAIR eSports"
-      },
-      "awayTeam": {
-        "slug": "TRN",
-        "name": "Turan-eSK"
-      },
-      "score": null,
-      "status": "Planlandı",
-      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/4213f5b0-78d4-4f82-9e1a-9b83af599c7e"
-    },
-    {
-      "id": "509daeab-d003-45c3-82fb-de2a0f354b56",
-      "round": 6,
-      "startsAt": "2026-12-01T20:00:00.000Z",
-      "homeTeam": {
-        "slug": "RBB",
-        "name": "RB BORİON"
-      },
-      "awayTeam": {
-        "slug": "ALT",
-        "name": "ALTAIR eSports"
-      },
-      "score": null,
-      "status": "Planlandı",
-      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/509daeab-d003-45c3-82fb-de2a0f354b56"
-    },
-    {
-      "id": "08975503-4a74-4505-bf96-b912e046b99c",
-      "round": 7,
-      "startsAt": "2026-12-08T19:00:00.000Z",
-      "homeTeam": {
-        "slug": "ALT",
-        "name": "ALTAIR eSports"
-      },
-      "awayTeam": {
-        "slug": "SNS",
-        "name": "SENSE FC"
-      },
-      "score": null,
-      "status": "Planlandı",
-      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/08975503-4a74-4505-bf96-b912e046b99c"
-    },
-    {
-      "id": "108aec21-23c7-4126-b3db-4c78bfb30dd8",
-      "round": 8,
-      "startsAt": "2026-12-08T19:30:00.000Z",
-      "homeTeam": {
-        "slug": "ANT",
-        "name": "Anatolian Lions"
-      },
-      "awayTeam": {
-        "slug": "ALT",
-        "name": "ALTAIR eSports"
-      },
-      "score": null,
-      "status": "Planlandı",
-      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/108aec21-23c7-4126-b3db-4c78bfb30dd8"
-    },
-    {
-      "id": "c372cf4d-1b0f-4490-82fe-829594912f74",
-      "round": 9,
-      "startsAt": "2026-12-08T20:00:00.000Z",
-      "homeTeam": {
-        "slug": "ALT",
-        "name": "ALTAIR eSports"
-      },
-      "awayTeam": {
-        "slug": "ISB",
-        "name": "İstanbulbirliği FK"
-      },
-      "score": null,
-      "status": "Planlandı",
-      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/c372cf4d-1b0f-4490-82fe-829594912f74"
-    },
     {
       "id": "25ebbb5c-14ca-4521-a38e-40761d732fcf",
       "round": 10,
@@ -395,8 +251,8 @@
       "round": 12,
       "startsAt": "2026-12-15T20:00:00.000Z",
       "homeTeam": {
-        "slug": "RED",
-        "name": "REDBOURNE"
+        "slug": "VNM",
+        "name": "Venom FC"
       },
       "awayTeam": {
         "slug": "ALT",
@@ -492,7 +348,7 @@
       "startsAt": "2026-12-29T20:00:00.000Z",
       "homeTeam": {
         "slug": "MNZ",
-        "name": "Manz eFC"
+        "name": "Velar eFC"
       },
       "awayTeam": {
         "slug": "ALT",
@@ -543,8 +399,8 @@
         "name": "ALTAIR eSports"
       },
       "awayTeam": {
-        "slug": "RBB",
-        "name": "RB BORİON"
+        "slug": "BBY",
+        "name": "BABATOMYFC"
       },
       "score": null,
       "status": "Planlandı",
@@ -639,8 +495,8 @@
         "name": "ALTAIR eSports"
       },
       "awayTeam": {
-        "slug": "RED",
-        "name": "REDBOURNE"
+        "slug": "VNM",
+        "name": "Venom FC"
       },
       "score": null,
       "status": "Planlandı",
@@ -695,5 +551,177 @@
       "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/99dfe921-b51c-4c78-a41a-663ab5bf39ff"
     }
   ],
-  "results": []
+  "results": [
+    {
+      "id": "c372cf4d-1b0f-4490-82fe-829594912f74",
+      "round": 9,
+      "startsAt": "2026-12-08T20:00:00.000Z",
+      "homeTeam": {
+        "slug": "ALT",
+        "name": "ALTAIR eSports"
+      },
+      "awayTeam": {
+        "slug": "ISB",
+        "name": "İstanbulbirliği FK"
+      },
+      "score": {
+        "home": 4,
+        "away": 1
+      },
+      "status": "Tamamlandı",
+      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/c372cf4d-1b0f-4490-82fe-829594912f74"
+    },
+    {
+      "id": "108aec21-23c7-4126-b3db-4c78bfb30dd8",
+      "round": 8,
+      "startsAt": "2026-12-08T19:30:00.000Z",
+      "homeTeam": {
+        "slug": "ANT",
+        "name": "Anatolian Lions"
+      },
+      "awayTeam": {
+        "slug": "ALT",
+        "name": "ALTAIR eSports"
+      },
+      "score": {
+        "home": 0,
+        "away": 0
+      },
+      "status": "Tamamlandı",
+      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/108aec21-23c7-4126-b3db-4c78bfb30dd8"
+    },
+    {
+      "id": "08975503-4a74-4505-bf96-b912e046b99c",
+      "round": 7,
+      "startsAt": "2026-12-08T19:00:00.000Z",
+      "homeTeam": {
+        "slug": "ALT",
+        "name": "ALTAIR eSports"
+      },
+      "awayTeam": {
+        "slug": "SNS",
+        "name": "SENSE FC"
+      },
+      "score": {
+        "home": 6,
+        "away": 0
+      },
+      "status": "Tamamlandı",
+      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/08975503-4a74-4505-bf96-b912e046b99c"
+    },
+    {
+      "id": "509daeab-d003-45c3-82fb-de2a0f354b56",
+      "round": 6,
+      "startsAt": "2026-12-01T20:00:00.000Z",
+      "homeTeam": {
+        "slug": "BBY",
+        "name": "BABATOMYFC"
+      },
+      "awayTeam": {
+        "slug": "ALT",
+        "name": "ALTAIR eSports"
+      },
+      "score": {
+        "home": 0,
+        "away": 8
+      },
+      "status": "Tamamlandı",
+      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/509daeab-d003-45c3-82fb-de2a0f354b56"
+    },
+    {
+      "id": "4213f5b0-78d4-4f82-9e1a-9b83af599c7e",
+      "round": 5,
+      "startsAt": "2026-12-01T19:30:00.000Z",
+      "homeTeam": {
+        "slug": "ALT",
+        "name": "ALTAIR eSports"
+      },
+      "awayTeam": {
+        "slug": "TRN",
+        "name": "Turan-eSK"
+      },
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "status": "Tamamlandı",
+      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/4213f5b0-78d4-4f82-9e1a-9b83af599c7e"
+    },
+    {
+      "id": "d02aef5e-d6ef-4265-98eb-3b69840282d8",
+      "round": 4,
+      "startsAt": "2026-12-01T19:00:00.000Z",
+      "homeTeam": {
+        "slug": "BES",
+        "name": "Beykoz Espor"
+      },
+      "awayTeam": {
+        "slug": "ALT",
+        "name": "ALTAIR eSports"
+      },
+      "score": {
+        "home": 0,
+        "away": 4
+      },
+      "status": "Tamamlandı",
+      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/d02aef5e-d6ef-4265-98eb-3b69840282d8"
+    },
+    {
+      "id": "91d0e97d-9c31-4286-b1f7-8c2137a48c3f",
+      "round": 1,
+      "startsAt": "2026-11-24T20:20:00.000Z",
+      "homeTeam": {
+        "slug": "ALT",
+        "name": "ALTAIR eSports"
+      },
+      "awayTeam": {
+        "slug": "BTN",
+        "name": "BETON UNİTED"
+      },
+      "score": {
+        "home": 8,
+        "away": 0
+      },
+      "status": "Tamamlandı",
+      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/91d0e97d-9c31-4286-b1f7-8c2137a48c3f"
+    },
+    {
+      "id": "ac1f37ed-040c-42c1-8433-985e964e6509",
+      "round": 3,
+      "startsAt": "2026-11-24T20:00:00.000Z",
+      "homeTeam": {
+        "slug": "ALT",
+        "name": "ALTAIR eSports"
+      },
+      "awayTeam": {
+        "slug": "MNZ",
+        "name": "Velar eFC"
+      },
+      "score": {
+        "home": 5,
+        "away": 0
+      },
+      "status": "Tamamlandı",
+      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/ac1f37ed-040c-42c1-8433-985e964e6509"
+    },
+    {
+      "id": "eabab595-fce6-4ac2-b92c-4b094d93471c",
+      "round": 2,
+      "startsAt": "2026-11-24T19:30:00.000Z",
+      "homeTeam": {
+        "slug": "DUS",
+        "name": "Redus EFC"
+      },
+      "awayTeam": {
+        "slug": "ALT",
+        "name": "ALTAIR eSports"
+      },
+      "score": {
+        "home": 1,
+        "away": 2
+      },
+      "status": "Tamamlandı",
+      "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig/matches/eabab595-fce6-4ac2-b92c-4b094d93471c"
+    }
+  ]
 }
