@@ -6,7 +6,7 @@ function natural(n) {
   return Number.isSafeInteger(n) && n >= 0;
 }
 
-function timestamp(value) {
+export function timestamp(value) {
   if (typeof value !== "string" || !Number.isFinite(Date.parse(value))) throw new Error("Invalid Nex date");
   return new Date(value).toISOString();
 }
@@ -20,10 +20,15 @@ function standing(row) {
   return { slug: team.tag, name: team.name, position, played, won, drawn, lost, goalsFor, goalsAgainst, goalDifference, points };
 }
 
-export function parseTeamFeed({ data }) {
+export function nexSeason(data) {
   if (data?.version !== 1 || data.team?.tag !== "ALT") throw new Error("Invalid Nex team feed");
   const league = data.competitions.find(c => c.league.slug === "nex-super-lig" && c.season.key === "2026");
   if (!league?.season.name || !Array.isArray(league.fixtures)) throw new Error("Missing Nex season");
+  return league;
+}
+
+export function parseTeamFeed({ data }) {
+  const league = nexSeason(data);
   const standings = league.standings.map(standing).sort((a,b) => a.position - b.position);
   const teams = new Map(standings.map(({slug, name}) => [slug, {slug, name}]));
   if (!teams.has("ALT") || teams.size !== standings.length) throw new Error("Incomplete Nex standings");
@@ -50,6 +55,11 @@ export function parseTeamFeed({ data }) {
   if (!ids.size) throw new Error("Missing ALTAIR fixtures");
   fixtures.sort((a,b) => (a.startsAt || "9999").localeCompare(b.startsAt || "9999") || a.round - b.round);
   results.sort((a,b) => (b.startsAt || "").localeCompare(a.startsAt || "") || b.round - a.round);
-  return {status: "fresh", updatedAt: timestamp(data.generatedAt), sourceUrl: NEX_SOURCE,
+  const stats = league.teamStats;
+  const form = Array.isArray(stats?.form) && stats.form.every(item => ["W","D","L"].includes(item))
+    ? stats.form.slice(-5) : [];
+  const teamStats = { ...standings.find(row => row.slug === "ALT"), form,
+    cleanSheets: natural(stats?.cleanSheets) ? stats.cleanSheets : null };
+  return {teamStats, status: "fresh", updatedAt: timestamp(data.generatedAt), sourceUrl: NEX_SOURCE,
     season: league.season.name, standings, fixtures, results};
 }

@@ -45,7 +45,10 @@ export function NexCompetition({ view, locale, variant = "hub" }) {
           <section aria-labelledby={headingId}>
             <header className="mc-view-head">
               <Heading id={headingId}>{labels.standings}</Heading>
-              <span className="mc-view-meta">{data.standings.length} {tr ? "takım" : "teams"}</span>
+              <span className="mc-view-meta">
+                {data.teamStats?.form?.length > 0 && <span>{tr ? "ALTAIR son maçlar" : "ALTAIR recent form"} · {data.teamStats.form.slice().reverse().map(item => tr ? ({W:"G",D:"B",L:"M"})[item] : item).join(" ")}</span>}
+                {data.standings.length} {tr ? "takım" : "teams"}
+              </span>
             </header>
             <StandingsTable
               rows={data.standings}

@@ -1,6 +1,27 @@
 {
+  "teamStats": {
+    "slug": "ALT",
+    "name": "ALTAIR eSports",
+    "position": 1,
+    "played": 9,
+    "won": 8,
+    "drawn": 1,
+    "lost": 0,
+    "goalsFor": 39,
+    "goalsAgainst": 2,
+    "goalDifference": 37,
+    "points": 25,
+    "form": [
+      "W",
+      "D",
+      "W",
+      "W",
+      "W"
+    ],
+    "cleanSheets": null
+  },
   "status": "fresh",
-  "updatedAt": "2026-12-12T22:33:44.574Z",
+  "updatedAt": "2026-12-13T13:02:19.194Z",
   "sourceUrl": "https://nexleagues.com/leagues/nex-super-lig",
   "season": "FC 27 1. SEZON",
   "standings": [

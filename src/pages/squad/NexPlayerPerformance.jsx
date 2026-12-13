@@ -30,8 +30,12 @@ export default function NexPlayerPerformance({id,locale}) {
   // The first four are the headline figures; the rest form the quieter ledger beneath them.
   const metrics=player?[
     [tr?"Maç":"Appearances",player.apps],[tr?"Gol":"Goals",player.goals],[tr?"Asist":"Assists",player.assists],
-    [tr?"Ortalama maç puanı":"Average rating",player.averageRating],[tr?"Başarılı pas":"Completed passes",player.passes],
-    [tr?"Başarılı müdahale":"Successful tackles",player.tackles],[tr?"Maçın oyuncusu":"Player of the match",player.manOfMatch],
+    [tr?"Ortalama maç puanı":"Average rating",player.averageRating?.toLocaleString(tr?"tr-TR":"en-GB",{maximumFractionDigits:2})],
+    [tr?"Kurtarış":"Saves",player.saves],[tr?"Gol yenmeyen maç":"Clean sheets",player.cleanSheets],
+    [tr?"Puanlanan maç":"Rated matches",player.ratedAppearances],
+    [tr?"Sarı kart":"Yellow cards",player.yellowCards],[tr?"Kırmızı kart":"Red cards",player.redCards],
+    ...[[tr?"Başarılı pas":"Completed passes",player.passes],[tr?"Başarılı müdahale":"Successful tackles",player.tackles],
+      [tr?"Maçın oyuncusu":"Player of the match",player.manOfMatch]].filter(([,value])=>value!=null),
   ]:[];
   const tag=<span className="player-league-tag">Nex</span>;
   return <div className="nex-player-performance player-league-panel motion-swap" aria-label={tr?"Nex League oyuncu performansı":"Nex League player performance"}>

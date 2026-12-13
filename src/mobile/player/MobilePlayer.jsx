@@ -272,7 +272,14 @@ function NexPanel({ feed, locale, copy, outcomes }) {
       </>
     );
   }
-  const anyMissing = [player.apps, player.goals, player.assists, player.averageRating, player.passes, player.tackles, player.manOfMatch].some((value) => !present(value));
+  const stats = [
+    [copy.stats.saves, player.saves, true], [copy.stats.cleanSheets, player.cleanSheets],
+    [locale === "tr" ? "Puanlanan maç" : "Rated matches", player.ratedAppearances],
+    [copy.stats.yellow, player.yellowCards], [copy.stats.red, player.redCards],
+    ...[[copy.stats.nexPasses, player.passes, true], [copy.stats.nexTackles, player.tackles, true],
+      [copy.stats.motm, player.manOfMatch]].filter(([, value]) => present(value)),
+  ];
+  const anyMissing = [player.apps, player.goals, player.assists, player.averageRating, ...stats.map(([,value]) => value)].some((value) => !present(value));
   return (
     <>
       {failed && <Note>{nex.staleFailed}</Note>}
@@ -286,7 +293,7 @@ function NexPanel({ feed, locale, copy, outcomes }) {
         apps={player.apps}
         locale={locale}
         copy={copy}
-        stats={[[copy.stats.nexPasses, player.passes, true], [copy.stats.nexTackles, player.tackles, true], [copy.stats.motm, player.manOfMatch]]}
+        stats={stats}
       />
       {(anyMissing || player.partialStats) && <p className="m-pp-footnote">{anyMissing ? nex.missing : ""}{player.partialStats ? nex.partial : ""}</p>}
       <section className="m-pp-section" aria-labelledby="m-pp-nex-matches">

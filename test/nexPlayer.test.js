@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {parseNexRoster,parseNexPlayerMatches} from "../server/nex/playerParser.js";
 import {NEX_PLAYER_LINKS} from "../server/nex/playerLinks.js";
-import {createNexRosterService,createNexPlayerService} from "../server/nex/playerService.js";
+import {parseTeamRoster,createNexRosterService,createNexPlayerService} from "../server/nex/playerService.js";
 import {createNexPlayerHandler} from "../api/nex-player.js";
 
 const rosterHtml=await readFile(new URL("./fixtures/nex/roster.html",import.meta.url),"utf8");
@@ -71,8 +71,9 @@ test("missing Nex history is explicitly unavailable and a failed roster preserve
 
 test("roster returns only live source data and retains the last successful response on outage",async()=>{
   let time=0,online=false;
-  const load=createNexRosterService({now:()=>time,fetchImpl:async()=>{
+  const load=createNexRosterService({now:()=>time,fetchImpl:async url=>{
     if(!online) return offline();
+    if(url.endsWith('/feed')) return {ok:true,text:async()=>JSON.stringify({data:{version:1,revision:1,team:{tag:'ALT'}}})};
     return {ok:true,text:async()=>rosterHtml};
   }});
   assert.equal((await load()).status,"unavailable");
@@ -96,4 +97,51 @@ test("Nex player API disallows writes and preserves explicit unlinked/unavailabl
   assert.equal(code,503);
   await createNexPlayerHandler(async()=>({status:"unlinked",player:null}))({method:"GET",url:"/api/nex-player?id=887118"},response);
   assert.equal(code,200);
+});
+
+function revisionTwo() {
+  return {data:{version:1,revision:2,team:{tag:"ALT"},generatedAt:"2026-12-13T13:02:19.194Z",
+    roster:[{publicSlug:slug,playerName:"One",position:"CM"},{publicSlug:"other",playerName:"One"}],
+    competitions:[{league:{slug:"nex-super-lig"},season:{key:"2026",name:"FC 27"},fixtures:[],
+      players:[
+        {player:{publicSlug:"p-mtvcurok2awq",playerName:"Former"},onCurrentRoster:false,appearances:3},
+        {player:{publicSlug:slug,playerName:"Old"},onCurrentRoster:true,appearances:9,goals:0,assists:4,
+          saves:2,cleanSheets:1,yellowCards:null,redCards:0,ratedAppearances:8,averageRating:"8.1777777777777777778"},
+      ]}]}};
+}
+
+test("Nex revision 2 joins by slug, preserves zeros and distinguishes former players",async()=>{
+  const payload=revisionTwo();
+  const load=createNexRosterService({fetchImpl:async url=>{
+    assert.equal(url,"https://nexleagues.com/api/public/teams/ALT/feed");
+    return {ok:true,text:async()=>JSON.stringify(payload)};
+  }});
+  const data=await load();
+  assert.equal(data.updatedAt,payload.data.generatedAt);
+  assert.equal(data.players.length,2);
+  const [a,b]=data.players;
+  assert.deepEqual([a.name,a.profileId,a.apps,a.goals,a.assists,a.saves,a.cleanSheets,a.averageRating,a.partialStats,a.yellowCards,a.redCards],
+    ["One","732864",9,0,4,2,1,8.18,true,null,0]);
+  assert.equal(b.apps,null);
+  assert.equal(b.profileId,null);
+  const profile=createNexPlayerService({rosterLoader:load,leagueLoader:async()=>({status:"fresh",results:[]}),fetchImpl:offline});
+  const former=await profile("927200");
+  assert.equal(former.player.apps,3);
+  assert.equal(former.player.matchesAvailable,false);
+});
+
+test("incomplete or invalid Nex statistics cannot replace verified roster data",()=>{
+  for(const mutate of [
+    d=>d.rosterTruncated=true,
+    d=>d.competitions[0].playersTruncated=true,
+    d=>d.competitions[0].season.key="2025",
+    d=>d.roster.push(d.roster[0]),
+    d=>d.competitions[0].players[1].averageRating="NaN",
+    d=>d.competitions[0].players[1].goals=-1,
+    d=>d.competitions[0].players[1].onCurrentRoster=false,
+  ]) {
+    const payload=revisionTwo();
+    mutate(payload.data);
+    assert.throws(()=>parseTeamRoster(payload));
+  }
 });
