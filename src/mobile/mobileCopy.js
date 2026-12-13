@@ -184,7 +184,7 @@ function playerCopy(tr) {
 
 function playCopy(tr) {
   return Object.freeze({
-    penaltyTitle:"Penalty Arena.",
+    penaltyTitle:tr ? "Penaltı Arena." : "Penalty Arena.",
     tagline:tr ? "On penaltı. Tek hedef: zirve." : "Ten penalties. One goal: the top.",
     cta:tr ? "Oyna" : "Play",
     // How the game is played, said with the game's own numbers (passed in from its rules).

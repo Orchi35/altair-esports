@@ -27,8 +27,9 @@ function fieldA11y(errors, name) {
   return errors[name] ? { "aria-invalid":"true", "aria-describedby":`partnership-${name}-error` } : {};
 }
 
-export function PartnershipInquiryForm({ areas, copy, locale, preset = null }) {
+export function PartnershipInquiryForm({ areas, copy, locale, preset = null, onAvailability }) {
   const [availability, setAvailability] = useState("checking");
+  useEffect(() => { onAvailability?.(availability); }, [availability, onAvailability]);
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submission, setSubmission] = useState("idle");
@@ -140,6 +141,21 @@ export function PartnershipInquiryForm({ areas, copy, locale, preset = null }) {
   const statusTone = availability === "unconfigured" || submission === "server-error" || submission === "rate-limit" ? "warning" : submission;
   const tr = locale === "tr";
   const groups = tr ? { you:"Siz ve markanız", brief:"İş birliği" } : { you:"You and your brand", brief:"The collaboration" };
+
+  if (availability === "unconfigured" && submission === "idle" && form === INITIAL_FORM) {
+    return <div className="partnership-form-layout">
+      <div className="partnership-form-intro">
+        <span className="partnership-kicker">ALTAIR eSports</span>
+        <h2 id="partnership-form-title">{tr ? "İş birliğini konuşalım" : "Let’s collaborate"}</h2>
+      </div>
+      <div>
+        <p>{tr ? "Başvuru formu şu anda kapalı. Markanızı ve iş birliği fikrinizi Instagram üzerinden bize yazabilirsiniz." : "The form is currently closed. Send us your brand and collaboration idea on Instagram."}</p>
+        <a className="btn btn-primary" href={SITE_LINKS.instagram} target="_blank" rel="noopener noreferrer" onClick={() => trackSocialOpen("instagram", locale)}>
+          {tr ? "Instagram’da yazın ↗" : "Message us on Instagram ↗"}
+        </a>
+      </div>
+    </div>;
+  }
 
   return (
     <div className="partnership-form-layout">

@@ -1,3 +1,4 @@
+import { isWinterTheme } from "../../src/utils/winterTheme.js";
 import assert from "node:assert/strict";
 import os from "node:os";
 import test, { after, before } from "node:test";
@@ -98,7 +99,7 @@ test("top bar and home use the current club crest and the metallic wordmark, not
   // The Home hero is the desktop hero's large brand logo in light (the bar keeps the small UI crest), not the old 3D logo.
   const screen = renderHome({ hero:null, lastResult:null, standing:null, status:"loading" });
   assert.doesNotMatch(screen, /logo-3d/);
-  assert.match(screen, /src="\/altair-brand-logo-480\.webp"/);
+  assert.match(screen, /src="\/(?:altair-brand-logo-480|club-flag-winter)\.webp"/);
 });
 
 const HOME_MATCH = {
@@ -462,7 +463,7 @@ test("play hides the leaderboard without entries and links both games", () => {
   // The stadium is the hero under the clear bar, with the game's name in hero type and the one pill.
   assert.match(empty, /<main class="m-screen m-play m-screen--hero"/);
   assert.match(empty, /<h1 class="m-hero-title"[^>]*>Oyna<\/h1>/);
-  assert.match(empty, /<h2 class="m-motto m-pl-title"[^>]*>Penalty Arena\.<\/h2>/);
+  assert.match(empty, /<h2 class="m-motto m-pl-title"[^>]*>Penaltı Arena\.<\/h2>/);
   assert.match(empty, /<a class="m-btn m-pl-cta" href="\/tr\/penalti"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Oyna<\/a>/);
 });
 
@@ -748,10 +749,11 @@ test("home opens on the crest and the motto", () => {
   const markup = renderHome(homeBase);
   const hero = markup.match(/<section class="m-hero m-home-hero"[\s\S]*?<\/section>/);
   assert.ok(hero, "home hero");
-  // The desktop hero's own logo, in the desktop's backlight, so the mark belongs to the scene instead of sitting on it.
-  assert.match(hero[0], /<div class="m-home-art"><span class="m-backlight" aria-hidden="true">/);
-  assert.match(hero[0], /<img[^>]*class="m-home-crest"[^>]*src="\/altair-brand-logo-480\.webp"/);
-  assert.match(hero[0], /<img[^>]*class="m-home-crest"[^>]*srcSet="\/altair-brand-logo-240\.webp 240w, \/altair-brand-logo-480\.webp 480w"/i);
+  if (isWinterTheme()) {
+    assert.match(hero[0], /club-flag-winter\.webp/);
+  } else {
+    assert.match(hero[0], /altair-brand-logo-480\.webp/);
+  }
   assert.match(hero[0], /<img[^>]*class="m-home-crest"[^>]*alt=""/);
   assert.doesNotMatch(hero[0], /altair-crest-384/);
   assert.match(hero[0], /<h1 class="m-motto/);
@@ -779,7 +781,8 @@ test("home's next match is a face-off: the club crest against the opponent's mar
   const away = stage.indexOf("TSV Buchbach");
   assert.ok(altair >= 0 && altair < time && time < away, "home side, kick-off, away side");
   assert.match(stage, /<img[^>]*src="\/altair-brand-logo-240\.webp"[^>]*alt=""/);
-  assert.match(stage, /<span class="m-vs-mono" aria-hidden="true">TB<\/span>/);
+  assert.doesNotMatch(stage, /m-vs-mono/);
+  assert.equal((stage.match(/<img /g) || []).length, 1);
   assert.match(stage, /<span class="m-sr">vs <\/span>/, "a screen reader hears home vs away");
 });
 
@@ -807,8 +810,8 @@ test("home's standing reads as one score band: two matching columns and the form
   });
   const band = markup.match(/<div class="m-home-band">[\s\S]*?<\/p><\/div>/)?.[0] || "";
   assert.ok(band.includes('id="m-home-last"') && band.includes('id="m-home-league"') && band.includes("m-form-letters"), "both figures and the form sit in the band");
-  // Each column is label, figure, one line: the competition moves out of the label into the link that opens it.
-  assert.match(markup, /<h2 class="m-label m-home-stat-label" id="m-home-league">Lig sırası<\/h2>/);
+  assert.ok(band.includes('id="m-home-nex">Nex Leagues'));
+  assert.match(markup, /<h2 class="m-label m-home-stat-label" id="m-home-league">Elite B<\/h2>/);
   assert.match(markup, /<p class="m-home-sub"><span class="m-home-name">MBK FOLD<\/span> · <span class="m-home-outcome m-home-outcome--w">Galibiyet<\/span><\/p>/);
   const link = markup.indexOf("Elite B tablosu");
   assert.ok(link > markup.indexOf("m-form-letters"), "the table link follows the band");

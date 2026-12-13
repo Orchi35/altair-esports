@@ -375,3 +375,49 @@ html body{
 @media (prefers-reduced-motion:reduce){
   .site .btn,.site .nav,.site .nav .nav-links>li>a::after{transition:none}
 }
+
+:root{--a-gold:#e6c17a}
+.winter-edges{display:contents;pointer-events:none;user-select:none}
+.winter-edges>div{
+  position:fixed;top:0;bottom:0;left:0;z-index:1100;
+  font-size:clamp(9px,1.24vw,16px);
+  width:2.5em;background:url("./winter-strand.svg") 0 0/100% 13.5em repeat-y;
+}
+.winter-edges>div:last-child{left:auto;right:0;transform:scaleX(-1)}
+.winter-edges>div::before,.winter-edges>div::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at .75em 25%,#fff9dd 0,#ffc15b66 .32em,transparent 1.45em) 0 0/100% 6.75em;
+  opacity:.35;
+}
+.winter-edges>div::after{
+  background-image:radial-gradient(circle at .75em 75%,white 0,#85dfff70 .32em,transparent 1.45em);
+}
+@media(max-width:900px){
+  .winter-edges>div{font-size:8px;opacity:.85}
+}
+@media(prefers-reduced-motion:no-preference){
+  .winter-edges>div::before,.winter-edges>div::after{animation:strand-glow 2.2s ease-in-out infinite alternate}
+  .winter-edges>div::after{animation-delay:-2.2s}
+  .winter-edges>div:last-child::before{animation-delay:-1s}
+  .winter-edges>div:last-child::after{animation-delay:-3.2s}
+  @keyframes strand-glow{from{opacity:.03}to{opacity:.95}}
+}
+@media print{.winter-edges{display:none}}
+/* Winter lights stay on the edge of the navigation. */
+.site .nav[data-winter]::after,.m-topbar[data-winter]::after{
+  content:"";display:block;position:absolute;inset:auto 0 -3px;height:7px;
+  pointer-events:none;
+  background:radial-gradient(circle,var(--a-gold) 1px,transparent 2px) 0 50%/72px 100%,
+    radial-gradient(circle,var(--a-ice) 1px,transparent 2px) 36px 50%/72px 100%,
+    linear-gradient(90deg,transparent,var(--a-gold),var(--a-ice),transparent) center/100% 1px no-repeat;
+  filter:drop-shadow(0 0 4px var(--a-gold));opacity:.74
+}
+@media (prefers-reduced-motion:no-preference){
+  .site .nav[data-winter]::after,.m-topbar[data-winter]::after{
+    animation:winter-lights 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes winter-lights{
+    from{opacity:.52;filter:drop-shadow(0 0 2px var(--a-ice))}
+    to{opacity:1;filter:drop-shadow(0 0 5px var(--a-gold)) brightness(1.3)}
+  }
+}

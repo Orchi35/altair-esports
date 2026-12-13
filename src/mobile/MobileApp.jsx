@@ -158,7 +158,15 @@ export default function MobileApp() {
   }, [isTabRoot, tab]);
 
   // A page that is not found belongs to no tab, so the bar shows the club mark rather than a tab name.
-  const title = route.isNotFound ? null : copy.tabs[tab];
+  const pageTitles = {
+    penalty:locale === "tr" ? "Penaltı Arena" : "Penalty Arena",
+    builder:"FC27 Builder",
+    partnerships:locale === "tr" ? "İş Birlikleri" : "Partnerships",
+    honours:locale === "tr" ? "Başarılar" : "Honours",
+    "match-detail":locale === "tr" ? "Maç Detayı" : "Match Details",
+    "player-detail":locale === "tr" ? "Oyuncu Profili" : "Player Profile",
+  };
+  const title = route.isNotFound ? null : (pageTitles[route.name] ?? copy.tabs[tab]);
   // Penalty Arena is game mode: the tab bar steps aside so the game keeps its own phone layout; the back arrow stays.
   const gameMode = route.name === "penalty";
   const heroRoot = isTabRoot && HERO_ROOTS.has(route.name);

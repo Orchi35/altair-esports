@@ -1,3 +1,4 @@
+import { useNexData } from "../../hooks/useNexData.js";
 import { useVpgData } from "../../hooks/useVpgData.js";
 import { formatLastUpdated, formatMatchDate } from "../../utils/dateTime.js";
 import { formatRound } from "./matchOutcome.js";
@@ -23,12 +24,14 @@ function EmptyValue({ children }) {
 // The readout docked under the hero: last result, league position and form on one instrument line.
 export function QuickTeamStatus({ lang, copy }) {
   const { data, loading: refreshing, failed } = useVpgData();
+  const nex = useNexData();
+  const nexTeam = nex.data?.standings?.find(row => row.slug === "ALT");
   const tr = lang === "TR";
   const loading = refreshing && !data;
   const status = data?.status;
   const error = !data && failed;
   const results = [...(data?.results || [])]
-    .filter(match => match.score && (match.homeTeam.slug === ALTAIR_SLUG || match.awayTeam.slug === ALTAIR_SLUG))
+    .filter(match => match.score && !(Date.parse(match.startsAt) > Date.parse(data?.updatedAt)) && (match.homeTeam.slug === ALTAIR_SLUG || match.awayTeam.slug === ALTAIR_SLUG))
     .sort((a,b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
   const outcome = match => {
     const home = match.homeTeam.slug === ALTAIR_SLUG;
@@ -49,9 +52,6 @@ export function QuickTeamStatus({ lang, copy }) {
   const updated = data?.updatedAt ? formatLastUpdated(data.updatedAt, lang) : null;
   // Context lines: each tile says when / out of how many / how the run adds up.
   const latestWhen = latestMatch ? [formatMatchDate(latestMatch.startsAt, lang, "Europe/Istanbul"), formatRound(latestMatch.round, lang)].filter(Boolean).join(" · ") : null;
-  const teamCount = data?.standings?.length || 0;
-  const leader = data?.standings?.[0];
-  const gapToLeader = standing && leader && leader.slug !== ALTAIR_SLUG ? Number(leader.points) - Number(standing.points) : null;
   const formCount = { W:0, D:0, L:0 };
   form.forEach((item) => { formCount[item] += 1; });
   const formSummary = tr ? `${formCount.W}G · ${formCount.D}B · ${formCount.L}M` : `${formCount.W}W · ${formCount.D}D · ${formCount.L}L`;
@@ -84,16 +84,20 @@ export function QuickTeamStatus({ lang, copy }) {
               </div>
 
               <div className="ts-cell ts-cell--standing">
-                <dt>{copy.quickStatus.leaguePosition} <span>Elite B</span></dt>
+                <dt className="sr-only">{copy.quickStatus.leaguePosition}</dt>
                 <dd>
-                  {loading ? <StatusSkeleton/> : standing ? (
-                    <>
-                      <b className="ts-position">{ordinal(standing.position, tr)}</b>
-                      <span className="ts-points">{standing.points} {copy.quickStatus.points}</span>
-                      {teamCount > 0 && <span className="ts-aside ts-aside--strong">{tr ? `${teamCount} takım arasında` : `of ${teamCount} teams`}{gapToLeader !== null && (tr ? ` · lidere ${gapToLeader} puan` : ` · ${gapToLeader} pts off the top`)}{standing.position === 1 && (tr ? " · lider" : " · top of the table")}</span>}
-                    </>
-                  ) : <EmptyValue>{copy.quickStatus.noStanding}</EmptyValue>}
-                  <span className="ts-aside">Nex Leagues: {tr ? "lig başlamadı" : "not started"}</span>
+                  {[
+                    {name:"Elite B", team:standing, pending:loading},
+                    {name:"Nex Leagues", team:nexTeam, pending:nex.loading && !nex.data},
+                  ].map(({name, team, pending}) => (
+                    <div className="ts-league" key={name}>
+                      <span className="ts-league-name">{name}</span>
+                      {pending ? <StatusSkeleton/> : team ? <>
+                        <b className="ts-position">{ordinal(team.position, tr)}</b>
+                        <span className="ts-points">{team.points} {copy.quickStatus.points}</span>
+                      </> : <EmptyValue>{copy.quickStatus.noStanding}</EmptyValue>}
+                    </div>
+                  ))}
                 </dd>
               </div>
 

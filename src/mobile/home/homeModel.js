@@ -5,7 +5,7 @@ const isAltair = (side) => side?.slug === ALTAIR_SLUG;
 // Same rule as QuickTeamStatus: the newest ALTAIR match that has a score.
 export function selectLastResult(vpgData) {
   const latest = [...(vpgData?.results || [])]
-    .filter((match) => match?.score && (isAltair(match.homeTeam) || isAltair(match.awayTeam)))
+    .filter((match) => match?.score && !(Date.parse(match.startsAt) > Date.parse(vpgData?.updatedAt)) && (isAltair(match.homeTeam) || isAltair(match.awayTeam)))
     .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt))[0];
   if (!latest) return null;
   const home = isAltair(latest.homeTeam);
@@ -32,7 +32,7 @@ export function selectStanding(vpgData) {
 // The desktop's form guide: the newest five ALTAIR results with a score, read oldest to newest.
 export function selectForm(vpgData) {
   return [...(vpgData?.results || [])]
-    .filter((match) => match?.score && (isAltair(match.homeTeam) || isAltair(match.awayTeam)))
+    .filter((match) => match?.score && !(Date.parse(match.startsAt) > Date.parse(vpgData?.updatedAt)) && (isAltair(match.homeTeam) || isAltair(match.awayTeam)))
     .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt))
     .slice(0, 5)
     .map((match) => {

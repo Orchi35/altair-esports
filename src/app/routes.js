@@ -33,7 +33,7 @@ export function getClubViewFromHash(hash) {
 
 const ROUTE_BY_NAME = new Map(ROUTE_DEFINITIONS.map((route) => [route.name, route]));
 const TAB_HASHES = new Set(["#results", "#fixtures", "#standings"]);
-const HOME_HASHES = new Set(["#jersey", "#identity", "#broadcast", "#main-content", "#hero-countdown"]);
+const HOME_HASHES = new Set(["#team-status", "#jersey", "#identity", "#broadcast", "#main-content", "#hero-countdown"]);
 
 const LEGACY_HASH_TARGETS = Object.freeze({
   "#top":{ routeName:"home", hash:"" },

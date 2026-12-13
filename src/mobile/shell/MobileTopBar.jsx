@@ -1,3 +1,4 @@
+import { isWinterTheme } from "../../utils/winterTheme.js";
 import { getRoutePath } from "../../app/routes.js";
 import { otherLanguage } from "../mobileRoutes.js";
 import { BackIcon } from "./MobileIcons.jsx";
@@ -35,7 +36,7 @@ function LanguageSwitch({ locale, copy, onChange }) {
 // carries its own title passes wordmark={false} and keeps only the crest.
 export function MobileTopBar({ title, backHref, locale, copy, overlay = false, wordmark = !title, onLanguageChange }) {
   return (
-    <header className={overlay ? "m-topbar m-topbar--overlay" : "m-topbar"}>
+    <header className={overlay ? "m-topbar m-topbar--overlay" : "m-topbar"} data-winter={isWinterTheme() || undefined}>
       {backHref ? (
         <a className="m-back" href={backHref} aria-label={copy.back} onClick={(event) => stepBack(event, backHref)}><BackIcon/></a>
       ) : (

@@ -2,7 +2,7 @@ import {useState} from "react";
 import {getRoutePath} from "../../app/routes.js";
 import {Breadcrumbs} from "../../components/navigation/Breadcrumbs.jsx";
 import {getPublicPartnershipMetrics} from "../../config/partnershipMetrics.js";
-import {SOCIAL_CHANNELS} from "../../config/site.js";
+import {SITE_LINKS,SOCIAL_CHANNELS} from "../../config/site.js";
 import {getVerifiedHonours} from "../../content/honours/index.js";
 import {PARTNERSHIP_CONTENT,getPartnershipAreas} from "../../content/partnerships/index.js";
 import {PartnershipInquiryForm} from "../../features/partnerships/PartnershipInquiryForm.jsx";
@@ -38,6 +38,12 @@ export default function PartnershipsPage({copy,locale}) {
  const kit=PARTNERSHIP_CONTENT.mediaKit;
  const kitUpdated=formatDay(kit.updatedAt,locale);
  const formCopy={...content.form,eyebrow:text.formEyebrow,title:text.formTitle,intro:text.formIntro};
+ const [availability,setAvailability]=useState("checking");
+ const direct=availability==="unconfigured";
+ const contact=direct
+   ? {href:SITE_LINKS.instagram,target:"_blank",rel:"noopener noreferrer"}
+   : {href:"#partnership-form",onClick:scrollToSection};
+ const contactLabel=tr?"Instagram’da yazın ↗":"Message on Instagram ↗";
  const [preset,setPreset]=useState(null);
  const discussArea=key=>event=>{setPreset(current=>({key,seq:(current?.seq||0)+1}));scrollToSection(event);};
  // The page's two goals, media kit and contact, stay one click away while a brand reads the offer.
@@ -55,7 +61,7 @@ export default function PartnershipsPage({copy,locale}) {
     <h1 id="alliance-title">{text.title}</h1>
     <p className="cm-lede">{text.intro}</p>
     <div className="cm-actions">
-     <a className="btn btn-primary" href="#partnership-form" onClick={scrollToSection}>{text.cta}</a>
+     <a className="btn btn-primary" {...contact}>{direct?contactLabel:text.cta}</a>
      <a className="btn" href={kit.htmlPath} target="_blank" rel="noopener noreferrer" onClick={()=>trackMediaKitAction("open",locale)}>{content.openMediaKit}<NewTabHint tr={tr}/></a>
     </div>
    </div>
@@ -66,7 +72,7 @@ export default function PartnershipsPage({copy,locale}) {
    <ul>{localLinks.map(([id,label])=><li key={id}><a href={`#${id}`} onClick={scrollToSection}>{label}</a></li>)}</ul>
    <div className="cm-localnav-actions">
     <a className="cm-link" href={kit.htmlPath} target="_blank" rel="noopener noreferrer" onClick={()=>trackMediaKitAction("open",locale)}>{tr?"Medya kiti":"Media kit"}<NewTabHint tr={tr}/></a>
-    <a className="btn btn-primary" href="#partnership-form" onClick={scrollToSection}>{tr?"Görüşelim":"Get in touch"}</a>
+    <a className="btn btn-primary" {...contact}>{direct?"Instagram ↗":tr?"Görüşelim":"Get in touch"}</a>
    </div>
   </nav>
 
@@ -104,10 +110,10 @@ export default function PartnershipsPage({copy,locale}) {
    <div className="cm-themes">
     {text.themes.map(theme=><article className="cm-theme" key={theme.key} aria-labelledby={`theme-${theme.key}`}>
      <div className="cm-theme-head"><h3 id={`theme-${theme.key}`}>{theme.title}</h3><p>{theme.text}</p></div>
-     <ul className="cm-theme-areas">{theme.areas.map(key=>areaByKey[key]).filter(Boolean).map(area=><li key={area.key}><h4>{area.title}</h4><p>{area.description}</p><a className="cm-area-link" href="#partnership-form" onClick={discussArea(area.key)}>{tr?"Bu alanı görüşelim":"Discuss this area"}<span className="sr-only">{`: ${area.title}`}</span></a></li>)}</ul>
+     <ul className="cm-theme-areas">{theme.areas.map(key=>areaByKey[key]).filter(Boolean).map(area=><li key={area.key}><h4>{area.title}</h4><p>{area.description}</p><a className="cm-area-link" {...contact} onClick={direct?undefined:discussArea(area.key)}>{direct?contactLabel:tr?"Bu alanı görüşelim":"Discuss this area"}<span className="sr-only">{`: ${area.title}`}</span></a></li>)}</ul>
     </article>)}
    </div>
-   <div className="cm-areas-foot"><p className="cm-note">{content.capacityNote}</p><a className="cm-link" href="#partnership-form" onClick={scrollToSection}>{text.discuss}</a></div>
+   <div className="cm-areas-foot"><p className="cm-note">{content.capacityNote}</p><a className="cm-link" {...contact}>{direct?contactLabel:text.discuss}</a></div>
   </section>
 
   {/* 4 · How it works (a real sequence) */}
@@ -122,6 +128,6 @@ export default function PartnershipsPage({copy,locale}) {
   </section>
 
   {/* 5 · Contact */}
-  <section className="partnership-form-section cm-contact" id="partnership-form" aria-labelledby="partnership-form-title"><PartnershipInquiryForm areas={areas} copy={formCopy} locale={locale} preset={preset}/></section>
+  <section className="partnership-form-section cm-contact" id="partnership-form" aria-labelledby="partnership-form-title"><PartnershipInquiryForm onAvailability={setAvailability} areas={areas} copy={formCopy} locale={locale} preset={preset}/></section>
  </div></article>;
 }

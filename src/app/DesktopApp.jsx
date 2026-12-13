@@ -112,16 +112,13 @@ export default function DesktopApp() {
 
   useEffect(() => {
     if (showNotFound || !isHomepage || !scrollTargetId) return undefined;
-    const scrollToRoute = () => {
+    // Navigate once. Deferred sections reserve space with the same anchor ID.
+    // Re-observing them must never reset the reader's scroll position.
+    const frame = window.requestAnimationFrame(() => {
       document.getElementById(scrollTargetId)?.scrollIntoView({ block:"start" });
-    };
-    const frame = window.requestAnimationFrame(scrollToRoute);
-    const settleTimer = window.setTimeout(scrollToRoute, 180);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(settleTimer);
-    };
-  }, [isHomepage, route.key, scrollTargetId, sectionRevision, showNotFound]);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isHomepage, route.key, scrollTargetId, showNotFound]);
 
   useEffect(() => {
     const routeChanged = previousRouteKeyRef.current !== route.key;

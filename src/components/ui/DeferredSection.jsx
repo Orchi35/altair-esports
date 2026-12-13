@@ -13,21 +13,10 @@ function SectionPlaceholder({ id, minHeight }) {
   return <div id={id} className="deferred-section-placeholder" style={placeholderStyle(minHeight)} aria-hidden="true"/>;
 }
 
-function ResolvedSection({ component, componentProps, id, onReveal }) {
+function ResolvedSection({ component, componentProps, onReveal }) {
   useEffect(() => {
     onReveal?.();
-
-    if (window.location.hash !== `#${id}`) return undefined;
-    const scrollToSection = () => {
-      document.getElementById(id)?.scrollIntoView({ block:"start" });
-    };
-    const frame = window.requestAnimationFrame(scrollToSection);
-    const settleTimer = window.setTimeout(scrollToSection, 160);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(settleTimer);
-    };
-  }, [id, onReveal]);
+  }, [onReveal]);
 
   return createElement(component, componentProps);
 }
@@ -79,7 +68,7 @@ export function DeferredSection({ Component, active = false, componentProps, id,
 
   return (
     <Suspense fallback={<SectionPlaceholder id={id} minHeight={minHeight}/>}>
-      <ResolvedSection component={Component} componentProps={componentProps} id={id} onReveal={onReveal}/>
+      <ResolvedSection component={Component} componentProps={componentProps} onReveal={onReveal}/>
     </Suspense>
   );
 }

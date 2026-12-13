@@ -1,3 +1,5 @@
+import WinterEffects from "./WinterEffects";
+import { isWinterTheme } from "../../utils/winterTheme.js";
 import { useEffect, useMemo, useRef } from "react";
 import { getLocalizedSectionHref } from "../../app/routes.js";
 
@@ -272,10 +274,17 @@ export function Hero({ copy, lang, locale, matchCenter, sourceUrl, clock = syste
         </div>
       </div>
 
+      {isWinterTheme() ? (
+        <div className="flag-cover">
+          <img src="/club-flag-winter.webp" alt="ALTAIR eSports" width="1964" height="802" fetchPriority="high"/>
+          <WinterEffects/>
+        </div>
+      ) : (
       <div className="brand-art">
         <BrandBacklight/>
         <img src="/altair-brand-logo.png" alt="ALTAIR eSports" width="500" height="500" fetchPriority="high"/>
       </div>
+      )}
     </section>
   );
 }

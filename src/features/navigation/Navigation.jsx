@@ -1,3 +1,4 @@
+import { isWinterTheme } from "../../utils/winterTheme.js";
 import { useEffect, useRef, useState } from "react";
 import { getLocalizedSectionHref, getRoutePath } from "../../app/routes.js";
 import { LANG_OPTIONS } from "../../i18n/messages.js";
@@ -203,7 +204,7 @@ export function Navigation({ scrolled, activeLang, activeSection, locale, page, 
   };
 
   return (
-    <nav className={`nav${scrolled ? " scrolled" : ""}`} aria-label={activeLang === "TR" ? "Ana menü" : "Main navigation"}>
+    <nav className={`nav${scrolled ? " scrolled" : ""}`} aria-label={activeLang === "TR" ? "Ana menü" : "Main navigation"} data-winter={isWinterTheme() || undefined}>
       <div className="nav-left">
         <a href={homeHref} className="nav-logo" aria-label="ALTAIR eSports">
           <img src="/logo-ui.png" alt="" aria-hidden="true" className="nav-logo-img" width="256" height="256" decoding="async" />
